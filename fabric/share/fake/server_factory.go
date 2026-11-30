@@ -18,15 +18,21 @@ import (
 
 // ServerFactory is a fake server for instances of the share.ClientFactory type.
 type ServerFactory struct {
-	ItemsServer ItemsServer
+	AssetsServer     AssetsServer
+	ItemsServer      ItemsServer
+	PoliciesServer   PoliciesServer
+	RecipientsServer RecipientsServer
 }
 
 // ServerFactoryTransport connects instances of share.ClientFactory to instances of ServerFactory.
 // Don't use this type directly, use NewServerFactoryTransport instead.
 type ServerFactoryTransport struct {
-	srv           *ServerFactory
-	trMu          sync.Mutex
-	trItemsServer *ItemsServerTransport
+	srv                *ServerFactory
+	trMu               sync.Mutex
+	trAssetsServer     *AssetsServerTransport
+	trItemsServer      *ItemsServerTransport
+	trPoliciesServer   *PoliciesServerTransport
+	trRecipientsServer *RecipientsServerTransport
 }
 
 // NewServerFactoryTransport creates a new instance of ServerFactoryTransport with the provided implementation.
@@ -52,9 +58,18 @@ func (s *ServerFactoryTransport) Do(req *http.Request) (*http.Response, error) {
 	var err error
 
 	switch client {
+	case "AssetsClient":
+		initServer(s, &s.trAssetsServer, func() *AssetsServerTransport { return NewAssetsServerTransport(&s.srv.AssetsServer) })
+		resp, err = s.trAssetsServer.Do(req)
 	case "ItemsClient":
 		initServer(s, &s.trItemsServer, func() *ItemsServerTransport { return NewItemsServerTransport(&s.srv.ItemsServer) })
 		resp, err = s.trItemsServer.Do(req)
+	case "PoliciesClient":
+		initServer(s, &s.trPoliciesServer, func() *PoliciesServerTransport { return NewPoliciesServerTransport(&s.srv.PoliciesServer) })
+		resp, err = s.trPoliciesServer.Do(req)
+	case "RecipientsClient":
+		initServer(s, &s.trRecipientsServer, func() *RecipientsServerTransport { return NewRecipientsServerTransport(&s.srv.RecipientsServer) })
+		resp, err = s.trRecipientsServer.Do(req)
 	default:
 		err = fmt.Errorf("unhandled client %s", client)
 	}

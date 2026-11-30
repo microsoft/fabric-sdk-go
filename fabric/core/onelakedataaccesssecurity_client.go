@@ -17,6 +17,8 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
+
+	"github.com/microsoft/fabric-sdk-go/internal/iruntime"
 )
 
 // OneLakeDataAccessSecurityClient contains the methods for the OneLakeDataAccessSecurity group.
@@ -346,6 +348,101 @@ func (client *OneLakeDataAccessSecurityClient) getDataAccessRoleHandleResponse(r
 	return result, nil
 }
 
+// NewGetPrincipalAccessRecordsPager - > [!NOTE] Principal access records is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Returns the consolidated effective access of the specified principal on a given item: the permitted and denied paths, the
+// level of access, and the column-level (CLS) and row-level (RLS) security
+// constraints, computed at query time across all applicable roles.
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+// PERMISSIONS A workspace admin or member can query the effective access of any principal. A workspace viewer or contributor
+// can query only their own effective access, in which case principalId must
+// match the caller's own object identifier.
+// REQUIRED DELEGATED SCOPES OneLake.Read.All or OneLake.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The ID of the Fabric item to evaluate access on.
+//   - options - OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions contains the optional parameters for the OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager
+//     method.
+func (client *OneLakeDataAccessSecurityClient) NewGetPrincipalAccessRecordsPager(workspaceID string, itemID string, options *OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions) *runtime.Pager[OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse] {
+	return runtime.NewPager(runtime.PagingHandler[OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]{
+		More: func(page OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse) bool {
+			return page.ContinuationURI != nil && len(*page.ContinuationURI) > 0
+		},
+		Fetcher: func(ctx context.Context, page *OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse) (OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse, error) {
+			ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, "core.OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager")
+			nextLink := ""
+			if page != nil {
+				nextLink = *page.ContinuationURI
+			}
+			resp, err := runtime.FetcherForNextLink(ctx, client.internal.Pipeline(), nextLink, func(ctx context.Context) (*policy.Request, error) {
+				return client.getPrincipalAccessRecordsCreateRequest(ctx, workspaceID, itemID, options)
+			}, nil)
+			if err != nil {
+				return OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse{}, err
+			}
+			return client.getPrincipalAccessRecordsHandleResponse(resp)
+		},
+		Tracer: client.internal.Tracer(),
+	})
+}
+
+// getPrincipalAccessRecordsCreateRequest creates the GetPrincipalAccessRecords request.
+func (client *OneLakeDataAccessSecurityClient) getPrincipalAccessRecordsCreateRequest(ctx context.Context, workspaceID string, itemID string, options *OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/items/{itemId}/principalDataAccessRecords"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if itemID == "" {
+		return nil, errors.New("parameter itemID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{itemId}", url.PathEscape(itemID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	if options != nil && options.ContinuationToken != nil {
+		reqQP.Set("continuationToken", *options.ContinuationToken)
+	}
+	if options != nil && options.ExpandTables != nil {
+		reqQP.Set("expandTables", strconv.FormatBool(*options.ExpandTables))
+	}
+	if options != nil && options.PageSize != nil {
+		reqQP.Set("pageSize", strconv.FormatInt(int64(*options.PageSize), 10))
+	}
+	if options != nil && options.PrincipalID != nil {
+		reqQP.Set("principalId", *options.PrincipalID)
+	}
+	if options != nil && options.RootPath != nil {
+		reqQP.Set("rootPath", *options.RootPath)
+	}
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	if options != nil && options.IfMatch != nil {
+		req.Raw().Header["If-Match"] = []string{*options.IfMatch}
+	}
+	if options != nil && options.IfNoneMatch != nil {
+		req.Raw().Header["If-None-Match"] = []string{*options.IfNoneMatch}
+	}
+	return req, nil
+}
+
+// getPrincipalAccessRecordsHandleResponse handles the GetPrincipalAccessRecords response.
+func (client *OneLakeDataAccessSecurityClient) getPrincipalAccessRecordsHandleResponse(resp *http.Response) (OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse, error) {
+	result := OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.DataAccessRolePrincipalAccess); err != nil {
+		return OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse{}, err
+	}
+	return result, nil
+}
+
 // ListDataAccessRoles - PERMISSIONS The caller must have read permissions for the item.
 // REQUIRED DELEGATED SCOPES OneLake.Read.All or OneLake.ReadWrite.All
 // THROTTLING LIMITS | Limit Type | Value | |-|-| | Unified Quota for Platform APIs [https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works]
@@ -423,3 +520,42 @@ func (client *OneLakeDataAccessSecurityClient) listDataAccessRolesHandleResponse
 }
 
 // Custom code starts below
+
+// GetPrincipalAccessRecords - returns array of OneLakePrincipalAccessBaseMetadataClassification from all pages.
+// >  [!NOTE] Principal access records is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// Returns the consolidated effective access of the specified principal on a given item: the permitted and denied paths, the level of access, and the column-level (CLS) and row-level (RLS) security
+// constraints, computed at query time across all applicable roles.
+//
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+//
+// PERMISSIONS A workspace admin or member can query the effective access of any principal. A workspace viewer or contributor can query only their own effective access, in which case principalId must
+// match the caller's own object identifier.
+//
+// # REQUIRED DELEGATED SCOPES OneLake.Read.All or OneLake.ReadWrite.All
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The ID of the Fabric item to evaluate access on.
+//   - options - OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions contains the optional parameters for the OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager method.
+func (client *OneLakeDataAccessSecurityClient) GetPrincipalAccessRecords(ctx context.Context, workspaceID string, itemID string, options *OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions) ([]OneLakePrincipalAccessBaseMetadataClassification, error) {
+	pager := client.NewGetPrincipalAccessRecordsPager(workspaceID, itemID, options)
+	mapper := func(resp OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse) []OneLakePrincipalAccessBaseMetadataClassification {
+		return resp.Value
+	}
+	list, err := iruntime.NewPageIterator(ctx, pager, mapper).Get()
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return []OneLakePrincipalAccessBaseMetadataClassification{}, NewResponseError(azcoreRespError.RawResponse)
+		}
+		return []OneLakePrincipalAccessBaseMetadataClassification{}, err
+	}
+	return list, nil
+}

@@ -6,6 +6,24 @@
 
 package share
 
+// AsType - The representation in which an asset is shared. Additional ShareAsType values may be added over time.
+type AsType string
+
+const (
+	// AsTypeMirroredOneLake - The asset is shared as a OneLake mirrored item.
+	AsTypeMirroredOneLake AsType = "MirroredOneLake"
+	// AsTypeSelf - The asset is shared as its own native Fabric item type.
+	AsTypeSelf AsType = "Self"
+)
+
+// PossibleShareAsTypeValues returns the possible values for the AsType const type.
+func PossibleShareAsTypeValues() []AsType {
+	return []AsType{
+		AsTypeMirroredOneLake,
+		AsTypeSelf,
+	}
+}
+
 // GroupType - The type of the group. Additional group types may be added over time.
 type GroupType string
 
@@ -27,6 +45,43 @@ func PossibleGroupTypeValues() []GroupType {
 	}
 }
 
+// InvitationAcceptanceStatus - The invitation acceptance status of a share recipient. Additional InvitationAcceptanceStatus
+// values may be added over time.
+type InvitationAcceptanceStatus string
+
+const (
+	// InvitationAcceptanceStatusActive - The recipient accepted the invitation.
+	InvitationAcceptanceStatusActive InvitationAcceptanceStatus = "Active"
+	// InvitationAcceptanceStatusPending - The invitation is awaiting acceptance.
+	InvitationAcceptanceStatusPending InvitationAcceptanceStatus = "Pending"
+)
+
+// PossibleInvitationAcceptanceStatusValues returns the possible values for the InvitationAcceptanceStatus const type.
+func PossibleInvitationAcceptanceStatusValues() []InvitationAcceptanceStatus {
+	return []InvitationAcceptanceStatus{
+		InvitationAcceptanceStatusActive,
+		InvitationAcceptanceStatusPending,
+	}
+}
+
+// ItemReferenceType - The item reference type. Additional ItemReferenceType types may be added over time.
+type ItemReferenceType string
+
+const (
+	// ItemReferenceTypeByID - The item is referenced by its ID.
+	ItemReferenceTypeByID ItemReferenceType = "ById"
+	// ItemReferenceTypeByVariable - The item is referenced by a variable.
+	ItemReferenceTypeByVariable ItemReferenceType = "ByVariable"
+)
+
+// PossibleItemReferenceTypeValues returns the possible values for the ItemReferenceType const type.
+func PossibleItemReferenceTypeValues() []ItemReferenceType {
+	return []ItemReferenceType{
+		ItemReferenceTypeByID,
+		ItemReferenceTypeByVariable,
+	}
+}
+
 // ItemType - The type of the item. Additional item types may be added over time.
 type ItemType string
 
@@ -43,6 +98,8 @@ const (
 	ItemTypeCopyJob ItemType = "CopyJob"
 	// ItemTypeCosmosDBDatabase - A Cosmos DB Database.
 	ItemTypeCosmosDBDatabase ItemType = "CosmosDBDatabase"
+	// ItemTypeCustomStreamConnector - A Custom Stream Connector item in Microsoft Fabric.
+	ItemTypeCustomStreamConnector ItemType = "CustomStreamConnector"
 	// ItemTypeDashboard - PowerBI dashboard.
 	ItemTypeDashboard ItemType = "Dashboard"
 	// ItemTypeDataAgent - A DataAgent.
@@ -95,6 +152,8 @@ const (
 	ItemTypeMirroredCatalog ItemType = "MirroredCatalog"
 	// ItemTypeMirroredDatabase - A mirrored database.
 	ItemTypeMirroredDatabase ItemType = "MirroredDatabase"
+	// ItemTypeMirroredOneLake - A mirrored OneLake item.
+	ItemTypeMirroredOneLake ItemType = "MirroredOneLake"
 	// ItemTypeMirroredWarehouse - A mirrored warehouse.
 	ItemTypeMirroredWarehouse ItemType = "MirroredWarehouse"
 	// ItemTypeMonitoring - A Monitoring item.
@@ -115,8 +174,12 @@ const (
 	ItemTypePaginatedReport ItemType = "PaginatedReport"
 	// ItemTypePlan - A plan.
 	ItemTypePlan ItemType = "Plan"
+	// ItemTypePlaybook - A Playbook.
+	ItemTypePlaybook ItemType = "Playbook"
 	// ItemTypePolicySet - A PolicySet.
 	ItemTypePolicySet ItemType = "PolicySet"
+	// ItemTypePostgreSQLDatabase - A PostgreSQL database item in Microsoft Fabric.
+	ItemTypePostgreSQLDatabase ItemType = "PostgreSQLDatabase"
 	// ItemTypeReflex - A Reflex.
 	ItemTypeReflex ItemType = "Reflex"
 	// ItemTypeReport - PowerBI report.
@@ -154,6 +217,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeAzureDatabricksStorage,
 		ItemTypeCopyJob,
 		ItemTypeCosmosDBDatabase,
+		ItemTypeCustomStreamConnector,
 		ItemTypeDashboard,
 		ItemTypeDataAgent,
 		ItemTypeDataBuildToolJob,
@@ -180,6 +244,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeMirroredAzureDatabricksCatalog,
 		ItemTypeMirroredCatalog,
 		ItemTypeMirroredDatabase,
+		ItemTypeMirroredOneLake,
 		ItemTypeMirroredWarehouse,
 		ItemTypeMonitoring,
 		ItemTypeMountedDataFactory,
@@ -190,7 +255,9 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeOrgAppAudience,
 		ItemTypePaginatedReport,
 		ItemTypePlan,
+		ItemTypePlaybook,
 		ItemTypePolicySet,
+		ItemTypePostgreSQLDatabase,
 		ItemTypeReflex,
 		ItemTypeReport,
 		ItemTypeSQLDatabase,
@@ -222,6 +289,21 @@ func PossiblePayloadTypeValues() []PayloadType {
 	}
 }
 
+// PolicyType - The type of a share policy. Additional SharePolicyType values may be added over time.
+type PolicyType string
+
+const (
+	// PolicyTypeShareExpiration - The policy sets an expiration date and time for the share.
+	PolicyTypeShareExpiration PolicyType = "ShareExpiration"
+)
+
+// PossibleSharePolicyTypeValues returns the possible values for the PolicyType const type.
+func PossibleSharePolicyTypeValues() []PolicyType {
+	return []PolicyType{
+		PolicyTypeShareExpiration,
+	}
+}
+
 // PrincipalType - The type of the principal. Additional principal types may be added over time.
 type PrincipalType string
 
@@ -246,6 +328,24 @@ func PossiblePrincipalTypeValues() []PrincipalType {
 		PrincipalTypeServicePrincipal,
 		PrincipalTypeServicePrincipalProfile,
 		PrincipalTypeUser,
+	}
+}
+
+// RecipientType - The type of a share recipient. Additional ShareRecipientType values may be added over time.
+type RecipientType string
+
+const (
+	// RecipientTypeServicePrincipal - The recipient is a Microsoft Entra service principal.
+	RecipientTypeServicePrincipal RecipientType = "ServicePrincipal"
+	// RecipientTypeUser - The recipient is a Microsoft Entra user.
+	RecipientTypeUser RecipientType = "User"
+)
+
+// PossibleShareRecipientTypeValues returns the possible values for the RecipientType const type.
+func PossibleShareRecipientTypeValues() []RecipientType {
+	return []RecipientType{
+		RecipientTypeServicePrincipal,
+		RecipientTypeUser,
 	}
 }
 

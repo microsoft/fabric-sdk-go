@@ -110,6 +110,8 @@ func unmarshalCatalogEntryClassification(rawMsg json.RawMessage) (CatalogEntryCl
 	switch m["catalogEntryType"] {
 	case string(CatalogEntryTypeFabricItem):
 		b = &ItemCatalogEntry{}
+	case string(CatalogEntryTypeObject):
+		b = &ObjectCatalogEntry{}
 	case string(CatalogEntryTypeWorkspace):
 		b = &WorkspaceCatalogEntry{}
 	default:
@@ -532,6 +534,50 @@ func unmarshalOneLakeFileSoftDeleteSettingsClassification(rawMsg json.RawMessage
 	return b, nil
 }
 
+func unmarshalOneLakePrincipalAccessBaseMetadataClassification(rawMsg json.RawMessage) (OneLakePrincipalAccessBaseMetadataClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b OneLakePrincipalAccessBaseMetadataClassification
+	switch m["type"] {
+	case string(OneLakePrincipalAccessObjectTypeExpandedTable):
+		b = &OneLakePrincipalAccessExpandedTableMetadata{}
+	case string(OneLakePrincipalAccessObjectTypeFolder):
+		b = &OneLakePrincipalAccessFolderMetadata{}
+	case string(OneLakePrincipalAccessObjectTypeTable):
+		b = &OneLakePrincipalAccessTableMetadata{}
+	default:
+		b = &OneLakePrincipalAccessBaseMetadata{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalOneLakePrincipalAccessBaseMetadataClassificationArray(rawMsg json.RawMessage) ([]OneLakePrincipalAccessBaseMetadataClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var rawMessages []json.RawMessage
+	if err := json.Unmarshal(rawMsg, &rawMessages); err != nil {
+		return nil, err
+	}
+	fArray := make([]OneLakePrincipalAccessBaseMetadataClassification, len(rawMessages))
+	for index, rawMessage := range rawMessages {
+		f, err := unmarshalOneLakePrincipalAccessBaseMetadataClassification(rawMessage)
+		if err != nil {
+			return nil, err
+		}
+		fArray[index] = f
+	}
+	return fArray, nil
+}
+
 func unmarshalPrincipalClassification(rawMsg json.RawMessage) (PrincipalClassification, error) {
 	if rawMsg == nil || string(rawMsg) == "null" {
 		return nil, nil
@@ -554,6 +600,55 @@ func unmarshalPrincipalClassification(rawMsg json.RawMessage) (PrincipalClassifi
 		b = &UserPrincipal{}
 	default:
 		b = &Principal{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalReferenceURIClassification(rawMsg json.RawMessage) (ReferenceURIClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b ReferenceURIClassification
+	switch m["$type"] {
+	case "ConnectorIQReference":
+		b = &ConnectorIqItemURI{}
+	case "FabricIQDataAgentReference":
+		b = &FabricIqDataAgentURI{}
+	case "FabricIQOntologyReference":
+		b = &FabricIqOntologyURI{}
+	case "FabricIQReportReference":
+		b = &FabricIqReportURI{}
+	case "FabricIQSemanticModelReference":
+		b = &FabricIqSemanticModelURI{}
+	case "FoundryIQKnowledgeBaseReference":
+		b = &FoundryIqKnowledgeBaseURI{}
+	case "MicrosoftIQSkillReference":
+		b = &MicrosoftIqSkillURI{}
+	case "WebIQReference":
+		b = &WebIqItemURI{}
+	case "WorkIQChannelReference":
+		b = &WorkIqChannelURI{}
+	case "WorkIQChatReference":
+		b = &WorkIqChatURI{}
+	case "WorkIQFileReference":
+		b = &WorkIqFileURI{}
+	case "WorkIQMailReference":
+		b = &WorkIqMailURI{}
+	case "WorkIQMeetingReference":
+		b = &WorkIqMeetingURI{}
+	case "WorkIQPersonReference":
+		b = &WorkIqPersonURI{}
+	case "WorkIQSiteReference":
+		b = &WorkIqSiteURI{}
+	default:
+		b = &ReferenceURI{}
 	}
 	if err := json.Unmarshal(rawMsg, b); err != nil {
 		return nil, err

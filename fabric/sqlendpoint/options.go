@@ -6,6 +6,13 @@
 
 package sqlendpoint
 
+// ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions contains the optional parameters for the ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade
+// method.
+type ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
 // ItemsClientBeginRefreshSQLEndpointMetadataOptions contains the optional parameters for the ItemsClient.BeginRefreshSQLEndpointMetadata
 // method.
 type ItemsClientBeginRefreshSQLEndpointMetadataOptions struct {
@@ -16,6 +23,13 @@ type ItemsClientBeginRefreshSQLEndpointMetadataOptions struct {
 	SQLEndpointRefreshMetadataRequest *RefreshMetadataRequest
 }
 
+// ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions contains the optional parameters for the ItemsClient.BeginUpgradeSQLEndpointMetadataSync
+// method.
+type ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
 // ItemsClientGetConnectionStringOptions contains the optional parameters for the ItemsClient.GetConnectionString method.
 type ItemsClientGetConnectionStringOptions struct {
 	// The guest tenant ID if the end user's tenant is different from the SQL endpoint's tenant.
@@ -23,6 +37,12 @@ type ItemsClientGetConnectionStringOptions struct {
 
 	// Indicates the type of private link this connection string uses. Additional privateLinkType types may be added over time.
 	PrivateLinkType *PrivateLinkType
+}
+
+// ItemsClientGetSQLEndpointMetadataSyncMigrationStatusOptions contains the optional parameters for the ItemsClient.GetSQLEndpointMetadataSyncMigrationStatus
+// method.
+type ItemsClientGetSQLEndpointMetadataSyncMigrationStatusOptions struct {
+	// placeholder for future optional parameters
 }
 
 // ItemsClientListSQLEndpointsOptions contains the optional parameters for the ItemsClient.NewListSQLEndpointsPager method.

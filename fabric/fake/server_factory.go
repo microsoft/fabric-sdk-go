@@ -60,7 +60,9 @@ import (
 	orgappaudiencefake "github.com/microsoft/fabric-sdk-go/fabric/orgappaudience/fake"
 	paginatedreportfake "github.com/microsoft/fabric-sdk-go/fabric/paginatedreport/fake"
 	planfake "github.com/microsoft/fabric-sdk-go/fabric/plan/fake"
+	playbookfake "github.com/microsoft/fabric-sdk-go/fabric/playbook/fake"
 	policysetfake "github.com/microsoft/fabric-sdk-go/fabric/policyset/fake"
+	postgresqldatabasefake "github.com/microsoft/fabric-sdk-go/fabric/postgresqldatabase/fake"
 	realtimeintelligencefake "github.com/microsoft/fabric-sdk-go/fabric/realtimeintelligence/fake"
 	reflexfake "github.com/microsoft/fabric-sdk-go/fabric/reflex/fake"
 	reportfake "github.com/microsoft/fabric-sdk-go/fabric/report/fake"
@@ -125,7 +127,9 @@ type ServerFactory struct {
 	OrgAppAudience                 orgappaudiencefake.ServerFactory
 	PaginatedReport                paginatedreportfake.ServerFactory
 	Plan                           planfake.ServerFactory
+	Playbook                       playbookfake.ServerFactory
 	Policy                         policysetfake.ServerFactory
+	PostgreSQLDatabase             postgresqldatabasefake.ServerFactory
 	Real                           realtimeintelligencefake.ServerFactory
 	Reflex                         reflexfake.ServerFactory
 	Report                         reportfake.ServerFactory
@@ -193,7 +197,9 @@ type ServerFactoryTransport struct {
 	trOrgAppAudience                 *orgappaudiencefake.ServerFactoryTransport
 	trPaginatedReport                *paginatedreportfake.ServerFactoryTransport
 	trPlan                           *planfake.ServerFactoryTransport
+	trPlaybook                       *playbookfake.ServerFactoryTransport
 	trPolicy                         *policysetfake.ServerFactoryTransport
+	trPostgreSQLDatabase             *postgresqldatabasefake.ServerFactoryTransport
 	trReal                           *realtimeintelligencefake.ServerFactoryTransport
 	trReflex                         *reflexfake.ServerFactoryTransport
 	trReport                         *reportfake.ServerFactoryTransport
@@ -449,11 +455,21 @@ func (s *ServerFactoryTransport) Do(req *http.Request) (*http.Response, error) {
 	case "plan":
 		initServer(s, &s.trPlan, func() *planfake.ServerFactoryTransport { return planfake.NewServerFactoryTransport(&s.srv.Plan) })
 		resp, err = s.trPlan.Do(req)
+	case "playbook":
+		initServer(s, &s.trPlaybook, func() *playbookfake.ServerFactoryTransport {
+			return playbookfake.NewServerFactoryTransport(&s.srv.Playbook)
+		})
+		resp, err = s.trPlaybook.Do(req)
 	case "policyset":
 		initServer(s, &s.trPolicy, func() *policysetfake.ServerFactoryTransport {
 			return policysetfake.NewServerFactoryTransport(&s.srv.Policy)
 		})
 		resp, err = s.trPolicy.Do(req)
+	case "postgresqldatabase":
+		initServer(s, &s.trPostgreSQLDatabase, func() *postgresqldatabasefake.ServerFactoryTransport {
+			return postgresqldatabasefake.NewServerFactoryTransport(&s.srv.PostgreSQLDatabase)
+		})
+		resp, err = s.trPostgreSQLDatabase.Do(req)
 	case "realtimeintelligence":
 		initServer(s, &s.trReal, func() *realtimeintelligencefake.ServerFactoryTransport {
 			return realtimeintelligencefake.NewServerFactoryTransport(&s.srv.Real)

@@ -6,6 +6,43 @@
 
 package environment
 
+// BackgroundJobsClientCreateCustomLivePoolScheduleOptions contains the optional parameters for the BackgroundJobsClient.CreateCustomLivePoolSchedule
+// method.
+type BackgroundJobsClientCreateCustomLivePoolScheduleOptions struct {
+	// placeholder for future optional parameters
+}
+
+// BackgroundJobsClientDeleteCustomLivePoolScheduleOptions contains the optional parameters for the BackgroundJobsClient.DeleteCustomLivePoolSchedule
+// method.
+type BackgroundJobsClientDeleteCustomLivePoolScheduleOptions struct {
+	// placeholder for future optional parameters
+}
+
+// BackgroundJobsClientGetCustomLivePoolScheduleOptions contains the optional parameters for the BackgroundJobsClient.GetCustomLivePoolSchedule
+// method.
+type BackgroundJobsClientGetCustomLivePoolScheduleOptions struct {
+	// placeholder for future optional parameters
+}
+
+// BackgroundJobsClientListCustomLivePoolSchedulesOptions contains the optional parameters for the BackgroundJobsClient.NewListCustomLivePoolSchedulesPager
+// method.
+type BackgroundJobsClientListCustomLivePoolSchedulesOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+}
+
+// BackgroundJobsClientRunOnDemandCustomLivePoolOptions contains the optional parameters for the BackgroundJobsClient.RunOnDemandCustomLivePool
+// method.
+type BackgroundJobsClientRunOnDemandCustomLivePoolOptions struct {
+	// placeholder for future optional parameters
+}
+
+// BackgroundJobsClientUpdateCustomLivePoolScheduleOptions contains the optional parameters for the BackgroundJobsClient.UpdateCustomLivePoolSchedule
+// method.
+type BackgroundJobsClientUpdateCustomLivePoolScheduleOptions struct {
+	// placeholder for future optional parameters
+}
+
 // ItemsClientBeginCreateEnvironmentOptions contains the optional parameters for the ItemsClient.BeginCreateEnvironment method.
 type ItemsClientBeginCreateEnvironmentOptions struct {
 	// Resumes the long-running operation from the provided token.

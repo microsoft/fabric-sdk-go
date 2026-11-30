@@ -44,14 +44,14 @@ func ExampleItemsClient_NewListCustomStreamConnectorsPager() {
 		// page.CustomStreamConnectors = customstreamconnector.CustomStreamConnectors{
 		// 	Value: []customstreamconnector.CustomStreamConnector{
 		// 		{
-		// 			Type: to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+		// 			Type: to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 		// 			Description: to.Ptr("Custom Kafka Connect connector for the Contoso streaming source."),
 		// 			DisplayName: to.Ptr("Contoso Kafka Connector"),
 		// 			ID: to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
 		// 			WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
 		// 		},
 		// 		{
-		// 			Type: to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+		// 			Type: to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 		// 			Description: to.Ptr("Custom Kafka Connect connector sourcing from Fabrikam object storage."),
 		// 			DisplayName: to.Ptr("Fabrikam S3 Connector"),
 		// 			ID: to.Ptr("f697fb63-abd4-4399-9548-be7e3c3c0dac"),
@@ -152,7 +152,7 @@ func ExampleItemsClient_GetCustomStreamConnector() {
 	_ = res
 	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
 	// res.CustomStreamConnector = customstreamconnector.CustomStreamConnector{
-	// 	Type: to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+	// 	Type: to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 	// 	Description: to.Ptr("Custom Kafka Connect connector for the Contoso streaming source."),
 	// 	DisplayName: to.Ptr("Contoso Kafka Connector"),
 	// 	ID: to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
@@ -182,7 +182,7 @@ func ExampleItemsClient_UpdateCustomStreamConnector() {
 	_ = res
 	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
 	// res.CustomStreamConnector = customstreamconnector.CustomStreamConnector{
-	// 	Type: to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+	// 	Type: to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 	// 	Description: to.Ptr("Updated description."),
 	// 	DisplayName: to.Ptr("Contoso Kafka Connector (renamed)"),
 	// 	ID: to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),

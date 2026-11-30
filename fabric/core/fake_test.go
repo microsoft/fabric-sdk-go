@@ -7108,7 +7108,7 @@ func (testsuite *FakeTestSuite) TestOneLakeSettings_GetSettings() {
 				Scope:         to.Ptr(core.ImmutabilityScopeDiagnosticLogs),
 			}},
 		Lifecycle: &core.GetOneLakeSettingsResponseLifecycle{
-			AccessTimeTracking: to.Ptr(core.AccessTimeTrackingStatusEnabled),
+			AccessTimeTracking: to.Ptr(true),
 			DefaultTier:        to.Ptr(core.OneLakeAccessTierCool),
 			Policy:             to.Ptr(core.OneLakeLifecyclePolicyStatusActive),
 		},
@@ -9815,6 +9815,150 @@ func (testsuite *FakeTestSuite) TestOneLakeDataAccessSecurity_DeleteDataAccessRo
 	client := testsuite.clientFactory.NewOneLakeDataAccessSecurityClient()
 	_, err = client.DeleteDataAccessRole(ctx, exampleWorkspaceID, exampleItemID, exampleRoleName, nil)
 	testsuite.Require().NoError(err, "Failed to get result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestOneLakeDataAccessSecurity_GetPrincipalAccessRecords() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Get principal access example with expanded tables"},
+	})
+	var exampleWorkspaceID string
+	var exampleItemID string
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff222"
+	exampleItemID = "25bac802-080d-4f73-8a42-1b406eb1fceb"
+
+	exampleRes := core.DataAccessRolePrincipalAccess{
+		ContinuationToken: to.Ptr("eyJza2lwIjoyMDAwfQ=="),
+		ContinuationURI:   to.Ptr("https://api.fabric.microsoft.com/v1/workspaces/cfafbeb1-8037-4d0c-896e-a46fb27ff222/items/25bac802-080d-4f73-8a42-1b406eb1fceb/principalDataAccessRecords?principalId=8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77&rootPath=Tables&expandTables=true&continuationToken=eyJza2lwIjoyMDAwfQ%3D%3D"),
+		Value: []core.OneLakePrincipalAccessBaseMetadataClassification{
+			&core.OneLakePrincipalAccessExpandedTableMetadata{
+				Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeExpandedTable),
+				Path: to.Ptr("/Tables/dbo/dimension_customer"),
+				Access: []string{
+					"Read"},
+				Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+				ColumnConstraints: []core.OneLakePrincipalRolesMetadataColumn{
+					{
+						Name: to.Ptr("CustomerKey"),
+						ColumnAction: []core.ColumnAction{
+							core.ColumnActionRead},
+						ColumnEffect: to.Ptr(core.ColumnEffectPermit),
+					}},
+				RowsConstraint: to.Ptr("SELECT * FROM [dbo].[dimension_customer] WHERE [CustomerKey] > 10"),
+			},
+			&core.OneLakePrincipalAccessExpandedTableMetadata{
+				Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeExpandedTable),
+				Path: to.Ptr("/Tables/dbo/dimension_employee"),
+				Access: []string{
+					"Read"},
+				Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+			}},
+	}
+
+	testsuite.serverFactory.OneLakeDataAccessSecurityServer.NewGetPrincipalAccessRecordsPager = func(workspaceID string, itemID string, options *core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions) (resp azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleItemID, itemID)
+		resp = azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]{}
+		resp.AddPage(http.StatusOK, core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse{DataAccessRolePrincipalAccess: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewOneLakeDataAccessSecurityClient()
+	pager := client.NewGetPrincipalAccessRecordsPager(exampleWorkspaceID, exampleItemID, &core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions{PrincipalID: to.Ptr("8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77"),
+		RootPath:          to.Ptr("Tables"),
+		ExpandTables:      to.Ptr(true),
+		PageSize:          nil,
+		ContinuationToken: nil,
+		IfMatch:           nil,
+		IfNoneMatch:       nil,
+	})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.DataAccessRolePrincipalAccess))
+		if err == nil {
+			break
+		}
+	}
+
+	// From example
+	ctx = runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Get principal access example with folders and tables"},
+	})
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff222"
+	exampleItemID = "25bac802-080d-4f73-8a42-1b406eb1fceb"
+
+	exampleRes = core.DataAccessRolePrincipalAccess{
+		Value: []core.OneLakePrincipalAccessBaseMetadataClassification{
+			&core.OneLakePrincipalAccessTableMetadata{
+				Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeTable),
+				Path: to.Ptr("/Tables/db1"),
+				Access: []string{
+					"Read"},
+				Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+			},
+			&core.OneLakePrincipalAccessTableMetadata{
+				Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeTable),
+				Path: to.Ptr("/Tables/db2"),
+				Access: []string{
+					"Read"},
+				Effect: to.Ptr(core.OneLakePrincipalAccessEffectDeny),
+			},
+			&core.OneLakePrincipalAccessTableMetadata{
+				Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeTable),
+				Path: to.Ptr("/Tables/dbo"),
+				Access: []string{
+					"Read"},
+				Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+				Columns: []core.OneLakePrincipalAccessTableColumns{
+					{
+						ColumnConstraints: []core.OneLakePrincipalRolesMetadataColumn{
+							{
+								Name: to.Ptr("CustomerKey"),
+								ColumnAction: []core.ColumnAction{
+									core.ColumnActionRead},
+								ColumnEffect: to.Ptr(core.ColumnEffectPermit),
+							},
+							{
+								Name: to.Ptr("PostalCode"),
+								ColumnAction: []core.ColumnAction{
+									core.ColumnActionRead},
+								ColumnEffect: to.Ptr(core.ColumnEffectPermit),
+							}},
+						TablePath: to.Ptr("/Tables/dbo/dimension_customer"),
+					}},
+				Rows: []core.OneLakePrincipalAccessRow{
+					{
+						RowsConstraint: to.Ptr("SELECT * FROM [dbo].[dimension_customer] WHERE [CustomerKey] > 10"),
+						TablePath:      to.Ptr("/Tables/dbo/dimension_customer"),
+					}},
+			}},
+	}
+
+	testsuite.serverFactory.OneLakeDataAccessSecurityServer.NewGetPrincipalAccessRecordsPager = func(workspaceID string, itemID string, options *core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions) (resp azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleItemID, itemID)
+		resp = azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]{}
+		resp.AddPage(http.StatusOK, core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse{DataAccessRolePrincipalAccess: exampleRes}, nil)
+		return
+	}
+
+	pager = client.NewGetPrincipalAccessRecordsPager(exampleWorkspaceID, exampleItemID, &core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions{PrincipalID: to.Ptr("8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77"),
+		RootPath:          to.Ptr("Tables"),
+		ExpandTables:      nil,
+		PageSize:          nil,
+		ContinuationToken: nil,
+		IfMatch:           nil,
+		IfNoneMatch:       nil,
+	})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.DataAccessRolePrincipalAccess))
+		if err == nil {
+			break
+		}
+	}
 }
 
 func (testsuite *FakeTestSuite) TestExternalDataSharesProvider_CreateExternalDataShare() {
@@ -12845,6 +12989,107 @@ func (testsuite *FakeTestSuite) TestGateways_ShutdownGateway() {
 	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
 }
 
+func (testsuite *FakeTestSuite) TestMicrosoftIQ_Retrieve() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Retrieve organizational context example"},
+	})
+	var exampleRetrieveRequest core.RetrieveRequest
+	exampleRetrieveRequest = core.RetrieveRequest{
+		Query: &core.RetrieveQuery{
+			Text: to.Ptr("How should I onboard a new employee to the finance team?"),
+		},
+		TokenBudget: to.Ptr[int32](2048),
+	}
+
+	exampleRes := core.RetrieveResponse{
+		Results: []core.RetrieveResult{
+			{
+				Type: to.Ptr("application/agent-instructions"),
+				Data: &core.RetrieveResultData{
+					Summary: to.Ptr("When onboarding a new finance-team hire, request access to the FY Budget workspace only after the hiring manager approves, and complete the SOX training module before granting write access to ledgers."),
+					URI: &core.MicrosoftIqSkillURI{
+						Type: to.Ptr("MicrosoftIQSkillReference"),
+						URL:  to.Ptr("https://api.fabric.microsoft.com/v1/workspaces/3f9c1e2a-6b7c-4d5e-8f90-1a2b3c4d5e6f/playbooks/7a2d4b1c-9e8f-4a3b-b2c1-d4e5f6071829/sections/Finance/Onboarding/_context/NewHires/new-hire-access.md?resource=content"),
+					},
+				},
+				Identifier:   to.Ptr("b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"),
+				LexicalMatch: to.Ptr(true),
+				Rank:         to.Ptr[int32](0),
+				Score:        to.Ptr[float64](0.87),
+				TokenCount:   to.Ptr[int32](214),
+			},
+			{
+				Type: to.Ptr("application/agent-instructions"),
+				Data: &core.RetrieveResultData{
+					Summary: to.Ptr("Finance new-hire equipment requests go through the IT catalog; do not create standalone purchase orders."),
+					URI: &core.MicrosoftIqSkillURI{
+						Type: to.Ptr("MicrosoftIQSkillReference"),
+						URL:  to.Ptr("https://api.fabric.microsoft.com/v1/workspaces/3f9c1e2a-6b7c-4d5e-8f90-1a2b3c4d5e6f/playbooks/7a2d4b1c-9e8f-4a3b-b2c1-d4e5f6071829/sections/Finance/Onboarding/_context/NewHires/equipment-requests.md?resource=content"),
+					},
+				},
+				Identifier:   to.Ptr("2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"),
+				LexicalMatch: to.Ptr(false),
+				Rank:         to.Ptr[int32](1),
+				Score:        to.Ptr[float64](0.62),
+				TokenCount:   to.Ptr[int32](96),
+			}},
+	}
+
+	testsuite.serverFactory.MicrosoftIQServer.Retrieve = func(ctx context.Context, retrieveRequest core.RetrieveRequest, options *core.MicrosoftIQClientRetrieveOptions) (resp azfake.Responder[core.MicrosoftIQClientRetrieveResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().True(reflect.DeepEqual(exampleRetrieveRequest, retrieveRequest))
+		resp = azfake.Responder[core.MicrosoftIQClientRetrieveResponse]{}
+		resp.SetResponse(http.StatusOK, core.MicrosoftIQClientRetrieveResponse{RetrieveResponse: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewMicrosoftIQClient()
+	res, err := client.Retrieve(ctx, exampleRetrieveRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.RetrieveResponse))
+}
+
+func (testsuite *FakeTestSuite) TestMicrosoftIQ_AmIInScope() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Caller is in scope example"},
+	})
+
+	exampleRes := core.AmIInScopeResponse{
+		InScope: to.Ptr(true),
+	}
+
+	testsuite.serverFactory.MicrosoftIQServer.AmIInScope = func(ctx context.Context, options *core.MicrosoftIQClientAmIInScopeOptions) (resp azfake.Responder[core.MicrosoftIQClientAmIInScopeResponse], errResp azfake.ErrorResponder) {
+		resp = azfake.Responder[core.MicrosoftIQClientAmIInScopeResponse]{}
+		resp.SetResponse(http.StatusOK, core.MicrosoftIQClientAmIInScopeResponse{AmIInScopeResponse: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewMicrosoftIQClient()
+	res, err := client.AmIInScope(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.AmIInScopeResponse))
+
+	// From example
+	ctx = runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Caller is not in scope example"},
+	})
+
+	exampleRes = core.AmIInScopeResponse{
+		InScope: to.Ptr(false),
+	}
+
+	testsuite.serverFactory.MicrosoftIQServer.AmIInScope = func(ctx context.Context, options *core.MicrosoftIQClientAmIInScopeOptions) (resp azfake.Responder[core.MicrosoftIQClientAmIInScopeResponse], errResp azfake.ErrorResponder) {
+		resp = azfake.Responder[core.MicrosoftIQClientAmIInScopeResponse]{}
+		resp.SetResponse(http.StatusOK, core.MicrosoftIQClientAmIInScopeResponse{AmIInScopeResponse: exampleRes}, nil)
+		return
+	}
+
+	res, err = client.AmIInScope(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.AmIInScopeResponse))
+}
+
 func (testsuite *FakeTestSuite) TestCatalog_Search() {
 	// From example
 	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
@@ -12852,8 +13097,8 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 	})
 	var exampleCatalogQueryRequest core.CatalogQueryRequest
 	exampleCatalogQueryRequest = core.CatalogQueryRequest{
-		Filter:   to.Ptr("Type eq 'Report' or Type eq 'Lakehouse' or Type eq 'Workspace'"),
-		PageSize: to.Ptr[int32](3),
+		Filter:   to.Ptr("Type eq 'Report' or Type eq 'Lakehouse' or Type eq 'Workspace' or Type eq 'Table'"),
+		PageSize: to.Ptr[int32](4),
 		Search:   to.Ptr("sales"),
 	}
 
@@ -12864,7 +13109,6 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 				Description:      to.Ptr("Consolidated revenue report for the current fiscal year."),
 				CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 				DisplayName:      to.Ptr("Monthly Sales Revenue"),
-				ID:               to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 				Type:             to.Ptr(core.ItemTypeReport),
 				Hierarchy: &core.ItemCatalogEntryHierarchy{
 					Workspace: &core.CatalogWorkspace{
@@ -12872,12 +13116,12 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 						ID:          to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 					},
 				},
+				ID: to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 			},
 			&core.ItemCatalogEntry{
 				Description:      to.Ptr("Central lakehouse for sales transaction data."),
 				CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 				DisplayName:      to.Ptr("Sales Revenue Lakehouse"),
-				ID:               to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9"),
 				Type:             to.Ptr(core.ItemTypeLakehouse),
 				Hierarchy: &core.ItemCatalogEntryHierarchy{
 					Workspace: &core.CatalogWorkspace{
@@ -12885,13 +13129,34 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 						ID:          to.Ptr("a2b3c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d"),
 					},
 				},
+				ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9"),
 			},
 			&core.WorkspaceCatalogEntry{
 				Description:      to.Ptr("Workspace for the sales analytics team."),
 				CatalogEntryType: to.Ptr(core.CatalogEntryTypeWorkspace),
 				DisplayName:      to.Ptr("Sales Analytics"),
-				ID:               to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 				Type:             to.Ptr(core.WorkspaceCatalogEntryTypeWorkspace),
+				ID:               to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
+			},
+			&core.ObjectCatalogEntry{
+				CatalogEntryType: to.Ptr(core.CatalogEntryTypeObject),
+				DisplayName:      to.Ptr("FactSalesRevenue"),
+				Type:             to.Ptr(core.ObjectCatalogEntryTypeTable),
+				Hierarchy: &core.ObjectCatalogEntryHierarchy{
+					Item: &core.CatalogItem{
+						Type: to.Ptr(core.ItemTypeLakehouse),
+						ID:   to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9"),
+					},
+					Object: &core.CatalogObject{
+						Type:        to.Ptr("Schema"),
+						DisplayName: to.Ptr("dbo"),
+						ID:          to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9_c2NoZW1hZGJvaGFzaHZhbHVlZXhhbXBsZTEyMzQ1Njc"),
+					},
+					Workspace: &core.CatalogWorkspace{
+						ID: to.Ptr("a2b3c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d"),
+					},
+				},
+				ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9_Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZmdoaWo"),
 			}},
 	}
 
@@ -12924,7 +13189,6 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 				Description:      to.Ptr("Consolidated revenue report for the current fiscal year."),
 				CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 				DisplayName:      to.Ptr("Monthly Sales Revenue"),
-				ID:               to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 				Type:             to.Ptr(core.ItemTypeReport),
 				Hierarchy: &core.ItemCatalogEntryHierarchy{
 					Workspace: &core.CatalogWorkspace{
@@ -12932,12 +13196,12 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 						ID:          to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 					},
 				},
+				ID: to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 			},
 			&core.ItemCatalogEntry{
 				Description:      to.Ptr("Shared revenue model backing the sales reports."),
 				CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 				DisplayName:      to.Ptr("Revenue Semantic Model"),
-				ID:               to.Ptr("c41d9f2e-7b60-4a15-8d3c-2f6e9a0b7c48"),
 				Type:             to.Ptr(core.ItemTypeSemanticModel),
 				Hierarchy: &core.ItemCatalogEntryHierarchy{
 					Workspace: &core.CatalogWorkspace{
@@ -12945,6 +13209,7 @@ func (testsuite *FakeTestSuite) TestCatalog_Search() {
 						ID:          to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 					},
 				},
+				ID: to.Ptr("c41d9f2e-7b60-4a15-8d3c-2f6e9a0b7c48"),
 			}},
 	}
 

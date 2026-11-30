@@ -56,7 +56,7 @@ func ExampleOneLakeSettingsClient_GetSettings_getOneLakeSettingsWithAllSettingsE
 	// 			Scope: to.Ptr(core.ImmutabilityScopeDiagnosticLogs),
 	// 	}},
 	// 	Lifecycle: &core.GetOneLakeSettingsResponseLifecycle{
-	// 		AccessTimeTracking: to.Ptr(core.AccessTimeTrackingStatusEnabled),
+	// 		AccessTimeTracking: to.Ptr(true),
 	// 		DefaultTier: to.Ptr(core.OneLakeAccessTierCool),
 	// 		Policy: to.Ptr(core.OneLakeLifecyclePolicyStatusActive),
 	// 	},

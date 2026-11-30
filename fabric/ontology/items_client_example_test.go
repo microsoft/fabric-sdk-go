@@ -374,3 +374,185 @@ func ExampleItemsClient_BeginUpdateOntologyDefinition() {
 		log.Fatalf("failed to pull the result: %v", err)
 	}
 }
+
+// Generated from example definition
+func ExampleItemsClient_NewListOntologyVersionsBetaPager() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := ontology.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	pager := clientFactory.NewItemsClient().NewListOntologyVersionsBetaPager("cfafbeb1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", true, &ontology.ItemsClientListOntologyVersionsBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			log.Fatalf("failed to advance page: %v", err)
+		}
+		for _, v := range page.Value {
+			// You could use page here. We use blank identifier for just demo purposes.
+			_ = v
+		}
+		// If the HTTP response code is 200 as defined in example definition, your page structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+		// page.ItemVersions = ontology.ItemVersions{
+		// 	Value: []ontology.ItemVersion{
+		// 		{
+		// 			Description: to.Ptr("Snapshot before adding new transformation logic."),
+		// 			CreatedBy: &ontology.UserPrincipal{
+		// 				Type: to.Ptr(ontology.PrincipalTypeUser),
+		// 				ID: to.Ptr("12345678-abcd-ef01-2345-6789abcdef01"),
+		// 			},
+		// 			CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-24T10:30:00.000Z"); return t}()),
+		// 			CreationSource: to.Ptr(ontology.ItemVersionCreationSourceManual),
+		// 			DisplayName: to.Ptr("v1.0 - Initial release"),
+		// 			ID: to.Ptr("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+		// 		},
+		// 		{
+		// 			CreatedBy: &ontology.ServicePrincipal{
+		// 				Type: to.Ptr(ontology.PrincipalTypeServicePrincipal),
+		// 				ID: to.Ptr("23456789-bcde-f012-3456-789abcdef012"),
+		// 			},
+		// 			CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-23T15:00:00.000Z"); return t}()),
+		// 			CreationSource: to.Ptr(ontology.ItemVersionCreationSourceAutomatic),
+		// 			DisplayName: to.Ptr("Automated checkpoint"),
+		// 			ID: to.Ptr("b2c3d4e5-f607-8901-bcde-f23456789012"),
+		// 	}},
+		// }
+	}
+}
+
+// Generated from example definition
+func ExampleItemsClient_BeginCreateOntologyVersionBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := ontology.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	poller, err := clientFactory.NewItemsClient().BeginCreateOntologyVersionBeta(ctx, "cfafbeb1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", true, ontology.CreateItemVersionRequest{
+		Description:    to.Ptr("Snapshot before adding new transformation logic."),
+		CreationSource: to.Ptr(ontology.ItemVersionCreationSourceManual),
+		DisplayName:    to.Ptr("v1.0 - Initial release"),
+	}, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	_, err = poller.PollUntilDone(ctx, nil)
+	if err != nil {
+		log.Fatalf("failed to pull the result: %v", err)
+	}
+}
+
+// Generated from example definition
+func ExampleItemsClient_GetOntologyVersionBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := ontology.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	res, err := clientFactory.NewItemsClient().GetOntologyVersionBeta(ctx, "cfafbeb1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", true, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.ItemVersion = ontology.ItemVersion{
+	// 	Description: to.Ptr("Snapshot before adding new transformation logic."),
+	// 	CreatedBy: &ontology.UserPrincipal{
+	// 		Type: to.Ptr(ontology.PrincipalTypeUser),
+	// 		ID: to.Ptr("12345678-abcd-ef01-2345-6789abcdef01"),
+	// 	},
+	// 	CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-24T10:30:00.000Z"); return t}()),
+	// 	CreationSource: to.Ptr(ontology.ItemVersionCreationSourceManual),
+	// 	DisplayName: to.Ptr("v1.0 - Initial release"),
+	// 	ID: to.Ptr("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+	// }
+}
+
+// Generated from example definition
+func ExampleItemsClient_UpdateOntologyVersionBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := ontology.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	res, err := clientFactory.NewItemsClient().UpdateOntologyVersionBeta(ctx, "cfafbeb1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", true, ontology.UpdateItemVersionRequest{
+		Description: to.Ptr("Updated description after validation."),
+		DisplayName: to.Ptr("v1.0 - Initial release (stable)"),
+	}, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.ItemVersion = ontology.ItemVersion{
+	// 	Description: to.Ptr("Updated description after validation."),
+	// 	CreatedBy: &ontology.UserPrincipal{
+	// 		Type: to.Ptr(ontology.PrincipalTypeUser),
+	// 		ID: to.Ptr("12345678-abcd-ef01-2345-6789abcdef01"),
+	// 	},
+	// 	CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-24T10:30:00.000Z"); return t}()),
+	// 	CreationSource: to.Ptr(ontology.ItemVersionCreationSourceManual),
+	// 	DisplayName: to.Ptr("v1.0 - Initial release (stable)"),
+	// 	ID: to.Ptr("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+	// }
+}
+
+// Generated from example definition
+func ExampleItemsClient_DeleteOntologyVersionBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := ontology.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	_, err = clientFactory.NewItemsClient().DeleteOntologyVersionBeta(ctx, "cfafbeb1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", true, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+}
+
+// Generated from example definition
+func ExampleItemsClient_BeginRestoreOntologyVersionBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := ontology.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	poller, err := clientFactory.NewItemsClient().BeginRestoreOntologyVersionBeta(ctx, "cfafbeb1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", true, &ontology.ItemsClientBeginRestoreOntologyVersionBetaOptions{RestoreItemVersionRequest: &ontology.RestoreItemVersionRequest{
+		Options: map[string]any{
+			"allowOverrideItems": true,
+		},
+	},
+	})
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	_, err = poller.PollUntilDone(ctx, nil)
+	if err != nil {
+		log.Fatalf("failed to pull the result: %v", err)
+	}
+}

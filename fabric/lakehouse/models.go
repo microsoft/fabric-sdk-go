@@ -803,6 +803,15 @@ type Properties struct {
 	SQLEndpointProperties *SQLEndpointProperties
 }
 
+// PublishSemanticViewResponse - The response returned after publishing a semantic view.
+type PublishSemanticViewResponse struct {
+	// READ-ONLY; A reference to the semantic model produced or updated by publishing the semantic view.
+	SemanticModel ItemReferenceClassification
+
+	// READ-ONLY; The non-fatal issues encountered while publishing the semantic view.
+	Warnings []SemanticViewPublishWarning
+}
+
 // RefreshMaterializedLakeViewsExecutionData - The execution data for the refresh materialized lake views.
 type RefreshMaterializedLakeViewsExecutionData struct {
 	// The MLV Execution Definition Id.
@@ -867,6 +876,42 @@ type ScheduleConfig struct {
 
 // GetScheduleConfig implements the ScheduleConfigClassification interface for type ScheduleConfig.
 func (s *ScheduleConfig) GetScheduleConfig() *ScheduleConfig { return s }
+
+// SemanticView - A semantic view authored inside a lakehouse.
+type SemanticView struct {
+	// READ-ONLY; The name of the semantic view.
+	Name *string
+}
+
+// SemanticViewPublishWarning - A non-fatal issue encountered while publishing a semantic view.
+type SemanticViewPublishWarning struct {
+	// READ-ONLY; The stable, machine-readable warning code.
+	Code *string
+
+	// READ-ONLY; The human-readable, localizable description of the warning.
+	Message *string
+
+	// READ-ONLY; The column within the authored source file line related to the warning.
+	Column *int32
+
+	// READ-ONLY; The line within the authored source file related to the warning.
+	Line *int32
+
+	// READ-ONLY; The authored source file related to the warning.
+	SourcePath *string
+}
+
+// SemanticViews - A list of semantic views.
+type SemanticViews struct {
+	// READ-ONLY; The semantic views under the lakehouse on this page.
+	Value []SemanticView
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
+}
 
 // SensitivityLabel - Represents a sensitivity label applied to an item.
 type SensitivityLabel struct {

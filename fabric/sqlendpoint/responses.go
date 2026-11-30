@@ -12,16 +12,34 @@ type ItemsClientGetConnectionStringResponse struct {
 	ConnectionStringResponse
 }
 
+// ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse contains the response from method ItemsClient.GetSQLEndpointMetadataSyncMigrationStatus.
+type ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse struct {
+	// The metadata sync migration status of a SQL analytics endpoint.
+	MetadataSyncMigrationStatus
+}
+
 // ItemsClientListSQLEndpointsResponse contains the response from method ItemsClient.NewListSQLEndpointsPager.
 type ItemsClientListSQLEndpointsResponse struct {
 	// A list of SQL endpoints.
 	SQLEndpoints
 }
 
+// ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse contains the response from method ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade.
+type ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse struct {
+	// The result of a metadata sync migration preflight assessment.
+	MetadataSyncMigrationPreflightResult
+}
+
 // ItemsClientRefreshSQLEndpointMetadataResponse contains the response from method ItemsClient.BeginRefreshSQLEndpointMetadata.
 type ItemsClientRefreshSQLEndpointMetadataResponse struct {
 	// A list of table synchronization statuses.
 	TableSyncStatuses
+}
+
+// ItemsClientUpgradeSQLEndpointMetadataSyncResponse contains the response from method ItemsClient.BeginUpgradeSQLEndpointMetadataSync.
+type ItemsClientUpgradeSQLEndpointMetadataSyncResponse struct {
+	// The result of a completed metadata sync migration.
+	MetadataSyncMigrationResult
 }
 
 // SQLAuditSettingsClientGetSQLAuditSettingsResponse contains the response from method SQLAuditSettingsClient.GetSQLAuditSettings.

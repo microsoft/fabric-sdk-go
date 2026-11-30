@@ -6,6 +6,24 @@
 
 package sharesubscription
 
+// ItemReferenceClassification provides polymorphic access to related types.
+// Call the interface's GetItemReference() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *ItemReference, *ItemReferenceByID, *ItemReferenceByVariable
+type ItemReferenceClassification interface {
+	// GetItemReference returns the ItemReference content of the underlying type.
+	GetItemReference() *ItemReference
+}
+
+// PolicyClassification provides polymorphic access to related types.
+// Call the interface's GetPolicy() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *ExpirationPolicy, *Policy
+type PolicyClassification interface {
+	// GetPolicy returns the Policy content of the underlying type.
+	GetPolicy() *Policy
+}
+
 // PrincipalClassification provides polymorphic access to related types.
 // Call the interface's GetPrincipal() method to access the common type.
 // Use a type switch to determine the concrete type.  The possible types are:

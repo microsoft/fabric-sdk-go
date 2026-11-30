@@ -662,6 +662,18 @@ type ManagedPrivateEndpointsClientListWorkspaceManagedPrivateEndpointsResponse s
 	ManagedPrivateEndpoints
 }
 
+// MicrosoftIQClientAmIInScopeResponse contains the response from method MicrosoftIQClient.AmIInScope.
+type MicrosoftIQClientAmIInScopeResponse struct {
+	// The response indicating whether Microsoft IQ holds organizational context that the caller is entitled to see.
+	AmIInScopeResponse
+}
+
+// MicrosoftIQClientRetrieveResponse contains the response from method MicrosoftIQClient.Retrieve.
+type MicrosoftIQClientRetrieveResponse struct {
+	// The response containing relevance-ranked organizational context.
+	RetrieveResponse
+}
+
 // OneLakeDataAccessSecurityClientCreateOrUpdateDataAccessRolesResponse contains the response from method OneLakeDataAccessSecurityClient.CreateOrUpdateDataAccessRoles.
 type OneLakeDataAccessSecurityClientCreateOrUpdateDataAccessRolesResponse struct {
 	// Etag contains the information returned from the Etag header response.
@@ -690,6 +702,13 @@ type OneLakeDataAccessSecurityClientGetDataAccessRoleResponse struct {
 
 	// ETag contains the information returned from the ETag header response.
 	ETag *string
+}
+
+// OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse contains the response from method OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager.
+type OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse struct {
+	// A paginated list of a principal's metadata records on an item, each with the level of access and any column-level and row-level
+	// constraints. The effective access state is exposed through the response ETag for change detection and concurrency control.
+	DataAccessRolePrincipalAccess
 }
 
 // OneLakeDataAccessSecurityClientListDataAccessRolesResponse contains the response from method OneLakeDataAccessSecurityClient.ListDataAccessRoles.

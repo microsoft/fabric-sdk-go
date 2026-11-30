@@ -8,6 +8,69 @@ package sharesubscription
 
 import "encoding/json"
 
+func unmarshalItemReferenceClassification(rawMsg json.RawMessage) (ItemReferenceClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b ItemReferenceClassification
+	switch m["referenceType"] {
+	case string(ItemReferenceTypeByID):
+		b = &ItemReferenceByID{}
+	case string(ItemReferenceTypeByVariable):
+		b = &ItemReferenceByVariable{}
+	default:
+		b = &ItemReference{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalPolicyClassification(rawMsg json.RawMessage) (PolicyClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b PolicyClassification
+	switch m["type"] {
+	case string(PolicyTypeExpiration):
+		b = &ExpirationPolicy{}
+	default:
+		b = &Policy{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalPolicyClassificationArray(rawMsg json.RawMessage) ([]PolicyClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var rawMessages []json.RawMessage
+	if err := json.Unmarshal(rawMsg, &rawMessages); err != nil {
+		return nil, err
+	}
+	fArray := make([]PolicyClassification, len(rawMessages))
+	for index, rawMessage := range rawMessages {
+		f, err := unmarshalPolicyClassification(rawMessage)
+		if err != nil {
+			return nil, err
+		}
+		fArray[index] = f
+	}
+	return fArray, nil
+}
+
 func unmarshalPrincipalClassification(rawMsg json.RawMessage) (PrincipalClassification, error) {
 	if rawMsg == nil || string(rawMsg) == "null" {
 		return nil, nil

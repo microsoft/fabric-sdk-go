@@ -45,6 +45,50 @@ func PossibleGroupTypeValues() []GroupType {
 	}
 }
 
+// ItemMigrationDirection - The direction of an active metadata sync migration. Additional ItemMigrationDirection types may
+// be added over time.
+type ItemMigrationDirection string
+
+const (
+	// ItemMigrationDirectionMigratingToV1 - A migration from the v2 external-table architecture to the v1 regular-table architecture
+	// is in progress.
+	ItemMigrationDirectionMigratingToV1 ItemMigrationDirection = "MigratingToV1"
+	// ItemMigrationDirectionMigratingToV2 - A migration from the v1 regular-table architecture to the v2 external-table architecture
+	// is in progress.
+	ItemMigrationDirectionMigratingToV2 ItemMigrationDirection = "MigratingToV2"
+)
+
+// PossibleItemMigrationDirectionValues returns the possible values for the ItemMigrationDirection const type.
+func PossibleItemMigrationDirectionValues() []ItemMigrationDirection {
+	return []ItemMigrationDirection{
+		ItemMigrationDirectionMigratingToV1,
+		ItemMigrationDirectionMigratingToV2,
+	}
+}
+
+// ItemMigrationStatus - The overall outcome of a metadata sync migration. Additional ItemMigrationStatus types may be added
+// over time.
+type ItemMigrationStatus string
+
+const (
+	// ItemMigrationStatusFailed - Every table that needed conversion failed, and the endpoint remains on its prior architecture.
+	ItemMigrationStatusFailed ItemMigrationStatus = "Failed"
+	// ItemMigrationStatusPartiallySucceeded - At least one table reached the target architecture and at least one table failed
+	// to convert.
+	ItemMigrationStatusPartiallySucceeded ItemMigrationStatus = "PartiallySucceeded"
+	// ItemMigrationStatusSucceeded - The migration completed with no table failing to convert.
+	ItemMigrationStatusSucceeded ItemMigrationStatus = "Succeeded"
+)
+
+// PossibleItemMigrationStatusValues returns the possible values for the ItemMigrationStatus const type.
+func PossibleItemMigrationStatusValues() []ItemMigrationStatus {
+	return []ItemMigrationStatus{
+		ItemMigrationStatusFailed,
+		ItemMigrationStatusPartiallySucceeded,
+		ItemMigrationStatusSucceeded,
+	}
+}
+
 // ItemType - The type of the item. Additional item types may be added over time.
 type ItemType string
 
@@ -61,6 +105,8 @@ const (
 	ItemTypeCopyJob ItemType = "CopyJob"
 	// ItemTypeCosmosDBDatabase - A Cosmos DB Database.
 	ItemTypeCosmosDBDatabase ItemType = "CosmosDBDatabase"
+	// ItemTypeCustomStreamConnector - A Custom Stream Connector item in Microsoft Fabric.
+	ItemTypeCustomStreamConnector ItemType = "CustomStreamConnector"
 	// ItemTypeDashboard - PowerBI dashboard.
 	ItemTypeDashboard ItemType = "Dashboard"
 	// ItemTypeDataAgent - A DataAgent.
@@ -113,6 +159,8 @@ const (
 	ItemTypeMirroredCatalog ItemType = "MirroredCatalog"
 	// ItemTypeMirroredDatabase - A mirrored database.
 	ItemTypeMirroredDatabase ItemType = "MirroredDatabase"
+	// ItemTypeMirroredOneLake - A mirrored OneLake item.
+	ItemTypeMirroredOneLake ItemType = "MirroredOneLake"
 	// ItemTypeMirroredWarehouse - A mirrored warehouse.
 	ItemTypeMirroredWarehouse ItemType = "MirroredWarehouse"
 	// ItemTypeMonitoring - A Monitoring item.
@@ -133,8 +181,12 @@ const (
 	ItemTypePaginatedReport ItemType = "PaginatedReport"
 	// ItemTypePlan - A plan.
 	ItemTypePlan ItemType = "Plan"
+	// ItemTypePlaybook - A Playbook.
+	ItemTypePlaybook ItemType = "Playbook"
 	// ItemTypePolicySet - A PolicySet.
 	ItemTypePolicySet ItemType = "PolicySet"
+	// ItemTypePostgreSQLDatabase - A PostgreSQL database item in Microsoft Fabric.
+	ItemTypePostgreSQLDatabase ItemType = "PostgreSQLDatabase"
 	// ItemTypeReflex - A Reflex.
 	ItemTypeReflex ItemType = "Reflex"
 	// ItemTypeReport - PowerBI report.
@@ -172,6 +224,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeAzureDatabricksStorage,
 		ItemTypeCopyJob,
 		ItemTypeCosmosDBDatabase,
+		ItemTypeCustomStreamConnector,
 		ItemTypeDashboard,
 		ItemTypeDataAgent,
 		ItemTypeDataBuildToolJob,
@@ -198,6 +251,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeMirroredAzureDatabricksCatalog,
 		ItemTypeMirroredCatalog,
 		ItemTypeMirroredDatabase,
+		ItemTypeMirroredOneLake,
 		ItemTypeMirroredWarehouse,
 		ItemTypeMonitoring,
 		ItemTypeMountedDataFactory,
@@ -208,7 +262,9 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeOrgAppAudience,
 		ItemTypePaginatedReport,
 		ItemTypePlan,
+		ItemTypePlaybook,
 		ItemTypePolicySet,
+		ItemTypePostgreSQLDatabase,
 		ItemTypeReflex,
 		ItemTypeReport,
 		ItemTypeSQLDatabase,
@@ -266,6 +322,25 @@ func PossiblePrivateLinkTypeValues() []PrivateLinkType {
 	return []PrivateLinkType{
 		PrivateLinkTypeNone,
 		PrivateLinkTypeWorkspace,
+	}
+}
+
+// SyncArchitectureVersion - The synchronization architecture version. Additional SyncArchitectureVersion types may be added
+// over time.
+type SyncArchitectureVersion string
+
+const (
+	// SyncArchitectureVersionV1 - The v1 regular-table synchronization architecture.
+	SyncArchitectureVersionV1 SyncArchitectureVersion = "V1"
+	// SyncArchitectureVersionV2 - The v2 external-table synchronization architecture.
+	SyncArchitectureVersionV2 SyncArchitectureVersion = "V2"
+)
+
+// PossibleSyncArchitectureVersionValues returns the possible values for the SyncArchitectureVersion const type.
+func PossibleSyncArchitectureVersionValues() []SyncArchitectureVersion {
+	return []SyncArchitectureVersion{
+		SyncArchitectureVersionV1,
+		SyncArchitectureVersionV2,
 	}
 }
 

@@ -32,6 +32,7 @@ type ServerFactory struct {
 	JobSchedulerServer                JobSchedulerServer
 	LongRunningOperationsServer       LongRunningOperationsServer
 	ManagedPrivateEndpointsServer     ManagedPrivateEndpointsServer
+	MicrosoftIQServer                 MicrosoftIQServer
 	OneLakeDataAccessSecurityServer   OneLakeDataAccessSecurityServer
 	OneLakeLifecyclePolicyServer      OneLakeLifecyclePolicyServer
 	OneLakeSettingsServer             OneLakeSettingsServer
@@ -61,6 +62,7 @@ type ServerFactoryTransport struct {
 	trJobSchedulerServer                *JobSchedulerServerTransport
 	trLongRunningOperationsServer       *LongRunningOperationsServerTransport
 	trManagedPrivateEndpointsServer     *ManagedPrivateEndpointsServerTransport
+	trMicrosoftIQServer                 *MicrosoftIQServerTransport
 	trOneLakeDataAccessSecurityServer   *OneLakeDataAccessSecurityServerTransport
 	trOneLakeLifecyclePolicyServer      *OneLakeLifecyclePolicyServerTransport
 	trOneLakeSettingsServer             *OneLakeSettingsServerTransport
@@ -146,6 +148,9 @@ func (s *ServerFactoryTransport) Do(req *http.Request) (*http.Response, error) {
 			return NewManagedPrivateEndpointsServerTransport(&s.srv.ManagedPrivateEndpointsServer)
 		})
 		resp, err = s.trManagedPrivateEndpointsServer.Do(req)
+	case "MicrosoftIQClient":
+		initServer(s, &s.trMicrosoftIQServer, func() *MicrosoftIQServerTransport { return NewMicrosoftIQServerTransport(&s.srv.MicrosoftIQServer) })
+		resp, err = s.trMicrosoftIQServer.Do(req)
 	case "OneLakeDataAccessSecurityClient":
 		initServer(s, &s.trOneLakeDataAccessSecurityServer, func() *OneLakeDataAccessSecurityServerTransport {
 			return NewOneLakeDataAccessSecurityServerTransport(&s.srv.OneLakeDataAccessSecurityServer)

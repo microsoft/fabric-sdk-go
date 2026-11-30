@@ -316,6 +316,100 @@ func (client *ItemsClient) getShareDefinitionCreateRequest(ctx context.Context, 
 	return req, nil
 }
 
+// BeginInitializeShareBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Initializes an existing share by atomically adding assets, recipients, and optional policies. The share becomes initialized
+// when this operation or any content bulk-add operation first succeeds.
+// PERMISSIONS The caller must have write permissions for the share and reshare permissions for each affected asset.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All and Item.Reshare.All
+// REQUIRED TENANT SETTINGS To use this API, enable the External data sharing admin switch for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareID - The share ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - initializeShareRequest - The request payload for initializing a share.
+//   - options - ItemsClientBeginInitializeShareBetaOptions contains the optional parameters for the ItemsClient.BeginInitializeShareBeta
+//     method.
+func (client *ItemsClient) BeginInitializeShareBeta(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest InitializeShareRequest, options *ItemsClientBeginInitializeShareBetaOptions) (*runtime.Poller[ItemsClientInitializeShareBetaResponse], error) {
+	return client.beginInitializeShareBeta(ctx, workspaceID, shareID, beta, initializeShareRequest, options)
+}
+
+// InitializeShareBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
+// only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Initializes an existing share by atomically adding assets, recipients, and optional policies. The share becomes initialized
+// when this operation or any content bulk-add operation first succeeds.
+// PERMISSIONS The caller must have write permissions for the share and reshare permissions for each affected asset.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All and Item.Reshare.All
+// REQUIRED TENANT SETTINGS To use this API, enable the External data sharing admin switch for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+func (client *ItemsClient) initializeShareBeta(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest InitializeShareRequest, options *ItemsClientBeginInitializeShareBetaOptions) (*http.Response, error) {
+	var err error
+	const operationName = "share.ItemsClient.BeginInitializeShareBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.initializeShareBetaCreateRequest(ctx, workspaceID, shareID, beta, initializeShareRequest, options)
+	if err != nil {
+		return nil, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK, http.StatusAccepted) {
+		err = core.NewResponseError(httpResp)
+		return nil, err
+	}
+	return httpResp, nil
+}
+
+// initializeShareBetaCreateRequest creates the InitializeShareBeta request.
+func (client *ItemsClient) initializeShareBetaCreateRequest(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest InitializeShareRequest, _ *ItemsClientBeginInitializeShareBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/shares/{shareId}/initializeShare"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if shareID == "" {
+		return nil, errors.New("parameter shareID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{shareId}", url.PathEscape(shareID))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	if err := runtime.MarshalAsJSON(req, initializeShareRequest); err != nil {
+		return nil, err
+	}
+	return req, nil
+}
+
 // NewListSharesPager - > [!NOTE] Share item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports pagination [/rest/api/fabric/articles/pagination].
 // PERMISSIONS The caller must have a viewer workspace role.
@@ -384,6 +478,85 @@ func (client *ItemsClient) listSharesHandleResponse(resp *http.Response) (ItemsC
 	result := ItemsClientListSharesResponse{}
 	if err := runtime.UnmarshalAsJSON(resp, &result.Shares); err != nil {
 		return ItemsClientListSharesResponse{}, err
+	}
+	return result, nil
+}
+
+// PreviewShareBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
+// only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Previews a share offered to the calling recipient before the recipient accepts it.
+// PERMISSIONS The caller must be a recipient to whom the share is offered.
+// REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All
+// REQUIRED TENANT SETTINGS To use this API, enable the External data sharing admin switch for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - producerTenantID - The producer tenant ID.
+//   - producerWorkspaceID - The producer workspace ID.
+//   - producerShareID - The producer share ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientPreviewShareBetaOptions contains the optional parameters for the ItemsClient.PreviewShareBeta method.
+func (client *ItemsClient) PreviewShareBeta(ctx context.Context, producerTenantID string, producerWorkspaceID string, producerShareID string, beta bool, options *ItemsClientPreviewShareBetaOptions) (ItemsClientPreviewShareBetaResponse, error) {
+	var err error
+	const operationName = "share.ItemsClient.PreviewShareBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.previewShareBetaCreateRequest(ctx, producerTenantID, producerWorkspaceID, producerShareID, beta, options)
+	if err != nil {
+		return ItemsClientPreviewShareBetaResponse{}, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return ItemsClientPreviewShareBetaResponse{}, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
+		err = core.NewResponseError(httpResp)
+		return ItemsClientPreviewShareBetaResponse{}, err
+	}
+	resp, err := client.previewShareBetaHandleResponse(httpResp)
+	return resp, err
+}
+
+// previewShareBetaCreateRequest creates the PreviewShareBeta request.
+func (client *ItemsClient) previewShareBetaCreateRequest(ctx context.Context, producerTenantID string, producerWorkspaceID string, producerShareID string, beta bool, _ *ItemsClientPreviewShareBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/tenants/{producerTenantId}/workspaces/{producerWorkspaceId}/shares/{producerShareId}/preview"
+	if producerTenantID == "" {
+		return nil, errors.New("parameter producerTenantID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{producerTenantId}", url.PathEscape(producerTenantID))
+	if producerWorkspaceID == "" {
+		return nil, errors.New("parameter producerWorkspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{producerWorkspaceId}", url.PathEscape(producerWorkspaceID))
+	if producerShareID == "" {
+		return nil, errors.New("parameter producerShareID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{producerShareId}", url.PathEscape(producerShareID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// previewShareBetaHandleResponse handles the PreviewShareBeta response.
+func (client *ItemsClient) previewShareBetaHandleResponse(resp *http.Response) (ItemsClientPreviewShareBetaResponse, error) {
+	result := ItemsClientPreviewShareBetaResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.Preview); err != nil {
+		return ItemsClientPreviewShareBetaResponse{}, err
 	}
 	return result, nil
 }
@@ -693,6 +866,86 @@ func (client *ItemsClient) beginGetShareDefinition(ctx context.Context, workspac
 			return nil, err
 		}
 		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientGetShareDefinitionResponse]{
+			Handler: handler,
+			Tracer:  client.internal.Tracer(),
+		})
+	}
+}
+
+// InitializeShareBeta - returns ItemsClientInitializeShareBetaResponse in sync mode.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Share item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+//
+// Initializes an existing share by atomically adding assets, recipients, and optional policies. The share becomes initialized when this operation or any content bulk-add operation first succeeds.
+//
+// PERMISSIONS The caller must have write permissions for the share and reshare permissions for each affected asset.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All and Item.Reshare.All
+//
+// REQUIRED TENANT SETTINGS To use this API, enable the External data sharing admin switch for the calling principal.
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareID - The share ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - initializeShareRequest - The request payload for initializing a share.
+//   - options - ItemsClientBeginInitializeShareBetaOptions contains the optional parameters for the ItemsClient.BeginInitializeShareBeta method.
+func (client *ItemsClient) InitializeShareBeta(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest InitializeShareRequest, options *ItemsClientBeginInitializeShareBetaOptions) (ItemsClientInitializeShareBetaResponse, error) {
+	result, err := iruntime.NewLRO(client.BeginInitializeShareBeta(ctx, workspaceID, shareID, beta, initializeShareRequest, options)).Sync(ctx)
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return ItemsClientInitializeShareBetaResponse{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return ItemsClientInitializeShareBetaResponse{}, err
+	}
+	return result, err
+}
+
+// beginInitializeShareBeta creates the initializeShareBeta request.
+func (client *ItemsClient) beginInitializeShareBeta(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest InitializeShareRequest, options *ItemsClientBeginInitializeShareBetaOptions) (*runtime.Poller[ItemsClientInitializeShareBetaResponse], error) {
+	if options == nil || options.ResumeToken == "" {
+		resp, err := client.initializeShareBeta(ctx, workspaceID, shareID, beta, initializeShareRequest, options)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		handler, err := locasync.NewPollerHandler[ItemsClientInitializeShareBetaResponse](client.internal.Pipeline(), resp, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPoller(resp, client.internal.Pipeline(), &runtime.NewPollerOptions[ItemsClientInitializeShareBetaResponse]{
+			FinalStateVia: runtime.FinalStateViaAzureAsyncOp,
+			Handler:       handler,
+			Tracer:        client.internal.Tracer(),
+		})
+	} else {
+		handler, err := locasync.NewPollerHandler[ItemsClientInitializeShareBetaResponse](client.internal.Pipeline(), nil, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientInitializeShareBetaResponse]{
 			Handler: handler,
 			Tracer:  client.internal.Tracer(),
 		})

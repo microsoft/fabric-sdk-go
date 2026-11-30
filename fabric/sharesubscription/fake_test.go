@@ -248,3 +248,130 @@ func (testsuite *FakeTestSuite) TestItems_DeleteShareSubscription() {
 	_, err = client.DeleteShareSubscription(ctx, exampleWorkspaceID, exampleShareSubscriptionID, nil)
 	testsuite.Require().NoError(err, "Failed to get result for example ")
 }
+
+func (testsuite *FakeTestSuite) TestItems_SynchronizeBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Synchronize a Share Subscription example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareSubscriptionID string
+	var exampleBeta bool
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareSubscriptionID = "e3c9a7b2-5d4f-4a81-9c62-7b0e1d3f8a45"
+	exampleBeta = true
+
+	testsuite.serverFactory.ItemsServer.BeginSynchronizeBeta = func(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *sharesubscription.ItemsClientBeginSynchronizeBetaOptions) (resp azfake.PollerResponder[sharesubscription.ItemsClientSynchronizeBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareSubscriptionID, shareSubscriptionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PollerResponder[sharesubscription.ItemsClientSynchronizeBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, sharesubscription.ItemsClientSynchronizeBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	poller, err := client.BeginSynchronizeBeta(ctx, exampleWorkspaceID, exampleShareSubscriptionID, exampleBeta, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	_, err = poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestItems_ListAssetsBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"List provisioned Share Subscription assets example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareSubscriptionID string
+	var exampleBeta bool
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareSubscriptionID = "e3c9a7b2-5d4f-4a81-9c62-7b0e1d3f8a45"
+	exampleBeta = true
+
+	exampleRes := sharesubscription.ProvisionedShareAssets{
+		Value: []sharesubscription.ProvisionedShareAsset{
+			{
+				AddedDateTime: to.Ptr("2026-08-20T14:32:00Z"),
+				DisplayName:   to.Ptr("Contoso Sales (Mirrored)"),
+				Item: &sharesubscription.ItemReferenceByID{
+					ReferenceType: to.Ptr(sharesubscription.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("c9d8e7f6-1a2b-3c4d-5e6f-7a8b9c0d1e2f"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ItemType: to.Ptr(sharesubscription.ItemTypeMirroredOneLake),
+			},
+			{
+				AddedDateTime: to.Ptr("2026-08-21T09:05:00Z"),
+				DisplayName:   to.Ptr("Contoso Marketing (Mirrored)"),
+				Item: &sharesubscription.ItemReferenceByID{
+					ReferenceType: to.Ptr(sharesubscription.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("1f2e3d4c-5b6a-7980-1234-56789abcdef0"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ItemType: to.Ptr(sharesubscription.ItemTypeMirroredOneLake),
+			}},
+	}
+
+	testsuite.serverFactory.ItemsServer.NewListAssetsBetaPager = func(workspaceID string, shareSubscriptionID string, beta bool, options *sharesubscription.ItemsClientListAssetsBetaOptions) (resp azfake.PagerResponder[sharesubscription.ItemsClientListAssetsBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareSubscriptionID, shareSubscriptionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[sharesubscription.ItemsClientListAssetsBetaResponse]{}
+		resp.AddPage(http.StatusOK, sharesubscription.ItemsClientListAssetsBetaResponse{ProvisionedShareAssets: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	pager := client.NewListAssetsBetaPager(exampleWorkspaceID, exampleShareSubscriptionID, exampleBeta, &sharesubscription.ItemsClientListAssetsBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.ProvisionedShareAssets))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestItems_ListSharePoliciesBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"List provisioned Share Subscription policies example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareSubscriptionID string
+	var exampleBeta bool
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareSubscriptionID = "e3c9a7b2-5d4f-4a81-9c62-7b0e1d3f8a45"
+	exampleBeta = true
+
+	exampleRes := sharesubscription.ProvisionedSharePolicies{
+		Value: []sharesubscription.PolicyClassification{
+			&sharesubscription.ExpirationPolicy{
+				Type:               to.Ptr(sharesubscription.PolicyTypeExpiration),
+				ID:                 to.Ptr("d4e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f90"),
+				ExpirationDateTime: to.Ptr("2027-01-15T00:00:00Z"),
+			}},
+	}
+
+	testsuite.serverFactory.ItemsServer.NewListSharePoliciesBetaPager = func(workspaceID string, shareSubscriptionID string, beta bool, options *sharesubscription.ItemsClientListSharePoliciesBetaOptions) (resp azfake.PagerResponder[sharesubscription.ItemsClientListSharePoliciesBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareSubscriptionID, shareSubscriptionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[sharesubscription.ItemsClientListSharePoliciesBetaResponse]{}
+		resp.AddPage(http.StatusOK, sharesubscription.ItemsClientListSharePoliciesBetaResponse{ProvisionedSharePolicies: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	pager := client.NewListSharePoliciesBetaPager(exampleWorkspaceID, exampleShareSubscriptionID, exampleBeta, &sharesubscription.ItemsClientListSharePoliciesBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.ProvisionedSharePolicies))
+		if err == nil {
+			break
+		}
+	}
+}

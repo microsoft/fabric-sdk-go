@@ -13,6 +13,12 @@ type ItemsClientBeginCreateShareSubscriptionOptions struct {
 	ResumeToken string
 }
 
+// ItemsClientBeginSynchronizeBetaOptions contains the optional parameters for the ItemsClient.BeginSynchronizeBeta method.
+type ItemsClientBeginSynchronizeBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
 // ItemsClientDeleteShareSubscriptionOptions contains the optional parameters for the ItemsClient.DeleteShareSubscription
 // method.
 type ItemsClientDeleteShareSubscriptionOptions struct {
@@ -22,6 +28,19 @@ type ItemsClientDeleteShareSubscriptionOptions struct {
 // ItemsClientGetShareSubscriptionOptions contains the optional parameters for the ItemsClient.GetShareSubscription method.
 type ItemsClientGetShareSubscriptionOptions struct {
 	// placeholder for future optional parameters
+}
+
+// ItemsClientListAssetsBetaOptions contains the optional parameters for the ItemsClient.NewListAssetsBetaPager method.
+type ItemsClientListAssetsBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+}
+
+// ItemsClientListSharePoliciesBetaOptions contains the optional parameters for the ItemsClient.NewListSharePoliciesBetaPager
+// method.
+type ItemsClientListSharePoliciesBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
 }
 
 // ItemsClientListShareSubscriptionsOptions contains the optional parameters for the ItemsClient.NewListShareSubscriptionsPager

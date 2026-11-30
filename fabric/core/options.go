@@ -729,6 +729,16 @@ type ManagedPrivateEndpointsClientListWorkspaceManagedPrivateEndpointsOptions st
 	ContinuationToken *string
 }
 
+// MicrosoftIQClientAmIInScopeOptions contains the optional parameters for the MicrosoftIQClient.AmIInScope method.
+type MicrosoftIQClientAmIInScopeOptions struct {
+	// placeholder for future optional parameters
+}
+
+// MicrosoftIQClientRetrieveOptions contains the optional parameters for the MicrosoftIQClient.Retrieve method.
+type MicrosoftIQClientRetrieveOptions struct {
+	// placeholder for future optional parameters
+}
+
 // OneLakeDataAccessSecurityClientCreateOrUpdateDataAccessRolesOptions contains the optional parameters for the OneLakeDataAccessSecurityClient.CreateOrUpdateDataAccessRoles
 // method.
 type OneLakeDataAccessSecurityClientCreateOrUpdateDataAccessRolesOptions struct {
@@ -778,6 +788,38 @@ type OneLakeDataAccessSecurityClientGetDataAccessRoleOptions struct {
 	// An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't
 	// match the provided ETag.
 	IfNoneMatch *string
+}
+
+// OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions contains the optional parameters for the OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager
+// method.
+type OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+
+	// When true, resolves high-level table grants into individual expanded table entries. Only valid when rootPath scopes to
+	// tables.
+	ExpandTables *bool
+
+	// An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches
+	// the provided ETag.
+	IfMatch *string
+
+	// An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't
+	// match the provided ETag.
+	IfNoneMatch *string
+
+	// The requested number of entries to return per page. The default is 500 and the server-enforced maximum is 1000. Larger
+	// values are clamped to the maximum.
+	PageSize *int32
+
+	// The object ID of the principal whose effective access is evaluated. A workspace viewer or contributor may only specify
+	// their own object ID. If omitted, default value is the caller's id
+	PrincipalID *string
+
+	// Scopes results to entries under a known customer-facing root path (Right now, only Tables or Files are accepted). When
+	// omitted, results cover the entire item. Wildcards aren't supported, and
+	// unrecognized paths are rejected.
+	RootPath *string
 }
 
 // OneLakeDataAccessSecurityClientListDataAccessRolesOptions contains the optional parameters for the OneLakeDataAccessSecurityClient.ListDataAccessRoles

@@ -31,13 +31,25 @@ type ItemsServer struct {
 	// HTTP status codes to indicate success: http.StatusOK
 	GetConnectionString func(ctx context.Context, workspaceID string, sqlEndpointID string, options *sqlendpoint.ItemsClientGetConnectionStringOptions) (resp azfake.Responder[sqlendpoint.ItemsClientGetConnectionStringResponse], errResp azfake.ErrorResponder)
 
+	// GetSQLEndpointMetadataSyncMigrationStatus is the fake for method ItemsClient.GetSQLEndpointMetadataSyncMigrationStatus
+	// HTTP status codes to indicate success: http.StatusOK
+	GetSQLEndpointMetadataSyncMigrationStatus func(ctx context.Context, workspaceID string, itemID string, options *sqlendpoint.ItemsClientGetSQLEndpointMetadataSyncMigrationStatusOptions) (resp azfake.Responder[sqlendpoint.ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse], errResp azfake.ErrorResponder)
+
 	// NewListSQLEndpointsPager is the fake for method ItemsClient.NewListSQLEndpointsPager
 	// HTTP status codes to indicate success: http.StatusOK
 	NewListSQLEndpointsPager func(workspaceID string, options *sqlendpoint.ItemsClientListSQLEndpointsOptions) (resp azfake.PagerResponder[sqlendpoint.ItemsClientListSQLEndpointsResponse])
 
+	// BeginPreflightSQLEndpointMetadataSyncUpgrade is the fake for method ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade
+	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
+	BeginPreflightSQLEndpointMetadataSyncUpgrade func(ctx context.Context, workspaceID string, itemID string, options *sqlendpoint.ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions) (resp azfake.PollerResponder[sqlendpoint.ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse], errResp azfake.ErrorResponder)
+
 	// BeginRefreshSQLEndpointMetadata is the fake for method ItemsClient.BeginRefreshSQLEndpointMetadata
 	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
 	BeginRefreshSQLEndpointMetadata func(ctx context.Context, workspaceID string, sqlEndpointID string, options *sqlendpoint.ItemsClientBeginRefreshSQLEndpointMetadataOptions) (resp azfake.PollerResponder[sqlendpoint.ItemsClientRefreshSQLEndpointMetadataResponse], errResp azfake.ErrorResponder)
+
+	// BeginUpgradeSQLEndpointMetadataSync is the fake for method ItemsClient.BeginUpgradeSQLEndpointMetadataSync
+	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
+	BeginUpgradeSQLEndpointMetadataSync func(ctx context.Context, workspaceID string, itemID string, options *sqlendpoint.ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions) (resp azfake.PollerResponder[sqlendpoint.ItemsClientUpgradeSQLEndpointMetadataSyncResponse], errResp azfake.ErrorResponder)
 }
 
 // NewItemsServerTransport creates a new instance of ItemsServerTransport with the provided implementation.
@@ -45,18 +57,22 @@ type ItemsServer struct {
 // azcore.ClientOptions.Transporter field in the client's constructor parameters.
 func NewItemsServerTransport(srv *ItemsServer) *ItemsServerTransport {
 	return &ItemsServerTransport{
-		srv:                             srv,
-		newListSQLEndpointsPager:        newTracker[azfake.PagerResponder[sqlendpoint.ItemsClientListSQLEndpointsResponse]](),
-		beginRefreshSQLEndpointMetadata: newTracker[azfake.PollerResponder[sqlendpoint.ItemsClientRefreshSQLEndpointMetadataResponse]](),
+		srv:                      srv,
+		newListSQLEndpointsPager: newTracker[azfake.PagerResponder[sqlendpoint.ItemsClientListSQLEndpointsResponse]](),
+		beginPreflightSQLEndpointMetadataSyncUpgrade: newTracker[azfake.PollerResponder[sqlendpoint.ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse]](),
+		beginRefreshSQLEndpointMetadata:              newTracker[azfake.PollerResponder[sqlendpoint.ItemsClientRefreshSQLEndpointMetadataResponse]](),
+		beginUpgradeSQLEndpointMetadataSync:          newTracker[azfake.PollerResponder[sqlendpoint.ItemsClientUpgradeSQLEndpointMetadataSyncResponse]](),
 	}
 }
 
 // ItemsServerTransport connects instances of sqlendpoint.ItemsClient to instances of ItemsServer.
 // Don't use this type directly, use NewItemsServerTransport instead.
 type ItemsServerTransport struct {
-	srv                             *ItemsServer
-	newListSQLEndpointsPager        *tracker[azfake.PagerResponder[sqlendpoint.ItemsClientListSQLEndpointsResponse]]
-	beginRefreshSQLEndpointMetadata *tracker[azfake.PollerResponder[sqlendpoint.ItemsClientRefreshSQLEndpointMetadataResponse]]
+	srv                                          *ItemsServer
+	newListSQLEndpointsPager                     *tracker[azfake.PagerResponder[sqlendpoint.ItemsClientListSQLEndpointsResponse]]
+	beginPreflightSQLEndpointMetadataSyncUpgrade *tracker[azfake.PollerResponder[sqlendpoint.ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse]]
+	beginRefreshSQLEndpointMetadata              *tracker[azfake.PollerResponder[sqlendpoint.ItemsClientRefreshSQLEndpointMetadataResponse]]
+	beginUpgradeSQLEndpointMetadataSync          *tracker[azfake.PollerResponder[sqlendpoint.ItemsClientUpgradeSQLEndpointMetadataSyncResponse]]
 }
 
 // Do implements the policy.Transporter interface for ItemsServerTransport.
@@ -86,10 +102,16 @@ func (i *ItemsServerTransport) dispatchToMethodFake(req *http.Request, method st
 			switch method {
 			case "ItemsClient.GetConnectionString":
 				res.resp, res.err = i.dispatchGetConnectionString(req)
+			case "ItemsClient.GetSQLEndpointMetadataSyncMigrationStatus":
+				res.resp, res.err = i.dispatchGetSQLEndpointMetadataSyncMigrationStatus(req)
 			case "ItemsClient.NewListSQLEndpointsPager":
 				res.resp, res.err = i.dispatchNewListSQLEndpointsPager(req)
+			case "ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade":
+				res.resp, res.err = i.dispatchBeginPreflightSQLEndpointMetadataSyncUpgrade(req)
 			case "ItemsClient.BeginRefreshSQLEndpointMetadata":
 				res.resp, res.err = i.dispatchBeginRefreshSQLEndpointMetadata(req)
+			case "ItemsClient.BeginUpgradeSQLEndpointMetadataSync":
+				res.resp, res.err = i.dispatchBeginUpgradeSQLEndpointMetadataSync(req)
 			default:
 				res.err = fmt.Errorf("unhandled API %s", method)
 			}
@@ -160,6 +182,39 @@ func (i *ItemsServerTransport) dispatchGetConnectionString(req *http.Request) (*
 	return resp, nil
 }
 
+func (i *ItemsServerTransport) dispatchGetSQLEndpointMetadataSyncMigrationStatus(req *http.Request) (*http.Response, error) {
+	if i.srv.GetSQLEndpointMetadataSyncMigrationStatus == nil {
+		return nil, &nonRetriableError{errors.New("fake for method GetSQLEndpointMetadataSyncMigrationStatus not implemented")}
+	}
+	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/sqlEndpoints/(?P<itemId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/metadataSyncMigrationStatus`
+	regex := regexp.MustCompile(regexStr)
+	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+	if len(matches) < 3 {
+		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+	}
+	workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+	if err != nil {
+		return nil, err
+	}
+	itemIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("itemId")])
+	if err != nil {
+		return nil, err
+	}
+	respr, errRespr := i.srv.GetSQLEndpointMetadataSyncMigrationStatus(req.Context(), workspaceIDParam, itemIDParam, nil)
+	if respErr := server.GetError(errRespr, req); respErr != nil {
+		return nil, respErr
+	}
+	respContent := server.GetResponseContent(respr)
+	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
+	}
+	resp, err := server.MarshalResponseAsJSON(respContent, server.GetResponse(respr).MetadataSyncMigrationStatus, req)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (i *ItemsServerTransport) dispatchNewListSQLEndpointsPager(req *http.Request) (*http.Response, error) {
 	if i.srv.NewListSQLEndpointsPager == nil {
 		return nil, &nonRetriableError{errors.New("fake for method NewListSQLEndpointsPager not implemented")}
@@ -224,6 +279,50 @@ func (i *ItemsServerTransport) dispatchNewListSQLEndpointsPager(req *http.Reques
 	return resp, nil
 }
 
+func (i *ItemsServerTransport) dispatchBeginPreflightSQLEndpointMetadataSyncUpgrade(req *http.Request) (*http.Response, error) {
+	if i.srv.BeginPreflightSQLEndpointMetadataSyncUpgrade == nil {
+		return nil, &nonRetriableError{errors.New("fake for method BeginPreflightSQLEndpointMetadataSyncUpgrade not implemented")}
+	}
+	beginPreflightSQLEndpointMetadataSyncUpgrade := i.beginPreflightSQLEndpointMetadataSyncUpgrade.get(req)
+	if beginPreflightSQLEndpointMetadataSyncUpgrade == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/sqlEndpoints/(?P<itemId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/preflightMetadataSyncUpgrade`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		itemIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("itemId")])
+		if err != nil {
+			return nil, err
+		}
+		respr, errRespr := i.srv.BeginPreflightSQLEndpointMetadataSyncUpgrade(req.Context(), workspaceIDParam, itemIDParam, nil)
+		if respErr := server.GetError(errRespr, req); respErr != nil {
+			return nil, respErr
+		}
+		beginPreflightSQLEndpointMetadataSyncUpgrade = &respr
+		i.beginPreflightSQLEndpointMetadataSyncUpgrade.add(req, beginPreflightSQLEndpointMetadataSyncUpgrade)
+	}
+
+	resp, err := server.PollerResponderNext(beginPreflightSQLEndpointMetadataSyncUpgrade, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if !contains([]int{http.StatusOK, http.StatusAccepted}, resp.StatusCode) {
+		i.beginPreflightSQLEndpointMetadataSyncUpgrade.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusAccepted", resp.StatusCode)}
+	}
+	if !server.PollerResponderMore(beginPreflightSQLEndpointMetadataSyncUpgrade) {
+		i.beginPreflightSQLEndpointMetadataSyncUpgrade.remove(req)
+	}
+
+	return resp, nil
+}
+
 func (i *ItemsServerTransport) dispatchBeginRefreshSQLEndpointMetadata(req *http.Request) (*http.Response, error) {
 	if i.srv.BeginRefreshSQLEndpointMetadata == nil {
 		return nil, &nonRetriableError{errors.New("fake for method BeginRefreshSQLEndpointMetadata not implemented")}
@@ -273,6 +372,50 @@ func (i *ItemsServerTransport) dispatchBeginRefreshSQLEndpointMetadata(req *http
 	}
 	if !server.PollerResponderMore(beginRefreshSQLEndpointMetadata) {
 		i.beginRefreshSQLEndpointMetadata.remove(req)
+	}
+
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchBeginUpgradeSQLEndpointMetadataSync(req *http.Request) (*http.Response, error) {
+	if i.srv.BeginUpgradeSQLEndpointMetadataSync == nil {
+		return nil, &nonRetriableError{errors.New("fake for method BeginUpgradeSQLEndpointMetadataSync not implemented")}
+	}
+	beginUpgradeSQLEndpointMetadataSync := i.beginUpgradeSQLEndpointMetadataSync.get(req)
+	if beginUpgradeSQLEndpointMetadataSync == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/sqlEndpoints/(?P<itemId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/upgradeMetadataSync`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		itemIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("itemId")])
+		if err != nil {
+			return nil, err
+		}
+		respr, errRespr := i.srv.BeginUpgradeSQLEndpointMetadataSync(req.Context(), workspaceIDParam, itemIDParam, nil)
+		if respErr := server.GetError(errRespr, req); respErr != nil {
+			return nil, respErr
+		}
+		beginUpgradeSQLEndpointMetadataSync = &respr
+		i.beginUpgradeSQLEndpointMetadataSync.add(req, beginUpgradeSQLEndpointMetadataSync)
+	}
+
+	resp, err := server.PollerResponderNext(beginUpgradeSQLEndpointMetadataSync, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if !contains([]int{http.StatusOK, http.StatusAccepted}, resp.StatusCode) {
+		i.beginUpgradeSQLEndpointMetadataSync.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusAccepted", resp.StatusCode)}
+	}
+	if !server.PollerResponderMore(beginUpgradeSQLEndpointMetadataSync) {
+		i.beginUpgradeSQLEndpointMetadataSync.remove(req)
 	}
 
 	return resp, nil

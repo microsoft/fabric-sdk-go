@@ -12,11 +12,28 @@ type ItemsClientBeginCreateOntologyOptions struct {
 	ResumeToken string
 }
 
+// ItemsClientBeginCreateOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.BeginCreateOntologyVersionBeta
+// method.
+type ItemsClientBeginCreateOntologyVersionBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
 // ItemsClientBeginGetOntologyDefinitionOptions contains the optional parameters for the ItemsClient.BeginGetOntologyDefinition
 // method.
 type ItemsClientBeginGetOntologyDefinitionOptions struct {
 	// The format of the Ontology public definition.
 	Format *string
+
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// ItemsClientBeginRestoreOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.BeginRestoreOntologyVersionBeta
+// method.
+type ItemsClientBeginRestoreOntologyVersionBetaOptions struct {
+	// The request payload for restoring an item version.
+	RestoreItemVersionRequest *RestoreItemVersionRequest
 
 	// Resumes the long-running operation from the provided token.
 	ResumeToken string
@@ -42,8 +59,19 @@ type ItemsClientDeleteOntologyOptions struct {
 	HardDelete *bool
 }
 
+// ItemsClientDeleteOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.DeleteOntologyVersionBeta
+// method.
+type ItemsClientDeleteOntologyVersionBetaOptions struct {
+	// placeholder for future optional parameters
+}
+
 // ItemsClientGetOntologyOptions contains the optional parameters for the ItemsClient.GetOntology method.
 type ItemsClientGetOntologyOptions struct {
+	// placeholder for future optional parameters
+}
+
+// ItemsClientGetOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.GetOntologyVersionBeta method.
+type ItemsClientGetOntologyVersionBetaOptions struct {
 	// placeholder for future optional parameters
 }
 
@@ -62,7 +90,20 @@ type ItemsClientListOntologiesOptions struct {
 	RootFolderID *string
 }
 
+// ItemsClientListOntologyVersionsBetaOptions contains the optional parameters for the ItemsClient.NewListOntologyVersionsBetaPager
+// method.
+type ItemsClientListOntologyVersionsBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+}
+
 // ItemsClientUpdateOntologyOptions contains the optional parameters for the ItemsClient.UpdateOntology method.
 type ItemsClientUpdateOntologyOptions struct {
+	// placeholder for future optional parameters
+}
+
+// ItemsClientUpdateOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.UpdateOntologyVersionBeta
+// method.
+type ItemsClientUpdateOntologyVersionBetaOptions struct {
 	// placeholder for future optional parameters
 }

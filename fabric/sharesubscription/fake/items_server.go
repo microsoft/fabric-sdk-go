@@ -38,9 +38,21 @@ type ItemsServer struct {
 	// HTTP status codes to indicate success: http.StatusOK
 	GetShareSubscription func(ctx context.Context, workspaceID string, shareSubscriptionID string, options *sharesubscription.ItemsClientGetShareSubscriptionOptions) (resp azfake.Responder[sharesubscription.ItemsClientGetShareSubscriptionResponse], errResp azfake.ErrorResponder)
 
+	// NewListAssetsBetaPager is the fake for method ItemsClient.NewListAssetsBetaPager
+	// HTTP status codes to indicate success: http.StatusOK
+	NewListAssetsBetaPager func(workspaceID string, shareSubscriptionID string, beta bool, options *sharesubscription.ItemsClientListAssetsBetaOptions) (resp azfake.PagerResponder[sharesubscription.ItemsClientListAssetsBetaResponse])
+
+	// NewListSharePoliciesBetaPager is the fake for method ItemsClient.NewListSharePoliciesBetaPager
+	// HTTP status codes to indicate success: http.StatusOK
+	NewListSharePoliciesBetaPager func(workspaceID string, shareSubscriptionID string, beta bool, options *sharesubscription.ItemsClientListSharePoliciesBetaOptions) (resp azfake.PagerResponder[sharesubscription.ItemsClientListSharePoliciesBetaResponse])
+
 	// NewListShareSubscriptionsPager is the fake for method ItemsClient.NewListShareSubscriptionsPager
 	// HTTP status codes to indicate success: http.StatusOK
 	NewListShareSubscriptionsPager func(workspaceID string, options *sharesubscription.ItemsClientListShareSubscriptionsOptions) (resp azfake.PagerResponder[sharesubscription.ItemsClientListShareSubscriptionsResponse])
+
+	// BeginSynchronizeBeta is the fake for method ItemsClient.BeginSynchronizeBeta
+	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted, http.StatusNoContent
+	BeginSynchronizeBeta func(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *sharesubscription.ItemsClientBeginSynchronizeBetaOptions) (resp azfake.PollerResponder[sharesubscription.ItemsClientSynchronizeBetaResponse], errResp azfake.ErrorResponder)
 
 	// UpdateShareSubscription is the fake for method ItemsClient.UpdateShareSubscription
 	// HTTP status codes to indicate success: http.StatusOK
@@ -54,7 +66,10 @@ func NewItemsServerTransport(srv *ItemsServer) *ItemsServerTransport {
 	return &ItemsServerTransport{
 		srv:                            srv,
 		beginCreateShareSubscription:   newTracker[azfake.PollerResponder[sharesubscription.ItemsClientCreateShareSubscriptionResponse]](),
+		newListAssetsBetaPager:         newTracker[azfake.PagerResponder[sharesubscription.ItemsClientListAssetsBetaResponse]](),
+		newListSharePoliciesBetaPager:  newTracker[azfake.PagerResponder[sharesubscription.ItemsClientListSharePoliciesBetaResponse]](),
 		newListShareSubscriptionsPager: newTracker[azfake.PagerResponder[sharesubscription.ItemsClientListShareSubscriptionsResponse]](),
+		beginSynchronizeBeta:           newTracker[azfake.PollerResponder[sharesubscription.ItemsClientSynchronizeBetaResponse]](),
 	}
 }
 
@@ -63,7 +78,10 @@ func NewItemsServerTransport(srv *ItemsServer) *ItemsServerTransport {
 type ItemsServerTransport struct {
 	srv                            *ItemsServer
 	beginCreateShareSubscription   *tracker[azfake.PollerResponder[sharesubscription.ItemsClientCreateShareSubscriptionResponse]]
+	newListAssetsBetaPager         *tracker[azfake.PagerResponder[sharesubscription.ItemsClientListAssetsBetaResponse]]
+	newListSharePoliciesBetaPager  *tracker[azfake.PagerResponder[sharesubscription.ItemsClientListSharePoliciesBetaResponse]]
 	newListShareSubscriptionsPager *tracker[azfake.PagerResponder[sharesubscription.ItemsClientListShareSubscriptionsResponse]]
+	beginSynchronizeBeta           *tracker[azfake.PollerResponder[sharesubscription.ItemsClientSynchronizeBetaResponse]]
 }
 
 // Do implements the policy.Transporter interface for ItemsServerTransport.
@@ -97,8 +115,14 @@ func (i *ItemsServerTransport) dispatchToMethodFake(req *http.Request, method st
 				res.resp, res.err = i.dispatchDeleteShareSubscription(req)
 			case "ItemsClient.GetShareSubscription":
 				res.resp, res.err = i.dispatchGetShareSubscription(req)
+			case "ItemsClient.NewListAssetsBetaPager":
+				res.resp, res.err = i.dispatchNewListAssetsBetaPager(req)
+			case "ItemsClient.NewListSharePoliciesBetaPager":
+				res.resp, res.err = i.dispatchNewListSharePoliciesBetaPager(req)
 			case "ItemsClient.NewListShareSubscriptionsPager":
 				res.resp, res.err = i.dispatchNewListShareSubscriptionsPager(req)
+			case "ItemsClient.BeginSynchronizeBeta":
+				res.resp, res.err = i.dispatchBeginSynchronizeBeta(req)
 			case "ItemsClient.UpdateShareSubscription":
 				res.resp, res.err = i.dispatchUpdateShareSubscription(req)
 			default:
@@ -230,6 +254,128 @@ func (i *ItemsServerTransport) dispatchGetShareSubscription(req *http.Request) (
 	return resp, nil
 }
 
+func (i *ItemsServerTransport) dispatchNewListAssetsBetaPager(req *http.Request) (*http.Response, error) {
+	if i.srv.NewListAssetsBetaPager == nil {
+		return nil, &nonRetriableError{errors.New("fake for method NewListAssetsBetaPager not implemented")}
+	}
+	newListAssetsBetaPager := i.newListAssetsBetaPager.get(req)
+	if newListAssetsBetaPager == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/shareSubscriptions/(?P<shareSubscriptionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/assets`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		shareSubscriptionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("shareSubscriptionId")])
+		if err != nil {
+			return nil, err
+		}
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenUnescaped, err := url.QueryUnescape(qp.Get("continuationToken"))
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenParam := getOptional(continuationTokenUnescaped)
+		var options *sharesubscription.ItemsClientListAssetsBetaOptions
+		if continuationTokenParam != nil {
+			options = &sharesubscription.ItemsClientListAssetsBetaOptions{
+				ContinuationToken: continuationTokenParam,
+			}
+		}
+		resp := i.srv.NewListAssetsBetaPager(workspaceIDParam, shareSubscriptionIDParam, betaParam, options)
+		newListAssetsBetaPager = &resp
+		i.newListAssetsBetaPager.add(req, newListAssetsBetaPager)
+		server.PagerResponderInjectNextLinks(newListAssetsBetaPager, req, func(page *sharesubscription.ItemsClientListAssetsBetaResponse, createLink func() string) {
+			page.ContinuationURI = to.Ptr(createLink())
+		})
+	}
+	resp, err := server.PagerResponderNext(newListAssetsBetaPager, req)
+	if err != nil {
+		return nil, err
+	}
+	if !contains([]int{http.StatusOK}, resp.StatusCode) {
+		i.newListAssetsBetaPager.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", resp.StatusCode)}
+	}
+	if !server.PagerResponderMore(newListAssetsBetaPager) {
+		i.newListAssetsBetaPager.remove(req)
+	}
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchNewListSharePoliciesBetaPager(req *http.Request) (*http.Response, error) {
+	if i.srv.NewListSharePoliciesBetaPager == nil {
+		return nil, &nonRetriableError{errors.New("fake for method NewListSharePoliciesBetaPager not implemented")}
+	}
+	newListSharePoliciesBetaPager := i.newListSharePoliciesBetaPager.get(req)
+	if newListSharePoliciesBetaPager == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/shareSubscriptions/(?P<shareSubscriptionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/sharePolicies`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		shareSubscriptionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("shareSubscriptionId")])
+		if err != nil {
+			return nil, err
+		}
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenUnescaped, err := url.QueryUnescape(qp.Get("continuationToken"))
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenParam := getOptional(continuationTokenUnescaped)
+		var options *sharesubscription.ItemsClientListSharePoliciesBetaOptions
+		if continuationTokenParam != nil {
+			options = &sharesubscription.ItemsClientListSharePoliciesBetaOptions{
+				ContinuationToken: continuationTokenParam,
+			}
+		}
+		resp := i.srv.NewListSharePoliciesBetaPager(workspaceIDParam, shareSubscriptionIDParam, betaParam, options)
+		newListSharePoliciesBetaPager = &resp
+		i.newListSharePoliciesBetaPager.add(req, newListSharePoliciesBetaPager)
+		server.PagerResponderInjectNextLinks(newListSharePoliciesBetaPager, req, func(page *sharesubscription.ItemsClientListSharePoliciesBetaResponse, createLink func() string) {
+			page.ContinuationURI = to.Ptr(createLink())
+		})
+	}
+	resp, err := server.PagerResponderNext(newListSharePoliciesBetaPager, req)
+	if err != nil {
+		return nil, err
+	}
+	if !contains([]int{http.StatusOK}, resp.StatusCode) {
+		i.newListSharePoliciesBetaPager.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", resp.StatusCode)}
+	}
+	if !server.PagerResponderMore(newListSharePoliciesBetaPager) {
+		i.newListSharePoliciesBetaPager.remove(req)
+	}
+	return resp, nil
+}
+
 func (i *ItemsServerTransport) dispatchNewListShareSubscriptionsPager(req *http.Request) (*http.Response, error) {
 	if i.srv.NewListShareSubscriptionsPager == nil {
 		return nil, &nonRetriableError{errors.New("fake for method NewListShareSubscriptionsPager not implemented")}
@@ -291,6 +437,59 @@ func (i *ItemsServerTransport) dispatchNewListShareSubscriptionsPager(req *http.
 	if !server.PagerResponderMore(newListShareSubscriptionsPager) {
 		i.newListShareSubscriptionsPager.remove(req)
 	}
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchBeginSynchronizeBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.BeginSynchronizeBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method BeginSynchronizeBeta not implemented")}
+	}
+	beginSynchronizeBeta := i.beginSynchronizeBeta.get(req)
+	if beginSynchronizeBeta == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/shareSubscriptions/(?P<shareSubscriptionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/synchronize`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		shareSubscriptionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("shareSubscriptionId")])
+		if err != nil {
+			return nil, err
+		}
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		respr, errRespr := i.srv.BeginSynchronizeBeta(req.Context(), workspaceIDParam, shareSubscriptionIDParam, betaParam, nil)
+		if respErr := server.GetError(errRespr, req); respErr != nil {
+			return nil, respErr
+		}
+		beginSynchronizeBeta = &respr
+		i.beginSynchronizeBeta.add(req, beginSynchronizeBeta)
+	}
+
+	resp, err := server.PollerResponderNext(beginSynchronizeBeta, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if !contains([]int{http.StatusOK, http.StatusAccepted, http.StatusNoContent}, resp.StatusCode) {
+		i.beginSynchronizeBeta.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusAccepted, http.StatusNoContent", resp.StatusCode)}
+	}
+	if !server.PollerResponderMore(beginSynchronizeBeta) {
+		i.beginSynchronizeBeta.remove(req)
+	}
+
 	return resp, nil
 }
 

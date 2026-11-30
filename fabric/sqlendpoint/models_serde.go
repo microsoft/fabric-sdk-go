@@ -309,6 +309,267 @@ func (i *ItemTag) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncMigrationAttempt.
+func (m MetadataSyncMigrationAttempt) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populateDateTimeRFC3339(objectMap, "completedDateTime", m.CompletedDateTime)
+	populate(objectMap, "itemMigrationStatus", m.ItemMigrationStatus)
+	populate(objectMap, "sourceSyncArchitectureVersion", m.SourceSyncArchitectureVersion)
+	populate(objectMap, "targetSyncArchitectureVersion", m.TargetSyncArchitectureVersion)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncMigrationAttempt.
+func (m *MetadataSyncMigrationAttempt) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "completedDateTime":
+			err = unpopulateDateTimeRFC3339(val, "CompletedDateTime", &m.CompletedDateTime)
+			delete(rawMsg, key)
+		case "itemMigrationStatus":
+			err = unpopulate(val, "ItemMigrationStatus", &m.ItemMigrationStatus)
+			delete(rawMsg, key)
+		case "sourceSyncArchitectureVersion":
+			err = unpopulate(val, "SourceSyncArchitectureVersion", &m.SourceSyncArchitectureVersion)
+			delete(rawMsg, key)
+		case "targetSyncArchitectureVersion":
+			err = unpopulate(val, "TargetSyncArchitectureVersion", &m.TargetSyncArchitectureVersion)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncMigrationBlocker.
+func (m MetadataSyncMigrationBlocker) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "correctiveAction", m.CorrectiveAction)
+	populate(objectMap, "schema", m.Schema)
+	populate(objectMap, "tableName", m.TableName)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncMigrationBlocker.
+func (m *MetadataSyncMigrationBlocker) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "correctiveAction":
+			err = unpopulate(val, "CorrectiveAction", &m.CorrectiveAction)
+			delete(rawMsg, key)
+		case "schema":
+			err = unpopulate(val, "Schema", &m.Schema)
+			delete(rawMsg, key)
+		case "tableName":
+			err = unpopulate(val, "TableName", &m.TableName)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncMigrationPreflightResult.
+func (m MetadataSyncMigrationPreflightResult) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "blockers", m.Blockers)
+	populate(objectMap, "eligibleTableCount", m.EligibleTableCount)
+	populate(objectMap, "evaluatedTableCount", m.EvaluatedTableCount)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncMigrationPreflightResult.
+func (m *MetadataSyncMigrationPreflightResult) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "blockers":
+			err = unpopulate(val, "Blockers", &m.Blockers)
+			delete(rawMsg, key)
+		case "eligibleTableCount":
+			err = unpopulate(val, "EligibleTableCount", &m.EligibleTableCount)
+			delete(rawMsg, key)
+		case "evaluatedTableCount":
+			err = unpopulate(val, "EvaluatedTableCount", &m.EvaluatedTableCount)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncMigrationResult.
+func (m MetadataSyncMigrationResult) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "itemMigrationStatus", m.ItemMigrationStatus)
+	populate(objectMap, "syncArchitectureVersion", m.SyncArchitectureVersion)
+	populate(objectMap, "tableStatuses", m.TableStatuses)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncMigrationResult.
+func (m *MetadataSyncMigrationResult) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "itemMigrationStatus":
+			err = unpopulate(val, "ItemMigrationStatus", &m.ItemMigrationStatus)
+			delete(rawMsg, key)
+		case "syncArchitectureVersion":
+			err = unpopulate(val, "SyncArchitectureVersion", &m.SyncArchitectureVersion)
+			delete(rawMsg, key)
+		case "tableStatuses":
+			err = unpopulate(val, "TableStatuses", &m.TableStatuses)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncMigrationStatus.
+func (m MetadataSyncMigrationStatus) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "itemMigrationDirection", m.ItemMigrationDirection)
+	populate(objectMap, "lastMigrationAttempt", m.LastMigrationAttempt)
+	populate(objectMap, "syncArchitectureVersion", m.SyncArchitectureVersion)
+	populate(objectMap, "tableFailures", m.TableFailures)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncMigrationStatus.
+func (m *MetadataSyncMigrationStatus) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "itemMigrationDirection":
+			err = unpopulate(val, "ItemMigrationDirection", &m.ItemMigrationDirection)
+			delete(rawMsg, key)
+		case "lastMigrationAttempt":
+			err = unpopulate(val, "LastMigrationAttempt", &m.LastMigrationAttempt)
+			delete(rawMsg, key)
+		case "syncArchitectureVersion":
+			err = unpopulate(val, "SyncArchitectureVersion", &m.SyncArchitectureVersion)
+			delete(rawMsg, key)
+		case "tableFailures":
+			err = unpopulate(val, "TableFailures", &m.TableFailures)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncTableFailure.
+func (m MetadataSyncTableFailure) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "error", m.Error)
+	populate(objectMap, "schema", m.Schema)
+	populate(objectMap, "tableName", m.TableName)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncTableFailure.
+func (m *MetadataSyncTableFailure) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "error":
+			err = unpopulate(val, "Error", &m.Error)
+			delete(rawMsg, key)
+		case "schema":
+			err = unpopulate(val, "Schema", &m.Schema)
+			delete(rawMsg, key)
+		case "tableName":
+			err = unpopulate(val, "TableName", &m.TableName)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type MetadataSyncTableMigrationStatus.
+func (m MetadataSyncTableMigrationStatus) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "error", m.Error)
+	populateDateTimeRFC3339(objectMap, "lastSuccessfulSyncDateTime", m.LastSuccessfulSyncDateTime)
+	populate(objectMap, "schema", m.Schema)
+	populate(objectMap, "syncArchitectureVersion", m.SyncArchitectureVersion)
+	populate(objectMap, "tableName", m.TableName)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type MetadataSyncTableMigrationStatus.
+func (m *MetadataSyncTableMigrationStatus) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", m, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "error":
+			err = unpopulate(val, "Error", &m.Error)
+			delete(rawMsg, key)
+		case "lastSuccessfulSyncDateTime":
+			err = unpopulateDateTimeRFC3339(val, "LastSuccessfulSyncDateTime", &m.LastSuccessfulSyncDateTime)
+			delete(rawMsg, key)
+		case "schema":
+			err = unpopulate(val, "Schema", &m.Schema)
+			delete(rawMsg, key)
+		case "syncArchitectureVersion":
+			err = unpopulate(val, "SyncArchitectureVersion", &m.SyncArchitectureVersion)
+			delete(rawMsg, key)
+		case "tableName":
+			err = unpopulate(val, "TableName", &m.TableName)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", m, err)
+		}
+	}
+	return nil
+}
+
 // MarshalJSON implements the json.Marshaller interface for type Principal.
 func (p Principal) MarshalJSON() ([]byte, error) {
 	objectMap := make(map[string]any)
@@ -749,6 +1010,7 @@ func (t TableSyncStatus) MarshalJSON() ([]byte, error) {
 	populateDateTimeRFC3339(objectMap, "lastSuccessfulSyncDateTime", t.LastSuccessfulSyncDateTime)
 	populateDateTimeRFC3339(objectMap, "startDateTime", t.StartDateTime)
 	populate(objectMap, "status", t.Status)
+	populate(objectMap, "syncArchitectureVersion", t.SyncArchitectureVersion)
 	populate(objectMap, "tableName", t.TableName)
 	return json.Marshal(objectMap)
 }
@@ -776,6 +1038,9 @@ func (t *TableSyncStatus) UnmarshalJSON(data []byte) error {
 			delete(rawMsg, key)
 		case "status":
 			err = unpopulate(val, "Status", &t.Status)
+			delete(rawMsg, key)
+		case "syncArchitectureVersion":
+			err = unpopulate(val, "SyncArchitectureVersion", &t.SyncArchitectureVersion)
 			delete(rawMsg, key)
 		case "tableName":
 			err = unpopulate(val, "TableName", &t.TableName)

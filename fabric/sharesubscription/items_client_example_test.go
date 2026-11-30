@@ -183,3 +183,105 @@ func ExampleItemsClient_DeleteShareSubscription() {
 		log.Fatalf("failed to finish the request: %v", err)
 	}
 }
+
+// Generated from example definition
+func ExampleItemsClient_BeginSynchronizeBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := sharesubscription.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	poller, err := clientFactory.NewItemsClient().BeginSynchronizeBeta(ctx, "a1b6e0b1-8037-4d0c-896e-a46fb27ff229", "e3c9a7b2-5d4f-4a81-9c62-7b0e1d3f8a45", true, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	_, err = poller.PollUntilDone(ctx, nil)
+	if err != nil {
+		log.Fatalf("failed to pull the result: %v", err)
+	}
+}
+
+// Generated from example definition
+func ExampleItemsClient_NewListAssetsBetaPager() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := sharesubscription.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	pager := clientFactory.NewItemsClient().NewListAssetsBetaPager("a1b6e0b1-8037-4d0c-896e-a46fb27ff229", "e3c9a7b2-5d4f-4a81-9c62-7b0e1d3f8a45", true, &sharesubscription.ItemsClientListAssetsBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			log.Fatalf("failed to advance page: %v", err)
+		}
+		for _, v := range page.Value {
+			// You could use page here. We use blank identifier for just demo purposes.
+			_ = v
+		}
+		// If the HTTP response code is 200 as defined in example definition, your page structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+		// page.ProvisionedShareAssets = sharesubscription.ProvisionedShareAssets{
+		// 	Value: []sharesubscription.ProvisionedShareAsset{
+		// 		{
+		// 			AddedDateTime: to.Ptr("2026-08-20T14:32:00Z"),
+		// 			DisplayName: to.Ptr("Contoso Sales (Mirrored)"),
+		// 			Item: &sharesubscription.ItemReferenceByID{
+		// 				ReferenceType: to.Ptr(sharesubscription.ItemReferenceTypeByID),
+		// 				ItemID: to.Ptr("c9d8e7f6-1a2b-3c4d-5e6f-7a8b9c0d1e2f"),
+		// 				WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+		// 			},
+		// 			ItemType: to.Ptr(sharesubscription.ItemTypeMirroredOneLake),
+		// 		},
+		// 		{
+		// 			AddedDateTime: to.Ptr("2026-08-21T09:05:00Z"),
+		// 			DisplayName: to.Ptr("Contoso Marketing (Mirrored)"),
+		// 			Item: &sharesubscription.ItemReferenceByID{
+		// 				ReferenceType: to.Ptr(sharesubscription.ItemReferenceTypeByID),
+		// 				ItemID: to.Ptr("1f2e3d4c-5b6a-7980-1234-56789abcdef0"),
+		// 				WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+		// 			},
+		// 			ItemType: to.Ptr(sharesubscription.ItemTypeMirroredOneLake),
+		// 	}},
+		// }
+	}
+}
+
+// Generated from example definition
+func ExampleItemsClient_NewListSharePoliciesBetaPager() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := sharesubscription.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	pager := clientFactory.NewItemsClient().NewListSharePoliciesBetaPager("a1b6e0b1-8037-4d0c-896e-a46fb27ff229", "e3c9a7b2-5d4f-4a81-9c62-7b0e1d3f8a45", true, &sharesubscription.ItemsClientListSharePoliciesBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			log.Fatalf("failed to advance page: %v", err)
+		}
+		for _, v := range page.Value {
+			// You could use page here. We use blank identifier for just demo purposes.
+			_ = v
+		}
+		// If the HTTP response code is 200 as defined in example definition, your page structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+		// page.ProvisionedSharePolicies = sharesubscription.ProvisionedSharePolicies{
+		// 	Value: []sharesubscription.PolicyClassification{
+		// 		&sharesubscription.ExpirationPolicy{
+		// 			Type: to.Ptr(sharesubscription.PolicyTypeExpiration),
+		// 			ID: to.Ptr("d4e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f90"),
+		// 			ExpirationDateTime: to.Ptr("2027-01-15T00:00:00Z"),
+		// 	}},
+		// }
+	}
+}

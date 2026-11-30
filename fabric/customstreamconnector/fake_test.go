@@ -66,14 +66,14 @@ func (testsuite *FakeTestSuite) TestItems_ListCustomStreamConnectors() {
 	exampleRes := customstreamconnector.CustomStreamConnectors{
 		Value: []customstreamconnector.CustomStreamConnector{
 			{
-				Type:        to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+				Type:        to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 				Description: to.Ptr("Custom Kafka Connect connector for the Contoso streaming source."),
 				DisplayName: to.Ptr("Contoso Kafka Connector"),
 				ID:          to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
 				WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
 			},
 			{
-				Type:        to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+				Type:        to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 				Description: to.Ptr("Custom Kafka Connect connector sourcing from Fabrikam object storage."),
 				DisplayName: to.Ptr("Fabrikam S3 Connector"),
 				ID:          to.Ptr("f697fb63-abd4-4399-9548-be7e3c3c0dac"),
@@ -189,7 +189,7 @@ func (testsuite *FakeTestSuite) TestItems_GetCustomStreamConnector() {
 	exampleCustomStreamConnectorID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
 
 	exampleRes := customstreamconnector.CustomStreamConnector{
-		Type:        to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+		Type:        to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 		Description: to.Ptr("Custom Kafka Connect connector for the Contoso streaming source."),
 		DisplayName: to.Ptr("Contoso Kafka Connector"),
 		ID:          to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
@@ -226,7 +226,7 @@ func (testsuite *FakeTestSuite) TestItems_UpdateCustomStreamConnector() {
 	}
 
 	exampleRes := customstreamconnector.CustomStreamConnector{
-		Type:        to.Ptr(customstreamconnector.ItemType("CustomStreamConnector")),
+		Type:        to.Ptr(customstreamconnector.ItemTypeCustomStreamConnector),
 		Description: to.Ptr("Updated description."),
 		DisplayName: to.Ptr("Contoso Kafka Connector (renamed)"),
 		ID:          to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),

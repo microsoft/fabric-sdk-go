@@ -300,3 +300,114 @@ func ExampleItemsClient_BeginUpdateShareDefinition() {
 		log.Fatalf("failed to pull the result: %v", err)
 	}
 }
+
+// Generated from example definition
+func ExampleItemsClient_BeginInitializeShareBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := share.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	poller, err := clientFactory.NewItemsClient().BeginInitializeShareBeta(ctx, "a1b6e0b1-8037-4d0c-896e-a46fb27ff229", "cfafbeb1-8037-4d0c-896e-a46fb27ff229", true, share.InitializeShareRequest{
+		Assets: []share.AssetForCreation{
+			{
+				Item: &share.ItemReferenceByID{
+					ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ShareAs: to.Ptr(share.AsTypeMirroredOneLake),
+			}},
+		Recipients: []share.RecipientIdentityClassification{
+			&share.UserRecipient{
+				Type:              to.Ptr(share.RecipientTypeUser),
+				TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+				UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+			}},
+		SharePolicies: []share.PolicyForCreationClassification{
+			&share.ExpirationPolicyForCreation{
+				Type: to.Ptr(share.PolicyTypeShareExpiration),
+				Properties: &share.ExpirationPolicyProperties{
+					ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+				},
+			}},
+	}, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	res, err := poller.PollUntilDone(ctx, nil)
+	if err != nil {
+		log.Fatalf("failed to pull the result: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.Share = share.Share{
+	// 	Type: to.Ptr(share.ItemTypeShare),
+	// 	DisplayName: to.Ptr("Contoso Sales Q3 Share"),
+	// 	ID: to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
+	// 	WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+	// 	Properties: &share.Properties{
+	// 		InvitationURL: to.Ptr("https://app.fabric.microsoft.com/share/invite/cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
+	// 		ShareStatus: to.Ptr(share.StatusActive),
+	// 		ShareVersion: to.Ptr("0003"),
+	// 	},
+	// }
+}
+
+// Generated from example definition
+func ExampleItemsClient_PreviewShareBeta() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := share.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	res, err := clientFactory.NewItemsClient().PreviewShareBeta(ctx, "72f988bf-86f1-41af-91ab-2d7cd011db47", "a1b6e0b1-8037-4d0c-896e-a46fb27ff229", "5b218778-e7a5-4d73-8187-f10824047715", true, nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.Preview = share.Preview{
+	// 	Items: []share.PreviewItem{
+	// 		{
+	// 			DisplayName: to.Ptr("Contoso Sales Lakehouse"),
+	// 			Item: &share.ItemReferenceByID{
+	// 				ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+	// 				ItemID: to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+	// 				WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+	// 			},
+	// 			ItemType: to.Ptr(share.ItemTypeLakehouse),
+	// 			ShareAs: to.Ptr(share.AsTypeMirroredOneLake),
+	// 	}},
+	// 	ProducerTenantDetails: &share.ProducerTenantDetails{
+	// 		DisplayName: to.Ptr("Contoso Ltd."),
+	// 		TenantID: to.Ptr("72f988bf-86f1-41af-91ab-2d7cd011db47"),
+	// 		VerifiedDomainName: to.Ptr("contoso.com"),
+	// 	},
+	// 	Recipient: &share.UserRecipient{
+	// 		Type: to.Ptr(share.RecipientTypeUser),
+	// 		TenantID: to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+	// 		UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+	// 	},
+	// 	ShareID: to.Ptr("5b218778-e7a5-4d73-8187-f10824047715"),
+	// 	SharePolicies: []share.PolicyClassification{
+	// 		&share.ExpirationPolicy{
+	// 			Type: to.Ptr(share.PolicyTypeShareExpiration),
+	// 			ID: to.Ptr("3f2a1b0c-9d8e-7f6a-5b4c-3d2e1f0a9b8c"),
+	// 			Properties: &share.ExpirationPolicyProperties{
+	// 				ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+	// 			},
+	// 	}},
+	// 	SharedDateTime: to.Ptr("2026-08-01T14:30:00Z"),
+	// }
+}

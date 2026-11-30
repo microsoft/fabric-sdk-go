@@ -241,6 +241,169 @@ func (client *ItemsClient) getShareSubscriptionHandleResponse(resp *http.Respons
 	return result, nil
 }
 
+// NewListAssetsBetaPager - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
+// only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Returns the consumer-side Fabric items provisioned in the caller's workspace for the specified Share Subscription. When
+// the Share Subscription has not been synchronized, the collection is empty.
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+// PERMISSIONS The caller must have read permissions for the Share Subscription.
+// REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept
+// external data shares admin switches for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareSubscriptionID - The Share Subscription ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientListAssetsBetaOptions contains the optional parameters for the ItemsClient.NewListAssetsBetaPager
+//     method.
+func (client *ItemsClient) NewListAssetsBetaPager(workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientListAssetsBetaOptions) *runtime.Pager[ItemsClientListAssetsBetaResponse] {
+	return runtime.NewPager(runtime.PagingHandler[ItemsClientListAssetsBetaResponse]{
+		More: func(page ItemsClientListAssetsBetaResponse) bool {
+			return page.ContinuationURI != nil && len(*page.ContinuationURI) > 0
+		},
+		Fetcher: func(ctx context.Context, page *ItemsClientListAssetsBetaResponse) (ItemsClientListAssetsBetaResponse, error) {
+			ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, "sharesubscription.ItemsClient.NewListAssetsBetaPager")
+			nextLink := ""
+			if page != nil {
+				nextLink = *page.ContinuationURI
+			}
+			resp, err := runtime.FetcherForNextLink(ctx, client.internal.Pipeline(), nextLink, func(ctx context.Context) (*policy.Request, error) {
+				return client.listAssetsBetaCreateRequest(ctx, workspaceID, shareSubscriptionID, beta, options)
+			}, nil)
+			if err != nil {
+				return ItemsClientListAssetsBetaResponse{}, err
+			}
+			return client.listAssetsBetaHandleResponse(resp)
+		},
+		Tracer: client.internal.Tracer(),
+	})
+}
+
+// listAssetsBetaCreateRequest creates the ListAssetsBeta request.
+func (client *ItemsClient) listAssetsBetaCreateRequest(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientListAssetsBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/shareSubscriptions/{shareSubscriptionId}/assets"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if shareSubscriptionID == "" {
+		return nil, errors.New("parameter shareSubscriptionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{shareSubscriptionId}", url.PathEscape(shareSubscriptionID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	if options != nil && options.ContinuationToken != nil {
+		reqQP.Set("continuationToken", *options.ContinuationToken)
+	}
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// listAssetsBetaHandleResponse handles the ListAssetsBeta response.
+func (client *ItemsClient) listAssetsBetaHandleResponse(resp *http.Response) (ItemsClientListAssetsBetaResponse, error) {
+	result := ItemsClientListAssetsBetaResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.ProvisionedShareAssets); err != nil {
+		return ItemsClientListAssetsBetaResponse{}, err
+	}
+	return result, nil
+}
+
+// NewListSharePoliciesBetaPager - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Returns the read-only governance policies that constrain the caller's use of the shared data for the specified Share Subscription.
+// When the Share Subscription has not been synchronized, the collection
+// is empty.
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+// PERMISSIONS The caller must have read permissions for the Share Subscription.
+// REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept
+// external data shares admin switches for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareSubscriptionID - The Share Subscription ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientListSharePoliciesBetaOptions contains the optional parameters for the ItemsClient.NewListSharePoliciesBetaPager
+//     method.
+func (client *ItemsClient) NewListSharePoliciesBetaPager(workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientListSharePoliciesBetaOptions) *runtime.Pager[ItemsClientListSharePoliciesBetaResponse] {
+	return runtime.NewPager(runtime.PagingHandler[ItemsClientListSharePoliciesBetaResponse]{
+		More: func(page ItemsClientListSharePoliciesBetaResponse) bool {
+			return page.ContinuationURI != nil && len(*page.ContinuationURI) > 0
+		},
+		Fetcher: func(ctx context.Context, page *ItemsClientListSharePoliciesBetaResponse) (ItemsClientListSharePoliciesBetaResponse, error) {
+			ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, "sharesubscription.ItemsClient.NewListSharePoliciesBetaPager")
+			nextLink := ""
+			if page != nil {
+				nextLink = *page.ContinuationURI
+			}
+			resp, err := runtime.FetcherForNextLink(ctx, client.internal.Pipeline(), nextLink, func(ctx context.Context) (*policy.Request, error) {
+				return client.listSharePoliciesBetaCreateRequest(ctx, workspaceID, shareSubscriptionID, beta, options)
+			}, nil)
+			if err != nil {
+				return ItemsClientListSharePoliciesBetaResponse{}, err
+			}
+			return client.listSharePoliciesBetaHandleResponse(resp)
+		},
+		Tracer: client.internal.Tracer(),
+	})
+}
+
+// listSharePoliciesBetaCreateRequest creates the ListSharePoliciesBeta request.
+func (client *ItemsClient) listSharePoliciesBetaCreateRequest(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientListSharePoliciesBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/shareSubscriptions/{shareSubscriptionId}/sharePolicies"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if shareSubscriptionID == "" {
+		return nil, errors.New("parameter shareSubscriptionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{shareSubscriptionId}", url.PathEscape(shareSubscriptionID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	if options != nil && options.ContinuationToken != nil {
+		reqQP.Set("continuationToken", *options.ContinuationToken)
+	}
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// listSharePoliciesBetaHandleResponse handles the ListSharePoliciesBeta response.
+func (client *ItemsClient) listSharePoliciesBetaHandleResponse(resp *http.Response) (ItemsClientListSharePoliciesBetaResponse, error) {
+	result := ItemsClientListSharePoliciesBetaResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.ProvisionedSharePolicies); err != nil {
+		return ItemsClientListSharePoliciesBetaResponse{}, err
+	}
+	return result, nil
+}
+
 // NewListShareSubscriptionsPager - > [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports pagination [/rest/api/fabric/articles/pagination].
 // PERMISSIONS The caller must have a viewer workspace role.
@@ -314,6 +477,102 @@ func (client *ItemsClient) listShareSubscriptionsHandleResponse(resp *http.Respo
 		return ItemsClientListShareSubscriptionsResponse{}, err
 	}
 	return result, nil
+}
+
+// BeginSynchronizeBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
+// only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Provisions the producer's shared content for the specified Share Subscription into the caller's workspace as usable Fabric
+// items, and synchronizes the subscription to the producer's current published
+// version. Repeating the operation is safe and synchronizes added or removed content and refreshed governance rules. On success,
+// the Share Subscription becomes active.
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// PERMISSIONS The caller must have a contributor workspace role and write permissions for the Share Subscription.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept
+// external data shares admin switches for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareSubscriptionID - The Share Subscription ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientBeginSynchronizeBetaOptions contains the optional parameters for the ItemsClient.BeginSynchronizeBeta
+//     method.
+func (client *ItemsClient) BeginSynchronizeBeta(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientBeginSynchronizeBetaOptions) (*runtime.Poller[ItemsClientSynchronizeBetaResponse], error) {
+	return client.beginSynchronizeBeta(ctx, workspaceID, shareSubscriptionID, beta, options)
+}
+
+// SynchronizeBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
+// only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Provisions the producer's shared content for the specified Share Subscription into the caller's workspace as usable Fabric
+// items, and synchronizes the subscription to the producer's current published
+// version. Repeating the operation is safe and synchronizes added or removed content and refreshed governance rules. On success,
+// the Share Subscription becomes active.
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// PERMISSIONS The caller must have a contributor workspace role and write permissions for the Share Subscription.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept
+// external data shares admin switches for the calling principal.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+func (client *ItemsClient) synchronizeBeta(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientBeginSynchronizeBetaOptions) (*http.Response, error) {
+	var err error
+	const operationName = "sharesubscription.ItemsClient.BeginSynchronizeBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.synchronizeBetaCreateRequest(ctx, workspaceID, shareSubscriptionID, beta, options)
+	if err != nil {
+		return nil, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK, http.StatusAccepted) {
+		err = core.NewResponseError(httpResp)
+		return nil, err
+	}
+	return httpResp, nil
+}
+
+// synchronizeBetaCreateRequest creates the SynchronizeBeta request.
+func (client *ItemsClient) synchronizeBetaCreateRequest(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, _ *ItemsClientBeginSynchronizeBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/shareSubscriptions/{shareSubscriptionId}/synchronize"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if shareSubscriptionID == "" {
+		return nil, errors.New("parameter shareSubscriptionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{shareSubscriptionId}", url.PathEscape(shareSubscriptionID))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
 }
 
 // UpdateShareSubscription - > [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
@@ -466,6 +725,173 @@ func (client *ItemsClient) beginCreateShareSubscription(ctx context.Context, wor
 			Tracer:  client.internal.Tracer(),
 		})
 	}
+}
+
+// SynchronizeBeta - returns ItemsClientSynchronizeBetaResponse in sync mode.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// Provisions the producer's shared content for the specified Share Subscription into the caller's workspace as usable Fabric items, and synchronizes the subscription to the producer's current published
+// version. Repeating the operation is safe and synchronizes added or removed content and refreshed governance rules. On success, the Share Subscription becomes active.
+//
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+//
+// PERMISSIONS The caller must have a contributor workspace role and write permissions for the Share Subscription.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+//
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept external data shares admin switches for the calling principal.
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareSubscriptionID - The Share Subscription ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientBeginSynchronizeBetaOptions contains the optional parameters for the ItemsClient.BeginSynchronizeBeta method.
+func (client *ItemsClient) SynchronizeBeta(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientBeginSynchronizeBetaOptions) (ItemsClientSynchronizeBetaResponse, error) {
+	result, err := iruntime.NewLRO(client.BeginSynchronizeBeta(ctx, workspaceID, shareSubscriptionID, beta, options)).Sync(ctx)
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return ItemsClientSynchronizeBetaResponse{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return ItemsClientSynchronizeBetaResponse{}, err
+	}
+	return result, err
+}
+
+// beginSynchronizeBeta creates the synchronizeBeta request.
+func (client *ItemsClient) beginSynchronizeBeta(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientBeginSynchronizeBetaOptions) (*runtime.Poller[ItemsClientSynchronizeBetaResponse], error) {
+	if options == nil || options.ResumeToken == "" {
+		resp, err := client.synchronizeBeta(ctx, workspaceID, shareSubscriptionID, beta, options)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		handler, err := locasync.NewPollerHandler[ItemsClientSynchronizeBetaResponse](client.internal.Pipeline(), resp, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPoller(resp, client.internal.Pipeline(), &runtime.NewPollerOptions[ItemsClientSynchronizeBetaResponse]{
+			FinalStateVia: runtime.FinalStateViaAzureAsyncOp,
+			Handler:       handler,
+			Tracer:        client.internal.Tracer(),
+		})
+	} else {
+		handler, err := locasync.NewPollerHandler[ItemsClientSynchronizeBetaResponse](client.internal.Pipeline(), nil, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientSynchronizeBetaResponse]{
+			Handler: handler,
+			Tracer:  client.internal.Tracer(),
+		})
+	}
+}
+
+// ListAssetsBeta - returns array of ProvisionedShareAsset from all pages.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// Returns the consumer-side Fabric items provisioned in the caller's workspace for the specified Share Subscription. When the Share Subscription has not been synchronized, the collection is empty.
+//
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+//
+// PERMISSIONS The caller must have read permissions for the Share Subscription.
+//
+// # REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All
+//
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept external data shares admin switches for the calling principal.
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareSubscriptionID - The Share Subscription ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientListAssetsBetaOptions contains the optional parameters for the ItemsClient.NewListAssetsBetaPager method.
+func (client *ItemsClient) ListAssetsBeta(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientListAssetsBetaOptions) ([]ProvisionedShareAsset, error) {
+	pager := client.NewListAssetsBetaPager(workspaceID, shareSubscriptionID, beta, options)
+	mapper := func(resp ItemsClientListAssetsBetaResponse) []ProvisionedShareAsset {
+		return resp.Value
+	}
+	list, err := iruntime.NewPageIterator(ctx, pager, mapper).Get()
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return []ProvisionedShareAsset{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return []ProvisionedShareAsset{}, err
+	}
+	return list, nil
+}
+
+// ListSharePoliciesBeta - returns array of PolicyClassification from all pages.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Share Subscription item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// Returns the read-only governance policies that constrain the caller's use of the shared data for the specified Share Subscription. When the Share Subscription has not been synchronized, the collection
+// is empty.
+//
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+//
+// PERMISSIONS The caller must have read permissions for the Share Subscription.
+//
+// # REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All
+//
+// REQUIRED TENANT SETTINGS To use this API, enable the Enable Share Subscription, Enable Share Item, and Users can accept external data shares admin switches for the calling principal.
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - shareSubscriptionID - The Share Subscription ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientListSharePoliciesBetaOptions contains the optional parameters for the ItemsClient.NewListSharePoliciesBetaPager method.
+func (client *ItemsClient) ListSharePoliciesBeta(ctx context.Context, workspaceID string, shareSubscriptionID string, beta bool, options *ItemsClientListSharePoliciesBetaOptions) ([]PolicyClassification, error) {
+	pager := client.NewListSharePoliciesBetaPager(workspaceID, shareSubscriptionID, beta, options)
+	mapper := func(resp ItemsClientListSharePoliciesBetaResponse) []PolicyClassification {
+		return resp.Value
+	}
+	list, err := iruntime.NewPageIterator(ctx, pager, mapper).Get()
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return []PolicyClassification{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return []PolicyClassification{}, err
+	}
+	return list, nil
 }
 
 // ListShareSubscriptions - returns array of ShareSubscription from all pages.

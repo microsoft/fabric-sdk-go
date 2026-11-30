@@ -8,6 +8,109 @@ package share
 
 import "encoding/json"
 
+func unmarshalItemReferenceClassification(rawMsg json.RawMessage) (ItemReferenceClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b ItemReferenceClassification
+	switch m["referenceType"] {
+	case string(ItemReferenceTypeByID):
+		b = &ItemReferenceByID{}
+	case string(ItemReferenceTypeByVariable):
+		b = &ItemReferenceByVariable{}
+	default:
+		b = &ItemReference{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalPolicyClassification(rawMsg json.RawMessage) (PolicyClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b PolicyClassification
+	switch m["type"] {
+	case string(PolicyTypeShareExpiration):
+		b = &ExpirationPolicy{}
+	default:
+		b = &Policy{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalPolicyClassificationArray(rawMsg json.RawMessage) ([]PolicyClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var rawMessages []json.RawMessage
+	if err := json.Unmarshal(rawMsg, &rawMessages); err != nil {
+		return nil, err
+	}
+	fArray := make([]PolicyClassification, len(rawMessages))
+	for index, rawMessage := range rawMessages {
+		f, err := unmarshalPolicyClassification(rawMessage)
+		if err != nil {
+			return nil, err
+		}
+		fArray[index] = f
+	}
+	return fArray, nil
+}
+
+func unmarshalPolicyForCreationClassification(rawMsg json.RawMessage) (PolicyForCreationClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b PolicyForCreationClassification
+	switch m["type"] {
+	case string(PolicyTypeShareExpiration):
+		b = &ExpirationPolicyForCreation{}
+	default:
+		b = &PolicyForCreation{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalPolicyForCreationClassificationArray(rawMsg json.RawMessage) ([]PolicyForCreationClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var rawMessages []json.RawMessage
+	if err := json.Unmarshal(rawMsg, &rawMessages); err != nil {
+		return nil, err
+	}
+	fArray := make([]PolicyForCreationClassification, len(rawMessages))
+	for index, rawMessage := range rawMessages {
+		f, err := unmarshalPolicyForCreationClassification(rawMessage)
+		if err != nil {
+			return nil, err
+		}
+		fArray[index] = f
+	}
+	return fArray, nil
+}
+
 func unmarshalPrincipalClassification(rawMsg json.RawMessage) (PrincipalClassification, error) {
 	if rawMsg == nil || string(rawMsg) == "null" {
 		return nil, nil
@@ -35,4 +138,46 @@ func unmarshalPrincipalClassification(rawMsg json.RawMessage) (PrincipalClassifi
 		return nil, err
 	}
 	return b, nil
+}
+
+func unmarshalRecipientIdentityClassification(rawMsg json.RawMessage) (RecipientIdentityClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(rawMsg, &m); err != nil {
+		return nil, err
+	}
+	var b RecipientIdentityClassification
+	switch m["type"] {
+	case string(RecipientTypeServicePrincipal):
+		b = &ServicePrincipalRecipient{}
+	case string(RecipientTypeUser):
+		b = &UserRecipient{}
+	default:
+		b = &RecipientIdentity{}
+	}
+	if err := json.Unmarshal(rawMsg, b); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func unmarshalRecipientIdentityClassificationArray(rawMsg json.RawMessage) ([]RecipientIdentityClassification, error) {
+	if rawMsg == nil || string(rawMsg) == "null" {
+		return nil, nil
+	}
+	var rawMessages []json.RawMessage
+	if err := json.Unmarshal(rawMsg, &rawMessages); err != nil {
+		return nil, err
+	}
+	fArray := make([]RecipientIdentityClassification, len(rawMessages))
+	for index, rawMessage := range rawMessages {
+		f, err := unmarshalRecipientIdentityClassification(rawMessage)
+		if err != nil {
+			return nil, err
+		}
+		fArray[index] = f
+	}
+	return fArray, nil
 }

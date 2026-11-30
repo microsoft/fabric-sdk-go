@@ -1595,3 +1595,237 @@ func (testsuite *FakeTestSuite) TestPoolActivations_GetPoolActivation() {
 	testsuite.Require().NoError(err, "Failed to get result for example ")
 	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.PoolActivationDetails))
 }
+
+func (testsuite *FakeTestSuite) TestBackgroundJobs_RunOnDemandCustomLivePool() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Run RunCustomLivePool with no request body."},
+	})
+	var exampleWorkspaceID string
+	var exampleEnvironmentID string
+	exampleWorkspaceID = "aaaaaaaa-1111-2222-3333-444444444444"
+	exampleEnvironmentID = "bbbbbbbb-5555-6666-7777-888888888888"
+
+	testsuite.serverFactory.BackgroundJobsServer.RunOnDemandCustomLivePool = func(ctx context.Context, workspaceID string, environmentID string, options *environment.BackgroundJobsClientRunOnDemandCustomLivePoolOptions) (resp azfake.Responder[environment.BackgroundJobsClientRunOnDemandCustomLivePoolResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
+		resp = azfake.Responder[environment.BackgroundJobsClientRunOnDemandCustomLivePoolResponse]{}
+		resp.SetResponse(http.StatusAccepted, environment.BackgroundJobsClientRunOnDemandCustomLivePoolResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewBackgroundJobsClient()
+	_, err = client.RunOnDemandCustomLivePool(ctx, exampleWorkspaceID, exampleEnvironmentID, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestBackgroundJobs_ListCustomLivePoolSchedules() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"List RunCustomLivePool schedules example"},
+	})
+	var exampleWorkspaceID string
+	var exampleEnvironmentID string
+	exampleWorkspaceID = "aaaaaaaa-1111-2222-3333-444444444444"
+	exampleEnvironmentID = "bbbbbbbb-5555-6666-7777-888888888888"
+
+	exampleRes := environment.CustomLivePoolSchedules{
+		Value: []environment.CustomLivePoolSchedule{
+			{
+				Configuration: &environment.CronScheduleConfig{
+					Type:            to.Ptr(environment.ScheduleTypeCron),
+					EndDateTime:     to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2027-10-01T00:00:00.000Z"); return t }()),
+					LocalTimeZoneID: to.Ptr("Central Standard Time"),
+					StartDateTime:   to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-10-01T00:00:00.000Z"); return t }()),
+					Interval:        to.Ptr[int32](1440),
+				},
+				CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-09-29T21:27:45.000Z"); return t }()),
+				Enabled:         to.Ptr(true),
+				ID:              to.Ptr("dddddddd-1234-5678-9abc-def000000000"),
+				Owner: &environment.UserPrincipal{
+					Type: to.Ptr(environment.PrincipalTypeUser),
+					ID:   to.Ptr("eeeeeeee-aaaa-bbbb-cccc-dddddddddddd"),
+				},
+			}},
+	}
+
+	testsuite.serverFactory.BackgroundJobsServer.NewListCustomLivePoolSchedulesPager = func(workspaceID string, environmentID string, options *environment.BackgroundJobsClientListCustomLivePoolSchedulesOptions) (resp azfake.PagerResponder[environment.BackgroundJobsClientListCustomLivePoolSchedulesResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
+		resp = azfake.PagerResponder[environment.BackgroundJobsClientListCustomLivePoolSchedulesResponse]{}
+		resp.AddPage(http.StatusOK, environment.BackgroundJobsClientListCustomLivePoolSchedulesResponse{CustomLivePoolSchedules: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewBackgroundJobsClient()
+	pager := client.NewListCustomLivePoolSchedulesPager(exampleWorkspaceID, exampleEnvironmentID, &environment.BackgroundJobsClientListCustomLivePoolSchedulesOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.CustomLivePoolSchedules))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestBackgroundJobs_CreateCustomLivePoolSchedule() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Create RunCustomLivePool schedule example"},
+	})
+	var exampleWorkspaceID string
+	var exampleEnvironmentID string
+	var exampleCreateScheduleRequest environment.CreateEnvironmentCustomLivePoolScheduleRequest
+	exampleWorkspaceID = "aaaaaaaa-1111-2222-3333-444444444444"
+	exampleEnvironmentID = "bbbbbbbb-5555-6666-7777-888888888888"
+	exampleCreateScheduleRequest = environment.CreateEnvironmentCustomLivePoolScheduleRequest{
+		Configuration: &environment.CronScheduleConfig{
+			Type:            to.Ptr(environment.ScheduleTypeCron),
+			EndDateTime:     to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2027-10-01T00:00:00.000Z"); return t }()),
+			LocalTimeZoneID: to.Ptr("Central Standard Time"),
+			StartDateTime:   to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-10-01T00:00:00.000Z"); return t }()),
+			Interval:        to.Ptr[int32](1440),
+		},
+		Enabled: to.Ptr(true),
+	}
+
+	testsuite.serverFactory.BackgroundJobsServer.CreateCustomLivePoolSchedule = func(ctx context.Context, workspaceID string, environmentID string, createScheduleRequest environment.CreateEnvironmentCustomLivePoolScheduleRequest, options *environment.BackgroundJobsClientCreateCustomLivePoolScheduleOptions) (resp azfake.Responder[environment.BackgroundJobsClientCreateCustomLivePoolScheduleResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
+		testsuite.Require().True(reflect.DeepEqual(exampleCreateScheduleRequest, createScheduleRequest))
+		resp = azfake.Responder[environment.BackgroundJobsClientCreateCustomLivePoolScheduleResponse]{}
+		resp.SetResponse(http.StatusCreated, environment.BackgroundJobsClientCreateCustomLivePoolScheduleResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewBackgroundJobsClient()
+	_, err = client.CreateCustomLivePoolSchedule(ctx, exampleWorkspaceID, exampleEnvironmentID, exampleCreateScheduleRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestBackgroundJobs_GetCustomLivePoolSchedule() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Get RunCustomLivePool schedule example"},
+	})
+	var exampleWorkspaceID string
+	var exampleEnvironmentID string
+	var exampleScheduleID string
+	exampleWorkspaceID = "aaaaaaaa-1111-2222-3333-444444444444"
+	exampleEnvironmentID = "bbbbbbbb-5555-6666-7777-888888888888"
+	exampleScheduleID = "dddddddd-1234-5678-9abc-def000000000"
+
+	exampleRes := environment.CustomLivePoolSchedule{
+		Configuration: &environment.CronScheduleConfig{
+			Type:            to.Ptr(environment.ScheduleTypeCron),
+			EndDateTime:     to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2027-10-01T00:00:00.000Z"); return t }()),
+			LocalTimeZoneID: to.Ptr("Central Standard Time"),
+			StartDateTime:   to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-10-01T00:00:00.000Z"); return t }()),
+			Interval:        to.Ptr[int32](1440),
+		},
+		CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-09-29T21:27:45.000Z"); return t }()),
+		Enabled:         to.Ptr(true),
+		ID:              to.Ptr("dddddddd-1234-5678-9abc-def000000000"),
+		Owner: &environment.UserPrincipal{
+			Type: to.Ptr(environment.PrincipalTypeUser),
+			ID:   to.Ptr("eeeeeeee-aaaa-bbbb-cccc-dddddddddddd"),
+		},
+	}
+
+	testsuite.serverFactory.BackgroundJobsServer.GetCustomLivePoolSchedule = func(ctx context.Context, workspaceID string, environmentID string, scheduleID string, options *environment.BackgroundJobsClientGetCustomLivePoolScheduleOptions) (resp azfake.Responder[environment.BackgroundJobsClientGetCustomLivePoolScheduleResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
+		testsuite.Require().Equal(exampleScheduleID, scheduleID)
+		resp = azfake.Responder[environment.BackgroundJobsClientGetCustomLivePoolScheduleResponse]{}
+		resp.SetResponse(http.StatusOK, environment.BackgroundJobsClientGetCustomLivePoolScheduleResponse{CustomLivePoolSchedule: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewBackgroundJobsClient()
+	res, err := client.GetCustomLivePoolSchedule(ctx, exampleWorkspaceID, exampleEnvironmentID, exampleScheduleID, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.CustomLivePoolSchedule))
+}
+
+func (testsuite *FakeTestSuite) TestBackgroundJobs_UpdateCustomLivePoolSchedule() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Update RunCustomLivePool schedule example"},
+	})
+	var exampleWorkspaceID string
+	var exampleEnvironmentID string
+	var exampleScheduleID string
+	var exampleUpdateScheduleRequest environment.UpdateEnvironmentCustomLivePoolScheduleRequest
+	exampleWorkspaceID = "aaaaaaaa-1111-2222-3333-444444444444"
+	exampleEnvironmentID = "bbbbbbbb-5555-6666-7777-888888888888"
+	exampleScheduleID = "dddddddd-1234-5678-9abc-def000000000"
+	exampleUpdateScheduleRequest = environment.UpdateEnvironmentCustomLivePoolScheduleRequest{
+		Configuration: &environment.CronScheduleConfig{
+			Type:            to.Ptr(environment.ScheduleTypeCron),
+			EndDateTime:     to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2027-10-01T00:00:00.000Z"); return t }()),
+			LocalTimeZoneID: to.Ptr("Central Standard Time"),
+			StartDateTime:   to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-10-01T00:00:00.000Z"); return t }()),
+			Interval:        to.Ptr[int32](720),
+		},
+		Enabled: to.Ptr(false),
+	}
+
+	exampleRes := environment.CustomLivePoolSchedule{
+		Configuration: &environment.CronScheduleConfig{
+			Type:            to.Ptr(environment.ScheduleTypeCron),
+			EndDateTime:     to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2027-10-01T00:00:00.000Z"); return t }()),
+			LocalTimeZoneID: to.Ptr("Central Standard Time"),
+			StartDateTime:   to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-10-01T00:00:00.000Z"); return t }()),
+			Interval:        to.Ptr[int32](720),
+		},
+		CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-09-29T21:27:45.000Z"); return t }()),
+		Enabled:         to.Ptr(false),
+		ID:              to.Ptr("dddddddd-1234-5678-9abc-def000000000"),
+		Owner: &environment.UserPrincipal{
+			Type: to.Ptr(environment.PrincipalTypeUser),
+			ID:   to.Ptr("eeeeeeee-aaaa-bbbb-cccc-dddddddddddd"),
+		},
+	}
+
+	testsuite.serverFactory.BackgroundJobsServer.UpdateCustomLivePoolSchedule = func(ctx context.Context, workspaceID string, environmentID string, scheduleID string, updateScheduleRequest environment.UpdateEnvironmentCustomLivePoolScheduleRequest, options *environment.BackgroundJobsClientUpdateCustomLivePoolScheduleOptions) (resp azfake.Responder[environment.BackgroundJobsClientUpdateCustomLivePoolScheduleResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
+		testsuite.Require().Equal(exampleScheduleID, scheduleID)
+		testsuite.Require().True(reflect.DeepEqual(exampleUpdateScheduleRequest, updateScheduleRequest))
+		resp = azfake.Responder[environment.BackgroundJobsClientUpdateCustomLivePoolScheduleResponse]{}
+		resp.SetResponse(http.StatusOK, environment.BackgroundJobsClientUpdateCustomLivePoolScheduleResponse{CustomLivePoolSchedule: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewBackgroundJobsClient()
+	res, err := client.UpdateCustomLivePoolSchedule(ctx, exampleWorkspaceID, exampleEnvironmentID, exampleScheduleID, exampleUpdateScheduleRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.CustomLivePoolSchedule))
+}
+
+func (testsuite *FakeTestSuite) TestBackgroundJobs_DeleteCustomLivePoolSchedule() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Delete RunCustomLivePool schedule example"},
+	})
+	var exampleWorkspaceID string
+	var exampleEnvironmentID string
+	var exampleScheduleID string
+	exampleWorkspaceID = "aaaaaaaa-1111-2222-3333-444444444444"
+	exampleEnvironmentID = "bbbbbbbb-5555-6666-7777-888888888888"
+	exampleScheduleID = "dddddddd-1234-5678-9abc-def000000000"
+
+	testsuite.serverFactory.BackgroundJobsServer.DeleteCustomLivePoolSchedule = func(ctx context.Context, workspaceID string, environmentID string, scheduleID string, options *environment.BackgroundJobsClientDeleteCustomLivePoolScheduleOptions) (resp azfake.Responder[environment.BackgroundJobsClientDeleteCustomLivePoolScheduleResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
+		testsuite.Require().Equal(exampleScheduleID, scheduleID)
+		resp = azfake.Responder[environment.BackgroundJobsClientDeleteCustomLivePoolScheduleResponse]{}
+		resp.SetResponse(http.StatusOK, environment.BackgroundJobsClientDeleteCustomLivePoolScheduleResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewBackgroundJobsClient()
+	_, err = client.DeleteCustomLivePoolSchedule(ctx, exampleWorkspaceID, exampleEnvironmentID, exampleScheduleID, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+}

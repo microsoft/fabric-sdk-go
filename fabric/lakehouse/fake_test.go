@@ -524,6 +524,101 @@ func (testsuite *FakeTestSuite) TestItems_UpdateLakehouseDefinition() {
 	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.Lakehouse))
 }
 
+func (testsuite *FakeTestSuite) TestSemanticViews_ListBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"List semantic views example"},
+	})
+	var exampleWorkspaceID string
+	var exampleLakehouseID string
+	var exampleBeta bool
+	exampleWorkspaceID = "b1c2d3e4-f5a6-7b8c-9d0e-1f2a3b4c5d6e"
+	exampleLakehouseID = "a6b7c8d9-e0f1-2a3b-4c5d-6e7f8a9b0c1d"
+	exampleBeta = true
+
+	exampleRes := lakehouse.SemanticViews{
+		ContinuationToken: to.Ptr("eyJza2lwVG9rZW4iOiJzYWxlc19vdmVydmlldyJ9"),
+		ContinuationURI:   to.Ptr("https://api.fabric.microsoft.com/v1/workspaces/b1c2d3e4-f5a6-7b8c-9d0e-1f2a3b4c5d6e/lakehouses/a6b7c8d9-e0f1-2a3b-4c5d-6e7f8a9b0c1d/semanticViews?continuationToken=eyJza2lwVG9rZW4iOiJzYWxlc19vdmVydmlldyJ9&beta=true"),
+		Value: []lakehouse.SemanticView{
+			{
+				Name: to.Ptr("sales_overview"),
+			},
+			{
+				Name: to.Ptr("finance_monthly"),
+			}},
+	}
+
+	testsuite.serverFactory.SemanticViewsServer.NewListBetaPager = func(workspaceID string, lakehouseID string, beta bool, options *lakehouse.SemanticViewsClientListBetaOptions) (resp azfake.PagerResponder[lakehouse.SemanticViewsClientListBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleLakehouseID, lakehouseID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[lakehouse.SemanticViewsClientListBetaResponse]{}
+		resp.AddPage(http.StatusOK, lakehouse.SemanticViewsClientListBetaResponse{SemanticViews: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewSemanticViewsClient()
+	pager := client.NewListBetaPager(exampleWorkspaceID, exampleLakehouseID, exampleBeta, &lakehouse.SemanticViewsClientListBetaOptions{MaxResults: to.Ptr[int32](100),
+		ContinuationToken: to.Ptr(""),
+	})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.SemanticViews))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestSemanticViews_PublishBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Publish semantic view example"},
+	})
+	var exampleWorkspaceID string
+	var exampleLakehouseID string
+	var exampleSemanticViewName string
+	var exampleBeta bool
+	exampleWorkspaceID = "b1c2d3e4-f5a6-7b8c-9d0e-1f2a3b4c5d6e"
+	exampleLakehouseID = "a6b7c8d9-e0f1-2a3b-4c5d-6e7f8a9b0c1d"
+	exampleSemanticViewName = "sales_overview"
+	exampleBeta = true
+
+	exampleRes := lakehouse.PublishSemanticViewResponse{
+		SemanticModel: &lakehouse.ItemReferenceByID{
+			ReferenceType: to.Ptr(lakehouse.ItemReferenceTypeByID),
+			ItemID:        to.Ptr("e7f8a9b0-1c2d-3e4f-5a6b-7c8d9e0f1a2b"),
+			WorkspaceID:   to.Ptr("b1c2d3e4-f5a6-7b8c-9d0e-1f2a3b4c5d6e"),
+		},
+		Warnings: []lakehouse.SemanticViewPublishWarning{
+			{
+				Code:       to.Ptr("UnsupportedMeasureFormatSkipped"),
+				Column:     to.Ptr[int32](7),
+				Line:       to.Ptr[int32](42),
+				Message:    to.Ptr("The format string for measure 'Total Revenue' is not supported and was ignored."),
+				SourcePath: to.Ptr("metrics/revenue.tmdl"),
+			}},
+	}
+
+	testsuite.serverFactory.SemanticViewsServer.BeginPublishBeta = func(ctx context.Context, workspaceID string, lakehouseID string, semanticViewName string, beta bool, options *lakehouse.SemanticViewsClientBeginPublishBetaOptions) (resp azfake.PollerResponder[lakehouse.SemanticViewsClientPublishBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleLakehouseID, lakehouseID)
+		testsuite.Require().Equal(exampleSemanticViewName, semanticViewName)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PollerResponder[lakehouse.SemanticViewsClientPublishBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, lakehouse.SemanticViewsClientPublishBetaResponse{PublishSemanticViewResponse: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewSemanticViewsClient()
+	poller, err := client.BeginPublishBeta(ctx, exampleWorkspaceID, exampleLakehouseID, exampleSemanticViewName, exampleBeta, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	res, err := poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.PublishSemanticViewResponse))
+}
+
 func (testsuite *FakeTestSuite) TestTables_ListTables() {
 	// From example
 	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{

@@ -42,9 +42,17 @@ type ItemsServer struct {
 	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
 	BeginGetShareDefinition func(ctx context.Context, workspaceID string, shareID string, options *share.ItemsClientBeginGetShareDefinitionOptions) (resp azfake.PollerResponder[share.ItemsClientGetShareDefinitionResponse], errResp azfake.ErrorResponder)
 
+	// BeginInitializeShareBeta is the fake for method ItemsClient.BeginInitializeShareBeta
+	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
+	BeginInitializeShareBeta func(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest share.InitializeShareRequest, options *share.ItemsClientBeginInitializeShareBetaOptions) (resp azfake.PollerResponder[share.ItemsClientInitializeShareBetaResponse], errResp azfake.ErrorResponder)
+
 	// NewListSharesPager is the fake for method ItemsClient.NewListSharesPager
 	// HTTP status codes to indicate success: http.StatusOK
 	NewListSharesPager func(workspaceID string, options *share.ItemsClientListSharesOptions) (resp azfake.PagerResponder[share.ItemsClientListSharesResponse])
+
+	// PreviewShareBeta is the fake for method ItemsClient.PreviewShareBeta
+	// HTTP status codes to indicate success: http.StatusOK
+	PreviewShareBeta func(ctx context.Context, producerTenantID string, producerWorkspaceID string, producerShareID string, beta bool, options *share.ItemsClientPreviewShareBetaOptions) (resp azfake.Responder[share.ItemsClientPreviewShareBetaResponse], errResp azfake.ErrorResponder)
 
 	// UpdateShare is the fake for method ItemsClient.UpdateShare
 	// HTTP status codes to indicate success: http.StatusOK
@@ -63,6 +71,7 @@ func NewItemsServerTransport(srv *ItemsServer) *ItemsServerTransport {
 		srv:                        srv,
 		beginCreateShare:           newTracker[azfake.PollerResponder[share.ItemsClientCreateShareResponse]](),
 		beginGetShareDefinition:    newTracker[azfake.PollerResponder[share.ItemsClientGetShareDefinitionResponse]](),
+		beginInitializeShareBeta:   newTracker[azfake.PollerResponder[share.ItemsClientInitializeShareBetaResponse]](),
 		newListSharesPager:         newTracker[azfake.PagerResponder[share.ItemsClientListSharesResponse]](),
 		beginUpdateShareDefinition: newTracker[azfake.PollerResponder[share.ItemsClientUpdateShareDefinitionResponse]](),
 	}
@@ -74,6 +83,7 @@ type ItemsServerTransport struct {
 	srv                        *ItemsServer
 	beginCreateShare           *tracker[azfake.PollerResponder[share.ItemsClientCreateShareResponse]]
 	beginGetShareDefinition    *tracker[azfake.PollerResponder[share.ItemsClientGetShareDefinitionResponse]]
+	beginInitializeShareBeta   *tracker[azfake.PollerResponder[share.ItemsClientInitializeShareBetaResponse]]
 	newListSharesPager         *tracker[azfake.PagerResponder[share.ItemsClientListSharesResponse]]
 	beginUpdateShareDefinition *tracker[azfake.PollerResponder[share.ItemsClientUpdateShareDefinitionResponse]]
 }
@@ -111,8 +121,12 @@ func (i *ItemsServerTransport) dispatchToMethodFake(req *http.Request, method st
 				res.resp, res.err = i.dispatchGetShare(req)
 			case "ItemsClient.BeginGetShareDefinition":
 				res.resp, res.err = i.dispatchBeginGetShareDefinition(req)
+			case "ItemsClient.BeginInitializeShareBeta":
+				res.resp, res.err = i.dispatchBeginInitializeShareBeta(req)
 			case "ItemsClient.NewListSharesPager":
 				res.resp, res.err = i.dispatchNewListSharesPager(req)
+			case "ItemsClient.PreviewShareBeta":
+				res.resp, res.err = i.dispatchPreviewShareBeta(req)
 			case "ItemsClient.UpdateShare":
 				res.resp, res.err = i.dispatchUpdateShare(req)
 			case "ItemsClient.BeginUpdateShareDefinition":
@@ -290,6 +304,63 @@ func (i *ItemsServerTransport) dispatchBeginGetShareDefinition(req *http.Request
 	return resp, nil
 }
 
+func (i *ItemsServerTransport) dispatchBeginInitializeShareBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.BeginInitializeShareBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method BeginInitializeShareBeta not implemented")}
+	}
+	beginInitializeShareBeta := i.beginInitializeShareBeta.get(req)
+	if beginInitializeShareBeta == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/shares/(?P<shareId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/initializeShare`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		body, err := server.UnmarshalRequestAsJSON[share.InitializeShareRequest](req)
+		if err != nil {
+			return nil, err
+		}
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		shareIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("shareId")])
+		if err != nil {
+			return nil, err
+		}
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		respr, errRespr := i.srv.BeginInitializeShareBeta(req.Context(), workspaceIDParam, shareIDParam, betaParam, body, nil)
+		if respErr := server.GetError(errRespr, req); respErr != nil {
+			return nil, respErr
+		}
+		beginInitializeShareBeta = &respr
+		i.beginInitializeShareBeta.add(req, beginInitializeShareBeta)
+	}
+
+	resp, err := server.PollerResponderNext(beginInitializeShareBeta, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if !contains([]int{http.StatusOK, http.StatusAccepted}, resp.StatusCode) {
+		i.beginInitializeShareBeta.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusAccepted", resp.StatusCode)}
+	}
+	if !server.PollerResponderMore(beginInitializeShareBeta) {
+		i.beginInitializeShareBeta.remove(req)
+	}
+
+	return resp, nil
+}
+
 func (i *ItemsServerTransport) dispatchNewListSharesPager(req *http.Request) (*http.Response, error) {
 	if i.srv.NewListSharesPager == nil {
 		return nil, &nonRetriableError{errors.New("fake for method NewListSharesPager not implemented")}
@@ -350,6 +421,52 @@ func (i *ItemsServerTransport) dispatchNewListSharesPager(req *http.Request) (*h
 	}
 	if !server.PagerResponderMore(newListSharesPager) {
 		i.newListSharesPager.remove(req)
+	}
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchPreviewShareBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.PreviewShareBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method PreviewShareBeta not implemented")}
+	}
+	const regexStr = `/v1/tenants/(?P<producerTenantId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/workspaces/(?P<producerWorkspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/shares/(?P<producerShareId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/preview`
+	regex := regexp.MustCompile(regexStr)
+	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+	if len(matches) < 4 {
+		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+	}
+	qp := req.URL.Query()
+	producerTenantIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("producerTenantId")])
+	if err != nil {
+		return nil, err
+	}
+	producerWorkspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("producerWorkspaceId")])
+	if err != nil {
+		return nil, err
+	}
+	producerShareIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("producerShareId")])
+	if err != nil {
+		return nil, err
+	}
+	betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+	if err != nil {
+		return nil, err
+	}
+	betaParam, err := strconv.ParseBool(betaUnescaped)
+	if err != nil {
+		return nil, err
+	}
+	respr, errRespr := i.srv.PreviewShareBeta(req.Context(), producerTenantIDParam, producerWorkspaceIDParam, producerShareIDParam, betaParam, nil)
+	if respErr := server.GetError(errRespr, req); respErr != nil {
+		return nil, respErr
+	}
+	respContent := server.GetResponseContent(respr)
+	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
+	}
+	resp, err := server.MarshalResponseAsJSON(respContent, server.GetResponse(respr).Preview, req)
+	if err != nil {
+		return nil, err
 	}
 	return resp, nil
 }

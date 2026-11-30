@@ -120,6 +120,107 @@ type ItemTag struct {
 	ID *string
 }
 
+// MetadataSyncMigrationAttempt - A summary of a completed metadata sync migration attempt.
+type MetadataSyncMigrationAttempt struct {
+	// READ-ONLY; The date and time when the migration attempt completed in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	CompletedDateTime *time.Time
+
+	// READ-ONLY; The overall outcome of the migration attempt.
+	ItemMigrationStatus *ItemMigrationStatus
+
+	// READ-ONLY; The synchronization architecture version from which the attempt migrated.
+	SourceSyncArchitectureVersion *SyncArchitectureVersion
+
+	// READ-ONLY; The synchronization architecture version to which the attempt migrated.
+	TargetSyncArchitectureVersion *SyncArchitectureVersion
+}
+
+// MetadataSyncMigrationBlocker - An issue that prevents a table from migrating.
+type MetadataSyncMigrationBlocker struct {
+	// READ-ONLY; The corrective action the caller can take to unblock the table.
+	CorrectiveAction *string
+
+	// READ-ONLY; The schema name of the affected table.
+	Schema *string
+
+	// READ-ONLY; The name of the affected table.
+	TableName *string
+}
+
+// MetadataSyncMigrationPreflightResult - The result of a metadata sync migration preflight assessment.
+type MetadataSyncMigrationPreflightResult struct {
+	// READ-ONLY; The blocking issues found during the assessment.
+	Blockers []MetadataSyncMigrationBlocker
+
+	// READ-ONLY; The number of tables eligible to migrate.
+	EligibleTableCount *int32
+
+	// READ-ONLY; The number of tables evaluated.
+	EvaluatedTableCount *int32
+}
+
+// MetadataSyncMigrationResult - The result of a completed metadata sync migration.
+type MetadataSyncMigrationResult struct {
+	// READ-ONLY; The overall outcome of the migration.
+	ItemMigrationStatus *ItemMigrationStatus
+
+	// READ-ONLY; The synchronization architecture version of the endpoint after the migration.
+	SyncArchitectureVersion *SyncArchitectureVersion
+
+	// READ-ONLY; The migration status of every table on the endpoint.
+	TableStatuses []MetadataSyncTableMigrationStatus
+}
+
+// MetadataSyncMigrationStatus - The metadata sync migration status of a SQL analytics endpoint.
+type MetadataSyncMigrationStatus struct {
+	// READ-ONLY; The current synchronization architecture version of the endpoint. While a migration is in progress, this property
+	// remains at the source version and changes to the target version only when the
+	// migration reaches a terminal state.
+	SyncArchitectureVersion *SyncArchitectureVersion
+
+	// READ-ONLY; The tables that failed in the most recent completed migration attempt.
+	TableFailures []MetadataSyncTableFailure
+
+	// READ-ONLY; The direction in which the endpoint is currently migrating. This property is omitted when no migration is in
+	// progress.
+	ItemMigrationDirection *ItemMigrationDirection
+
+	// READ-ONLY; A summary of the most recent completed migration attempt. This property is omitted when no migration has been
+	// attempted.
+	LastMigrationAttempt *MetadataSyncMigrationAttempt
+}
+
+// MetadataSyncTableFailure - A table that failed in a completed metadata sync migration attempt.
+type MetadataSyncTableFailure struct {
+	// READ-ONLY; The error that caused the table migration to fail.
+	Error *ErrorResponseDetails
+
+	// READ-ONLY; The schema name of the failed table.
+	Schema *string
+
+	// READ-ONLY; The unqualified name of the failed table.
+	TableName *string
+}
+
+// MetadataSyncTableMigrationStatus - The metadata sync migration status of a table.
+type MetadataSyncTableMigrationStatus struct {
+	// READ-ONLY; The schema name of the table.
+	Schema *string
+
+	// READ-ONLY; The synchronization architecture version that the table is currently using.
+	SyncArchitectureVersion *SyncArchitectureVersion
+
+	// READ-ONLY; The unqualified name of the table.
+	TableName *string
+
+	// READ-ONLY; The error details for a stalled or failed table. This property is omitted when the table has no error.
+	Error *ErrorResponseDetails
+
+	// READ-ONLY; This property is omitted if the table has never synchronized successfully. The date and time when the table
+	// last synchronized successfully in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	LastSuccessfulSyncDateTime *time.Time
+}
+
 // Principal - Represents an identity or a Microsoft Entra group.
 type Principal struct {
 	// REQUIRED; The principal's ID.
@@ -353,6 +454,10 @@ type TableSyncStatus struct {
 	// REQUIRED; The name of the table that synchronized. For schema-enabled items, the table name is prefixed with the schema
 	// name (e.g., "schema.tableName").
 	TableName *string
+
+	// READ-ONLY; > [!NOTE] Metadata sync architecture version reporting is currently in Preview (learn more [/fabric/fundamentals/preview]).
+	// The synchronization architecture version used to synchronize this table.
+	SyncArchitectureVersion *SyncArchitectureVersion
 
 	// The error response details
 	Error *ErrorResponseDetails

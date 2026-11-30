@@ -23,10 +23,27 @@ type ItemsClientGetShareSubscriptionResponse struct {
 	ShareSubscription
 }
 
+// ItemsClientListAssetsBetaResponse contains the response from method ItemsClient.NewListAssetsBetaPager.
+type ItemsClientListAssetsBetaResponse struct {
+	// A list of assets provisioned for a Share Subscription.
+	ProvisionedShareAssets
+}
+
+// ItemsClientListSharePoliciesBetaResponse contains the response from method ItemsClient.NewListSharePoliciesBetaPager.
+type ItemsClientListSharePoliciesBetaResponse struct {
+	// A list of policies provisioned for a Share Subscription.
+	ProvisionedSharePolicies
+}
+
 // ItemsClientListShareSubscriptionsResponse contains the response from method ItemsClient.NewListShareSubscriptionsPager.
 type ItemsClientListShareSubscriptionsResponse struct {
 	// Contains a list of Share Subscriptions.
 	ShareSubscriptions
+}
+
+// ItemsClientSynchronizeBetaResponse contains the response from method ItemsClient.BeginSynchronizeBeta.
+type ItemsClientSynchronizeBetaResponse struct {
+	// placeholder for future response values
 }
 
 // ItemsClientUpdateShareSubscriptionResponse contains the response from method ItemsClient.UpdateShareSubscription.
