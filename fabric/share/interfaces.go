@@ -6,6 +6,33 @@
 
 package share
 
+// ItemReferenceClassification provides polymorphic access to related types.
+// Call the interface's GetItemReference() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *ItemReference, *ItemReferenceByID, *ItemReferenceByVariable
+type ItemReferenceClassification interface {
+	// GetItemReference returns the ItemReference content of the underlying type.
+	GetItemReference() *ItemReference
+}
+
+// PolicyClassification provides polymorphic access to related types.
+// Call the interface's GetPolicy() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *ExpirationPolicy, *Policy
+type PolicyClassification interface {
+	// GetPolicy returns the Policy content of the underlying type.
+	GetPolicy() *Policy
+}
+
+// PolicyForCreationClassification provides polymorphic access to related types.
+// Call the interface's GetPolicyForCreation() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *ExpirationPolicyForCreation, *PolicyForCreation
+type PolicyForCreationClassification interface {
+	// GetPolicyForCreation returns the PolicyForCreation content of the underlying type.
+	GetPolicyForCreation() *PolicyForCreation
+}
+
 // PrincipalClassification provides polymorphic access to related types.
 // Call the interface's GetPrincipal() method to access the common type.
 // Use a type switch to determine the concrete type.  The possible types are:
@@ -13,4 +40,22 @@ package share
 type PrincipalClassification interface {
 	// GetPrincipal returns the Principal content of the underlying type.
 	GetPrincipal() *Principal
+}
+
+// RecipientIdentityClassification provides polymorphic access to related types.
+// Call the interface's GetRecipientIdentity() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *RecipientIdentity, *ServicePrincipalRecipient, *UserRecipient
+type RecipientIdentityClassification interface {
+	// GetRecipientIdentity returns the RecipientIdentity content of the underlying type.
+	GetRecipientIdentity() *RecipientIdentity
+}
+
+// UpdateSharePolicyRequestClassification provides polymorphic access to related types.
+// Call the interface's GetUpdateSharePolicyRequest() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *UpdateShareExpirationPolicyRequest, *UpdateSharePolicyRequest
+type UpdateSharePolicyRequestClassification interface {
+	// GetUpdateSharePolicyRequest returns the UpdateSharePolicyRequest content of the underlying type.
+	GetUpdateSharePolicyRequest() *UpdateSharePolicyRequest
 }

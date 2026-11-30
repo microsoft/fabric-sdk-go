@@ -30,8 +30,7 @@ type UpgradeClient struct {
 	endpoint string
 }
 
-// NewListReadinessPager - > [!NOTE] Gen1 dataflow upgrade is currently in Preview (learn more [/fabric/fundamentals/preview]).
-// This API supports pagination [/rest/api/fabric/articles/pagination].
+// NewListReadinessPager - This API supports pagination [/rest/api/fabric/articles/pagination].
 // Evaluates all Gen1 dataflows in the specified workspace and returns a deterministic readiness verdict with the reasons
 // behind it. Gen2 dataflows are excluded.
 // PERMISSIONS The caller must have a viewer or higher workspace role. The operation returns readiness results for all Gen1
@@ -107,8 +106,7 @@ func (client *UpgradeClient) listReadinessHandleResponse(resp *http.Response) (U
 	return result, nil
 }
 
-// BeginUpgradeDataflows - > [!NOTE] Gen1 dataflow upgrade is currently in Preview (learn more [/fabric/fundamentals/preview]).
-// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// BeginUpgradeDataflows - This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 // Upgrades a caller-supplied batch of Gen1 dataflows to Dataflow Gen2 in place. Each successful upgrade preserves the dataflow
 // identifier and workspace. The batch supports partial success. The operation
 // returns the batch result synchronously when processing completes immediately, or returns an accepted response for asynchronous
@@ -140,8 +138,7 @@ func (client *UpgradeClient) BeginUpgradeDataflows(ctx context.Context, workspac
 	return client.beginUpgradeDataflows(ctx, workspaceID, upgradeGen1DataflowsRequest, options)
 }
 
-// UpgradeDataflows - > [!NOTE] Gen1 dataflow upgrade is currently in Preview (learn more [/fabric/fundamentals/preview]).
-// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// UpgradeDataflows - This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 // Upgrades a caller-supplied batch of Gen1 dataflows to Dataflow Gen2 in place. Each successful upgrade preserves the dataflow
 // identifier and workspace. The batch supports partial success. The operation
 // returns the batch result synchronously when processing completes immediately, or returns an accepted response for asynchronous
@@ -207,8 +204,6 @@ func (client *UpgradeClient) upgradeDataflowsCreateRequest(ctx context.Context, 
 // Custom code starts below
 
 // UpgradeDataflows - returns UpgradeClientUpgradeDataflowsResponse in sync mode.
-// >  [!NOTE] Gen1 dataflow upgrade is currently in Preview (learn more [/fabric/fundamentals/preview]).
-//
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 //
 // Upgrades a caller-supplied batch of Gen1 dataflows to Dataflow Gen2 in place. Each successful upgrade preserves the dataflow identifier and workspace. The batch supports partial success. The operation
@@ -290,8 +285,6 @@ func (client *UpgradeClient) beginUpgradeDataflows(ctx context.Context, workspac
 }
 
 // ListReadiness - returns array of UpgradeReadiness from all pages.
-// >  [!NOTE] Gen1 dataflow upgrade is currently in Preview (learn more [/fabric/fundamentals/preview]).
-//
 // This API supports pagination [/rest/api/fabric/articles/pagination].
 //
 // Evaluates all Gen1 dataflows in the specified workspace and returns a deterministic readiness verdict with the reasons behind it. Gen2 dataflows are excluded.

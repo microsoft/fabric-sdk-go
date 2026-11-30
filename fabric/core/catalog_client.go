@@ -23,10 +23,11 @@ type CatalogClient struct {
 }
 
 // Search - > [!NOTE] Catalog search is currently in Preview (learn more [/fabric/fundamentals/preview]).
-// A CatalogEntry is a discoverable metadata representation of a Microsoft Fabric entity, currently scoped to workspace items.
-// Catalog entries are intended for metadata discovery only and do not grant
-// access to underlying data or item content.
-// PERMISSIONS The caller can only discover catalog entries for workspaces and items that the caller is authorized to access.
+// A CatalogEntry is a discoverable metadata representation of a Microsoft Fabric entity. Catalog entries are intended for
+// metadata discovery only and do not grant access to underlying data or item
+// content.
+// PERMISSIONS Catalog search returns only entries for which the calling principal has Read or higher control-plane permissions.
+// For objects such as tables, this permission is checked on the parent item.
 // REQUIRED DELEGATED SCOPES Catalog.Read.All
 // LIMITATIONS
 // * continuationToken must not be combined with search or filter. The token already carries those values from the originating

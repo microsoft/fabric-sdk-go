@@ -79,6 +79,14 @@ func (c *ClientFactory) NewMaterializedLakeViewsClient() *MaterializedLakeViewsC
 	}
 }
 
+// NewSemanticViewsClient creates a new instance of SemanticViewsClient.
+func (c *ClientFactory) NewSemanticViewsClient() *SemanticViewsClient {
+	return &SemanticViewsClient{
+		internal: c.internal.WithClientName("lakehouse.SemanticViewsClient"),
+		endpoint: c.endpoint,
+	}
+}
+
 // NewTablesClient creates a new instance of TablesClient.
 func (c *ClientFactory) NewTablesClient() *TablesClient {
 	return &TablesClient{

@@ -159,6 +159,14 @@ func (c *ClientFactory) NewManagedPrivateEndpointsClient() *ManagedPrivateEndpoi
 	}
 }
 
+// NewMicrosoftIQClient creates a new instance of MicrosoftIQClient.
+func (c *ClientFactory) NewMicrosoftIQClient() *MicrosoftIQClient {
+	return &MicrosoftIQClient{
+		internal: c.internal.WithClientName("core.MicrosoftIQClient"),
+		endpoint: c.endpoint,
+	}
+}
+
 // NewOneLakeDataAccessSecurityClient creates a new instance of OneLakeDataAccessSecurityClient.
 func (c *ClientFactory) NewOneLakeDataAccessSecurityClient() *OneLakeDataAccessSecurityClient {
 	return &OneLakeDataAccessSecurityClient{

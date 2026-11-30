@@ -104,6 +104,74 @@ func (client *ItemsClient) getConnectionStringHandleResponse(resp *http.Response
 	return result, nil
 }
 
+// GetSQLEndpointMetadataSyncMigrationStatus - > [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Returns the current synchronization architecture version, the direction of any migration in progress, and the results of
+// the most recent completed migration attempt.
+// PERMISSIONS The caller must have read permissions for the SQL analytics endpoint item.
+// REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All or SQLEndpoint.Read.All or SQLEndpoint.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The SQL analytics endpoint ID.
+//   - options - ItemsClientGetSQLEndpointMetadataSyncMigrationStatusOptions contains the optional parameters for the ItemsClient.GetSQLEndpointMetadataSyncMigrationStatus
+//     method.
+func (client *ItemsClient) GetSQLEndpointMetadataSyncMigrationStatus(ctx context.Context, workspaceID string, itemID string, options *ItemsClientGetSQLEndpointMetadataSyncMigrationStatusOptions) (ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse, error) {
+	var err error
+	const operationName = "sqlendpoint.ItemsClient.GetSQLEndpointMetadataSyncMigrationStatus"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.getSQLEndpointMetadataSyncMigrationStatusCreateRequest(ctx, workspaceID, itemID, options)
+	if err != nil {
+		return ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse{}, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse{}, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
+		err = core.NewResponseError(httpResp)
+		return ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse{}, err
+	}
+	resp, err := client.getSQLEndpointMetadataSyncMigrationStatusHandleResponse(httpResp)
+	return resp, err
+}
+
+// getSQLEndpointMetadataSyncMigrationStatusCreateRequest creates the GetSQLEndpointMetadataSyncMigrationStatus request.
+func (client *ItemsClient) getSQLEndpointMetadataSyncMigrationStatusCreateRequest(ctx context.Context, workspaceID string, itemID string, _ *ItemsClientGetSQLEndpointMetadataSyncMigrationStatusOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/metadataSyncMigrationStatus"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if itemID == "" {
+		return nil, errors.New("parameter itemID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{itemId}", url.PathEscape(itemID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// getSQLEndpointMetadataSyncMigrationStatusHandleResponse handles the GetSQLEndpointMetadataSyncMigrationStatus response.
+func (client *ItemsClient) getSQLEndpointMetadataSyncMigrationStatusHandleResponse(resp *http.Response) (ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse, error) {
+	result := ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.MetadataSyncMigrationStatus); err != nil {
+		return ItemsClientGetSQLEndpointMetadataSyncMigrationStatusResponse{}, err
+	}
+	return result, nil
+}
+
 // NewListSQLEndpointsPager - This API supports pagination [/rest/api/fabric/articles/pagination].
 // PERMISSIONS The caller must have a viewer workspace role.
 // REQUIRED DELEGATED SCOPES Workspace.Read.All or Workspace.ReadWrite.All
@@ -174,6 +242,82 @@ func (client *ItemsClient) listSQLEndpointsHandleResponse(resp *http.Response) (
 		return ItemsClientListSQLEndpointsResponse{}, err
 	}
 	return result, nil
+}
+
+// BeginPreflightSQLEndpointMetadataSyncUpgrade - > [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Runs a readiness assessment without converting any table and returns blocking issues and table eligibility counts.
+// PERMISSIONS The caller must have write permission on the SQL analytics endpoint item.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All or SQLEndpoint.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The SQL analytics endpoint ID.
+//   - options - ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions contains the optional parameters for the ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade
+//     method.
+func (client *ItemsClient) BeginPreflightSQLEndpointMetadataSyncUpgrade(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions) (*runtime.Poller[ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse], error) {
+	return client.beginPreflightSQLEndpointMetadataSyncUpgrade(ctx, workspaceID, itemID, options)
+}
+
+// PreflightSQLEndpointMetadataSyncUpgrade - > [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Runs a readiness assessment without converting any table and returns blocking issues and table eligibility counts.
+// PERMISSIONS The caller must have write permission on the SQL analytics endpoint item.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All or SQLEndpoint.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+func (client *ItemsClient) preflightSQLEndpointMetadataSyncUpgrade(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions) (*http.Response, error) {
+	var err error
+	const operationName = "sqlendpoint.ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.preflightSQLEndpointMetadataSyncUpgradeCreateRequest(ctx, workspaceID, itemID, options)
+	if err != nil {
+		return nil, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK, http.StatusAccepted) {
+		err = core.NewResponseError(httpResp)
+		return nil, err
+	}
+	return httpResp, nil
+}
+
+// preflightSQLEndpointMetadataSyncUpgradeCreateRequest creates the PreflightSQLEndpointMetadataSyncUpgrade request.
+func (client *ItemsClient) preflightSQLEndpointMetadataSyncUpgradeCreateRequest(ctx context.Context, workspaceID string, itemID string, _ *ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/preflightMetadataSyncUpgrade"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if itemID == "" {
+		return nil, errors.New("parameter itemID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{itemId}", url.PathEscape(itemID))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
 }
 
 // BeginRefreshSQLEndpointMetadata - This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
@@ -258,7 +402,158 @@ func (client *ItemsClient) refreshSQLEndpointMetadataCreateRequest(ctx context.C
 	return req, nil
 }
 
+// BeginUpgradeSQLEndpointMetadataSync - > [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Migrates the endpoint's tables from the v1 regular-table architecture to the v2 external-table architecture. Repeated invocations
+// reattempt only tables that have not reached v2.
+// PERMISSIONS The caller must have write permission on the SQL analytics endpoint item.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All or SQLEndpoint.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The SQL analytics endpoint ID.
+//   - options - ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions contains the optional parameters for the ItemsClient.BeginUpgradeSQLEndpointMetadataSync
+//     method.
+func (client *ItemsClient) BeginUpgradeSQLEndpointMetadataSync(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions) (*runtime.Poller[ItemsClientUpgradeSQLEndpointMetadataSyncResponse], error) {
+	return client.beginUpgradeSQLEndpointMetadataSync(ctx, workspaceID, itemID, options)
+}
+
+// UpgradeSQLEndpointMetadataSync - > [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Migrates the endpoint's tables from the v1 regular-table architecture to the v2 external-table architecture. Repeated invocations
+// reattempt only tables that have not reached v2.
+// PERMISSIONS The caller must have write permission on the SQL analytics endpoint item.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All or SQLEndpoint.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+func (client *ItemsClient) upgradeSQLEndpointMetadataSync(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions) (*http.Response, error) {
+	var err error
+	const operationName = "sqlendpoint.ItemsClient.BeginUpgradeSQLEndpointMetadataSync"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.upgradeSQLEndpointMetadataSyncCreateRequest(ctx, workspaceID, itemID, options)
+	if err != nil {
+		return nil, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK, http.StatusAccepted) {
+		err = core.NewResponseError(httpResp)
+		return nil, err
+	}
+	return httpResp, nil
+}
+
+// upgradeSQLEndpointMetadataSyncCreateRequest creates the UpgradeSQLEndpointMetadataSync request.
+func (client *ItemsClient) upgradeSQLEndpointMetadataSyncCreateRequest(ctx context.Context, workspaceID string, itemID string, _ *ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/upgradeMetadataSync"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if itemID == "" {
+		return nil, errors.New("parameter itemID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{itemId}", url.PathEscape(itemID))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
 // Custom code starts below
+
+// PreflightSQLEndpointMetadataSyncUpgrade - returns ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse in sync mode.
+// >  [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+//
+// Runs a readiness assessment without converting any table and returns blocking issues and table eligibility counts.
+//
+// PERMISSIONS The caller must have write permission on the SQL analytics endpoint item.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All or SQLEndpoint.ReadWrite.All
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The SQL analytics endpoint ID.
+//   - options - ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions contains the optional parameters for the ItemsClient.BeginPreflightSQLEndpointMetadataSyncUpgrade method.
+func (client *ItemsClient) PreflightSQLEndpointMetadataSyncUpgrade(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions) (ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse, error) {
+	result, err := iruntime.NewLRO(client.BeginPreflightSQLEndpointMetadataSyncUpgrade(ctx, workspaceID, itemID, options)).Sync(ctx)
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse{}, err
+	}
+	return result, err
+}
+
+// beginPreflightSQLEndpointMetadataSyncUpgrade creates the preflightSQLEndpointMetadataSyncUpgrade request.
+func (client *ItemsClient) beginPreflightSQLEndpointMetadataSyncUpgrade(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginPreflightSQLEndpointMetadataSyncUpgradeOptions) (*runtime.Poller[ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse], error) {
+	if options == nil || options.ResumeToken == "" {
+		resp, err := client.preflightSQLEndpointMetadataSyncUpgrade(ctx, workspaceID, itemID, options)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		handler, err := locasync.NewPollerHandler[ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse](client.internal.Pipeline(), resp, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPoller(resp, client.internal.Pipeline(), &runtime.NewPollerOptions[ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse]{
+			FinalStateVia: runtime.FinalStateViaAzureAsyncOp,
+			Handler:       handler,
+			Tracer:        client.internal.Tracer(),
+		})
+	} else {
+		handler, err := locasync.NewPollerHandler[ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse](client.internal.Pipeline(), nil, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientPreflightSQLEndpointMetadataSyncUpgradeResponse]{
+			Handler: handler,
+			Tracer:  client.internal.Tracer(),
+		})
+	}
+}
 
 // RefreshSQLEndpointMetadata - returns ItemsClientRefreshSQLEndpointMetadataResponse in sync mode.
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
@@ -325,6 +620,79 @@ func (client *ItemsClient) beginRefreshSQLEndpointMetadata(ctx context.Context, 
 			return nil, err
 		}
 		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientRefreshSQLEndpointMetadataResponse]{
+			Handler: handler,
+			Tracer:  client.internal.Tracer(),
+		})
+	}
+}
+
+// UpgradeSQLEndpointMetadataSync - returns ItemsClientUpgradeSQLEndpointMetadataSyncResponse in sync mode.
+// >  [!NOTE] Metadata sync migration is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+//
+// Migrates the endpoint's tables from the v1 regular-table architecture to the v2 external-table architecture. Repeated invocations reattempt only tables that have not reached v2.
+//
+// PERMISSIONS The caller must have write permission on the SQL analytics endpoint item.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All or SQLEndpoint.ReadWrite.All
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - itemID - The SQL analytics endpoint ID.
+//   - options - ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions contains the optional parameters for the ItemsClient.BeginUpgradeSQLEndpointMetadataSync method.
+func (client *ItemsClient) UpgradeSQLEndpointMetadataSync(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions) (ItemsClientUpgradeSQLEndpointMetadataSyncResponse, error) {
+	result, err := iruntime.NewLRO(client.BeginUpgradeSQLEndpointMetadataSync(ctx, workspaceID, itemID, options)).Sync(ctx)
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return ItemsClientUpgradeSQLEndpointMetadataSyncResponse{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return ItemsClientUpgradeSQLEndpointMetadataSyncResponse{}, err
+	}
+	return result, err
+}
+
+// beginUpgradeSQLEndpointMetadataSync creates the upgradeSQLEndpointMetadataSync request.
+func (client *ItemsClient) beginUpgradeSQLEndpointMetadataSync(ctx context.Context, workspaceID string, itemID string, options *ItemsClientBeginUpgradeSQLEndpointMetadataSyncOptions) (*runtime.Poller[ItemsClientUpgradeSQLEndpointMetadataSyncResponse], error) {
+	if options == nil || options.ResumeToken == "" {
+		resp, err := client.upgradeSQLEndpointMetadataSync(ctx, workspaceID, itemID, options)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		handler, err := locasync.NewPollerHandler[ItemsClientUpgradeSQLEndpointMetadataSyncResponse](client.internal.Pipeline(), resp, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPoller(resp, client.internal.Pipeline(), &runtime.NewPollerOptions[ItemsClientUpgradeSQLEndpointMetadataSyncResponse]{
+			FinalStateVia: runtime.FinalStateViaAzureAsyncOp,
+			Handler:       handler,
+			Tracer:        client.internal.Tracer(),
+		})
+	} else {
+		handler, err := locasync.NewPollerHandler[ItemsClientUpgradeSQLEndpointMetadataSyncResponse](client.internal.Pipeline(), nil, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientUpgradeSQLEndpointMetadataSyncResponse]{
 			Handler: handler,
 			Tracer:  client.internal.Tracer(),
 		})

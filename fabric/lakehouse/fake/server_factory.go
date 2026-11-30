@@ -22,6 +22,7 @@ type ServerFactory struct {
 	ItemsServer                 ItemsServer
 	LivySessionsServer          LivySessionsServer
 	MaterializedLakeViewsServer MaterializedLakeViewsServer
+	SemanticViewsServer         SemanticViewsServer
 	TablesServer                TablesServer
 }
 
@@ -34,6 +35,7 @@ type ServerFactoryTransport struct {
 	trItemsServer                 *ItemsServerTransport
 	trLivySessionsServer          *LivySessionsServerTransport
 	trMaterializedLakeViewsServer *MaterializedLakeViewsServerTransport
+	trSemanticViewsServer         *SemanticViewsServerTransport
 	trTablesServer                *TablesServerTransport
 }
 
@@ -76,6 +78,11 @@ func (s *ServerFactoryTransport) Do(req *http.Request) (*http.Response, error) {
 			return NewMaterializedLakeViewsServerTransport(&s.srv.MaterializedLakeViewsServer)
 		})
 		resp, err = s.trMaterializedLakeViewsServer.Do(req)
+	case "SemanticViewsClient":
+		initServer(s, &s.trSemanticViewsServer, func() *SemanticViewsServerTransport {
+			return NewSemanticViewsServerTransport(&s.srv.SemanticViewsServer)
+		})
+		resp, err = s.trSemanticViewsServer.Do(req)
 	case "TablesClient":
 		initServer(s, &s.trTablesServer, func() *TablesServerTransport { return NewTablesServerTransport(&s.srv.TablesServer) })
 		resp, err = s.trTablesServer.Do(req)

@@ -28,8 +28,8 @@ func ExampleCatalogClient_Search_searchExample() {
 		log.Fatalf("failed to create client: %v", err)
 	}
 	res, err := clientFactory.NewCatalogClient().Search(ctx, core.CatalogQueryRequest{
-		Filter:   to.Ptr("Type eq 'Report' or Type eq 'Lakehouse' or Type eq 'Workspace'"),
-		PageSize: to.Ptr[int32](3),
+		Filter:   to.Ptr("Type eq 'Report' or Type eq 'Lakehouse' or Type eq 'Workspace' or Type eq 'Table'"),
+		PageSize: to.Ptr[int32](4),
 		Search:   to.Ptr("sales"),
 	}, nil)
 	if err != nil {
@@ -45,7 +45,6 @@ func ExampleCatalogClient_Search_searchExample() {
 	// 			Description: to.Ptr("Consolidated revenue report for the current fiscal year."),
 	// 			CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 	// 			DisplayName: to.Ptr("Monthly Sales Revenue"),
-	// 			ID: to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 	// 			Type: to.Ptr(core.ItemTypeReport),
 	// 			Hierarchy: &core.ItemCatalogEntryHierarchy{
 	// 				Workspace: &core.CatalogWorkspace{
@@ -53,12 +52,12 @@ func ExampleCatalogClient_Search_searchExample() {
 	// 					ID: to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 	// 				},
 	// 			},
+	// 			ID: to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 	// 		},
 	// 		&core.ItemCatalogEntry{
 	// 			Description: to.Ptr("Central lakehouse for sales transaction data."),
 	// 			CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 	// 			DisplayName: to.Ptr("Sales Revenue Lakehouse"),
-	// 			ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9"),
 	// 			Type: to.Ptr(core.ItemTypeLakehouse),
 	// 			Hierarchy: &core.ItemCatalogEntryHierarchy{
 	// 				Workspace: &core.CatalogWorkspace{
@@ -66,13 +65,34 @@ func ExampleCatalogClient_Search_searchExample() {
 	// 					ID: to.Ptr("a2b3c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d"),
 	// 				},
 	// 			},
+	// 			ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9"),
 	// 		},
 	// 		&core.WorkspaceCatalogEntry{
 	// 			Description: to.Ptr("Workspace for the sales analytics team."),
 	// 			CatalogEntryType: to.Ptr(core.CatalogEntryTypeWorkspace),
 	// 			DisplayName: to.Ptr("Sales Analytics"),
-	// 			ID: to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 	// 			Type: to.Ptr(core.WorkspaceCatalogEntryTypeWorkspace),
+	// 			ID: to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
+	// 		},
+	// 		&core.ObjectCatalogEntry{
+	// 			CatalogEntryType: to.Ptr(core.CatalogEntryTypeObject),
+	// 			DisplayName: to.Ptr("FactSalesRevenue"),
+	// 			Type: to.Ptr(core.ObjectCatalogEntryTypeTable),
+	// 			Hierarchy: &core.ObjectCatalogEntryHierarchy{
+	// 				Item: &core.CatalogItem{
+	// 					Type: to.Ptr(core.ItemTypeLakehouse),
+	// 					ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9"),
+	// 				},
+	// 				Object: &core.CatalogObject{
+	// 					Type: to.Ptr("Schema"),
+	// 					DisplayName: to.Ptr("dbo"),
+	// 					ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9_c2NoZW1hZGJvaGFzaHZhbHVlZXhhbXBsZTEyMzQ1Njc"),
+	// 				},
+	// 				Workspace: &core.CatalogWorkspace{
+	// 					ID: to.Ptr("a2b3c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d"),
+	// 				},
+	// 			},
+	// 			ID: to.Ptr("5e8f2a1b-9c3d-4e7f-b6a5-d4c3b2a1e0f9_Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZmdoaWo"),
 	// 	}},
 	// }
 }
@@ -106,7 +126,6 @@ func ExampleCatalogClient_Search_searchWithinAWorkspaceExample() {
 	// 			Description: to.Ptr("Consolidated revenue report for the current fiscal year."),
 	// 			CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 	// 			DisplayName: to.Ptr("Monthly Sales Revenue"),
-	// 			ID: to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 	// 			Type: to.Ptr(core.ItemTypeReport),
 	// 			Hierarchy: &core.ItemCatalogEntryHierarchy{
 	// 				Workspace: &core.CatalogWorkspace{
@@ -114,12 +133,12 @@ func ExampleCatalogClient_Search_searchWithinAWorkspaceExample() {
 	// 					ID: to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 	// 				},
 	// 			},
+	// 			ID: to.Ptr("0acd697c-1550-43cd-b998-91bfb12347c6"),
 	// 		},
 	// 		&core.ItemCatalogEntry{
 	// 			Description: to.Ptr("Shared revenue model backing the sales reports."),
 	// 			CatalogEntryType: to.Ptr(core.CatalogEntryTypeFabricItem),
 	// 			DisplayName: to.Ptr("Revenue Semantic Model"),
-	// 			ID: to.Ptr("c41d9f2e-7b60-4a15-8d3c-2f6e9a0b7c48"),
 	// 			Type: to.Ptr(core.ItemTypeSemanticModel),
 	// 			Hierarchy: &core.ItemCatalogEntryHierarchy{
 	// 				Workspace: &core.CatalogWorkspace{
@@ -127,6 +146,7 @@ func ExampleCatalogClient_Search_searchWithinAWorkspaceExample() {
 	// 					ID: to.Ptr("7f2c8a91-3b4d-4e5f-a6b7-c8d9e0f1a2b3"),
 	// 				},
 	// 			},
+	// 			ID: to.Ptr("c41d9f2e-7b60-4a15-8d3c-2f6e9a0b7c48"),
 	// 	}},
 	// }
 }

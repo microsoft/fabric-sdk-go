@@ -18,6 +18,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/to"
 
 	"reflect"
+	"time"
 
 	"github.com/stretchr/testify/suite"
 
@@ -444,6 +445,254 @@ func (testsuite *FakeTestSuite) TestItems_UpdateOntologyDefinition() {
 
 	client := testsuite.clientFactory.NewItemsClient()
 	poller, err := client.BeginUpdateOntologyDefinition(ctx, exampleWorkspaceID, exampleOntologyID, exampleUpdateOntologyDefinitionRequest, &ontology.ItemsClientBeginUpdateOntologyDefinitionOptions{UpdateMetadata: to.Ptr(true)})
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	_, err = poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestItems_ListOntologyVersionsBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"List ontology versions example"},
+	})
+	var exampleWorkspaceID string
+	var exampleOntologyID string
+	var exampleBeta bool
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleOntologyID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleBeta = true
+
+	exampleRes := ontology.ItemVersions{
+		Value: []ontology.ItemVersion{
+			{
+				Description: to.Ptr("Snapshot before adding new transformation logic."),
+				CreatedBy: &ontology.UserPrincipal{
+					Type: to.Ptr(ontology.PrincipalTypeUser),
+					ID:   to.Ptr("12345678-abcd-ef01-2345-6789abcdef01"),
+				},
+				CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-24T10:30:00.000Z"); return t }()),
+				CreationSource:  to.Ptr(ontology.ItemVersionCreationSourceManual),
+				DisplayName:     to.Ptr("v1.0 - Initial release"),
+				ID:              to.Ptr("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+			},
+			{
+				CreatedBy: &ontology.ServicePrincipal{
+					Type: to.Ptr(ontology.PrincipalTypeServicePrincipal),
+					ID:   to.Ptr("23456789-bcde-f012-3456-789abcdef012"),
+				},
+				CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-23T15:00:00.000Z"); return t }()),
+				CreationSource:  to.Ptr(ontology.ItemVersionCreationSourceAutomatic),
+				DisplayName:     to.Ptr("Automated checkpoint"),
+				ID:              to.Ptr("b2c3d4e5-f607-8901-bcde-f23456789012"),
+			}},
+	}
+
+	testsuite.serverFactory.ItemsServer.NewListOntologyVersionsBetaPager = func(workspaceID string, ontologyID string, beta bool, options *ontology.ItemsClientListOntologyVersionsBetaOptions) (resp azfake.PagerResponder[ontology.ItemsClientListOntologyVersionsBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleOntologyID, ontologyID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[ontology.ItemsClientListOntologyVersionsBetaResponse]{}
+		resp.AddPage(http.StatusOK, ontology.ItemsClientListOntologyVersionsBetaResponse{ItemVersions: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	pager := client.NewListOntologyVersionsBetaPager(exampleWorkspaceID, exampleOntologyID, exampleBeta, &ontology.ItemsClientListOntologyVersionsBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.ItemVersions))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestItems_CreateOntologyVersionBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Create ontology version example"},
+	})
+	var exampleWorkspaceID string
+	var exampleOntologyID string
+	var exampleBeta bool
+	var exampleCreateItemVersionRequest ontology.CreateItemVersionRequest
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleOntologyID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleBeta = true
+	exampleCreateItemVersionRequest = ontology.CreateItemVersionRequest{
+		Description:    to.Ptr("Snapshot before adding new transformation logic."),
+		CreationSource: to.Ptr(ontology.ItemVersionCreationSourceManual),
+		DisplayName:    to.Ptr("v1.0 - Initial release"),
+	}
+
+	testsuite.serverFactory.ItemsServer.BeginCreateOntologyVersionBeta = func(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest ontology.CreateItemVersionRequest, options *ontology.ItemsClientBeginCreateOntologyVersionBetaOptions) (resp azfake.PollerResponder[ontology.ItemsClientCreateOntologyVersionBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleOntologyID, ontologyID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleCreateItemVersionRequest, createItemVersionRequest))
+		resp = azfake.PollerResponder[ontology.ItemsClientCreateOntologyVersionBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusCreated, ontology.ItemsClientCreateOntologyVersionBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	poller, err := client.BeginCreateOntologyVersionBeta(ctx, exampleWorkspaceID, exampleOntologyID, exampleBeta, exampleCreateItemVersionRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	_, err = poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestItems_GetOntologyVersionBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Get ontology version example"},
+	})
+	var exampleWorkspaceID string
+	var exampleOntologyID string
+	var exampleVersionID string
+	var exampleBeta bool
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleOntologyID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleVersionID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+	exampleBeta = true
+
+	exampleRes := ontology.ItemVersion{
+		Description: to.Ptr("Snapshot before adding new transformation logic."),
+		CreatedBy: &ontology.UserPrincipal{
+			Type: to.Ptr(ontology.PrincipalTypeUser),
+			ID:   to.Ptr("12345678-abcd-ef01-2345-6789abcdef01"),
+		},
+		CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-24T10:30:00.000Z"); return t }()),
+		CreationSource:  to.Ptr(ontology.ItemVersionCreationSourceManual),
+		DisplayName:     to.Ptr("v1.0 - Initial release"),
+		ID:              to.Ptr("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+	}
+
+	testsuite.serverFactory.ItemsServer.GetOntologyVersionBeta = func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ontology.ItemsClientGetOntologyVersionBetaOptions) (resp azfake.Responder[ontology.ItemsClientGetOntologyVersionBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleOntologyID, ontologyID)
+		testsuite.Require().Equal(exampleVersionID, versionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.Responder[ontology.ItemsClientGetOntologyVersionBetaResponse]{}
+		resp.SetResponse(http.StatusOK, ontology.ItemsClientGetOntologyVersionBetaResponse{ItemVersion: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	res, err := client.GetOntologyVersionBeta(ctx, exampleWorkspaceID, exampleOntologyID, exampleVersionID, exampleBeta, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.ItemVersion))
+}
+
+func (testsuite *FakeTestSuite) TestItems_UpdateOntologyVersionBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Update ontology version example"},
+	})
+	var exampleWorkspaceID string
+	var exampleOntologyID string
+	var exampleVersionID string
+	var exampleBeta bool
+	var exampleUpdateItemVersionRequest ontology.UpdateItemVersionRequest
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleOntologyID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleVersionID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+	exampleBeta = true
+	exampleUpdateItemVersionRequest = ontology.UpdateItemVersionRequest{
+		Description: to.Ptr("Updated description after validation."),
+		DisplayName: to.Ptr("v1.0 - Initial release (stable)"),
+	}
+
+	exampleRes := ontology.ItemVersion{
+		Description: to.Ptr("Updated description after validation."),
+		CreatedBy: &ontology.UserPrincipal{
+			Type: to.Ptr(ontology.PrincipalTypeUser),
+			ID:   to.Ptr("12345678-abcd-ef01-2345-6789abcdef01"),
+		},
+		CreatedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-05-24T10:30:00.000Z"); return t }()),
+		CreationSource:  to.Ptr(ontology.ItemVersionCreationSourceManual),
+		DisplayName:     to.Ptr("v1.0 - Initial release (stable)"),
+		ID:              to.Ptr("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+	}
+
+	testsuite.serverFactory.ItemsServer.UpdateOntologyVersionBeta = func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, updateItemVersionRequest ontology.UpdateItemVersionRequest, options *ontology.ItemsClientUpdateOntologyVersionBetaOptions) (resp azfake.Responder[ontology.ItemsClientUpdateOntologyVersionBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleOntologyID, ontologyID)
+		testsuite.Require().Equal(exampleVersionID, versionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleUpdateItemVersionRequest, updateItemVersionRequest))
+		resp = azfake.Responder[ontology.ItemsClientUpdateOntologyVersionBetaResponse]{}
+		resp.SetResponse(http.StatusOK, ontology.ItemsClientUpdateOntologyVersionBetaResponse{ItemVersion: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	res, err := client.UpdateOntologyVersionBeta(ctx, exampleWorkspaceID, exampleOntologyID, exampleVersionID, exampleBeta, exampleUpdateItemVersionRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.ItemVersion))
+}
+
+func (testsuite *FakeTestSuite) TestItems_DeleteOntologyVersionBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Delete ontology version example"},
+	})
+	var exampleWorkspaceID string
+	var exampleOntologyID string
+	var exampleVersionID string
+	var exampleBeta bool
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleOntologyID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleVersionID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+	exampleBeta = true
+
+	testsuite.serverFactory.ItemsServer.DeleteOntologyVersionBeta = func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ontology.ItemsClientDeleteOntologyVersionBetaOptions) (resp azfake.Responder[ontology.ItemsClientDeleteOntologyVersionBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleOntologyID, ontologyID)
+		testsuite.Require().Equal(exampleVersionID, versionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.Responder[ontology.ItemsClientDeleteOntologyVersionBetaResponse]{}
+		resp.SetResponse(http.StatusOK, ontology.ItemsClientDeleteOntologyVersionBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	_, err = client.DeleteOntologyVersionBeta(ctx, exampleWorkspaceID, exampleOntologyID, exampleVersionID, exampleBeta, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestItems_RestoreOntologyVersionBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Restore ontology version example"},
+	})
+	var exampleWorkspaceID string
+	var exampleOntologyID string
+	var exampleVersionID string
+	var exampleBeta bool
+	exampleWorkspaceID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleOntologyID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleVersionID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+	exampleBeta = true
+
+	testsuite.serverFactory.ItemsServer.BeginRestoreOntologyVersionBeta = func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ontology.ItemsClientBeginRestoreOntologyVersionBetaOptions) (resp azfake.PollerResponder[ontology.ItemsClientRestoreOntologyVersionBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleOntologyID, ontologyID)
+		testsuite.Require().Equal(exampleVersionID, versionID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PollerResponder[ontology.ItemsClientRestoreOntologyVersionBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, ontology.ItemsClientRestoreOntologyVersionBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	poller, err := client.BeginRestoreOntologyVersionBeta(ctx, exampleWorkspaceID, exampleOntologyID, exampleVersionID, exampleBeta, &ontology.ItemsClientBeginRestoreOntologyVersionBetaOptions{RestoreItemVersionRequest: &ontology.RestoreItemVersionRequest{
+		Options: map[string]any{
+			"allowOverrideItems": true,
+		},
+	},
+	})
 	testsuite.Require().NoError(err, "Failed to get result for example ")
 	_, err = poller.PollUntilDone(ctx, nil)
 	testsuite.Require().NoError(err, "Failed to get LRO result for example ")

@@ -6,6 +6,24 @@
 
 package share
 
+// AssetsClientBeginBulkAddBetaOptions contains the optional parameters for the AssetsClient.BeginBulkAddBeta method.
+type AssetsClientBeginBulkAddBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// AssetsClientBeginBulkRemoveBetaOptions contains the optional parameters for the AssetsClient.BeginBulkRemoveBeta method.
+type AssetsClientBeginBulkRemoveBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// AssetsClientListBetaOptions contains the optional parameters for the AssetsClient.NewListBetaPager method.
+type AssetsClientListBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+}
+
 // ItemsClientBeginCreateShareOptions contains the optional parameters for the ItemsClient.BeginCreateShare method.
 type ItemsClientBeginCreateShareOptions struct {
 	// Resumes the long-running operation from the provided token.
@@ -15,6 +33,13 @@ type ItemsClientBeginCreateShareOptions struct {
 // ItemsClientBeginGetShareDefinitionOptions contains the optional parameters for the ItemsClient.BeginGetShareDefinition
 // method.
 type ItemsClientBeginGetShareDefinitionOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// ItemsClientBeginInitializeShareBetaOptions contains the optional parameters for the ItemsClient.BeginInitializeShareBeta
+// method.
+type ItemsClientBeginInitializeShareBetaOptions struct {
 	// Resumes the long-running operation from the provided token.
 	ResumeToken string
 }
@@ -55,7 +80,55 @@ type ItemsClientListSharesOptions struct {
 	RootFolderID *string
 }
 
+// ItemsClientPreviewShareBetaOptions contains the optional parameters for the ItemsClient.PreviewShareBeta method.
+type ItemsClientPreviewShareBetaOptions struct {
+	// placeholder for future optional parameters
+}
+
 // ItemsClientUpdateShareOptions contains the optional parameters for the ItemsClient.UpdateShare method.
 type ItemsClientUpdateShareOptions struct {
 	// placeholder for future optional parameters
+}
+
+// PoliciesClientBeginBulkAddBetaOptions contains the optional parameters for the PoliciesClient.BeginBulkAddBeta method.
+type PoliciesClientBeginBulkAddBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// PoliciesClientBeginBulkRemoveBetaOptions contains the optional parameters for the PoliciesClient.BeginBulkRemoveBeta method.
+type PoliciesClientBeginBulkRemoveBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// PoliciesClientBeginUpdateBetaOptions contains the optional parameters for the PoliciesClient.BeginUpdateBeta method.
+type PoliciesClientBeginUpdateBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// PoliciesClientListBetaOptions contains the optional parameters for the PoliciesClient.NewListBetaPager method.
+type PoliciesClientListBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+}
+
+// RecipientsClientBeginBulkAddBetaOptions contains the optional parameters for the RecipientsClient.BeginBulkAddBeta method.
+type RecipientsClientBeginBulkAddBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// RecipientsClientBeginBulkRemoveBetaOptions contains the optional parameters for the RecipientsClient.BeginBulkRemoveBeta
+// method.
+type RecipientsClientBeginBulkRemoveBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// RecipientsClientListBetaOptions contains the optional parameters for the RecipientsClient.NewListBetaPager method.
+type RecipientsClientListBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
 }

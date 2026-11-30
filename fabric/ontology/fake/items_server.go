@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -30,9 +31,17 @@ type ItemsServer struct {
 	// HTTP status codes to indicate success: http.StatusOK, http.StatusCreated, http.StatusAccepted
 	BeginCreateOntology func(ctx context.Context, workspaceID string, createOntologyRequest ontology.CreateOntologyRequest, options *ontology.ItemsClientBeginCreateOntologyOptions) (resp azfake.PollerResponder[ontology.ItemsClientCreateOntologyResponse], errResp azfake.ErrorResponder)
 
+	// BeginCreateOntologyVersionBeta is the fake for method ItemsClient.BeginCreateOntologyVersionBeta
+	// HTTP status codes to indicate success: http.StatusOK, http.StatusCreated, http.StatusAccepted
+	BeginCreateOntologyVersionBeta func(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest ontology.CreateItemVersionRequest, options *ontology.ItemsClientBeginCreateOntologyVersionBetaOptions) (resp azfake.PollerResponder[ontology.ItemsClientCreateOntologyVersionBetaResponse], errResp azfake.ErrorResponder)
+
 	// DeleteOntology is the fake for method ItemsClient.DeleteOntology
 	// HTTP status codes to indicate success: http.StatusOK
 	DeleteOntology func(ctx context.Context, workspaceID string, ontologyID string, options *ontology.ItemsClientDeleteOntologyOptions) (resp azfake.Responder[ontology.ItemsClientDeleteOntologyResponse], errResp azfake.ErrorResponder)
+
+	// DeleteOntologyVersionBeta is the fake for method ItemsClient.DeleteOntologyVersionBeta
+	// HTTP status codes to indicate success: http.StatusOK
+	DeleteOntologyVersionBeta func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ontology.ItemsClientDeleteOntologyVersionBetaOptions) (resp azfake.Responder[ontology.ItemsClientDeleteOntologyVersionBetaResponse], errResp azfake.ErrorResponder)
 
 	// GetOntology is the fake for method ItemsClient.GetOntology
 	// HTTP status codes to indicate success: http.StatusOK
@@ -42,9 +51,21 @@ type ItemsServer struct {
 	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
 	BeginGetOntologyDefinition func(ctx context.Context, workspaceID string, ontologyID string, options *ontology.ItemsClientBeginGetOntologyDefinitionOptions) (resp azfake.PollerResponder[ontology.ItemsClientGetOntologyDefinitionResponse], errResp azfake.ErrorResponder)
 
+	// GetOntologyVersionBeta is the fake for method ItemsClient.GetOntologyVersionBeta
+	// HTTP status codes to indicate success: http.StatusOK
+	GetOntologyVersionBeta func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ontology.ItemsClientGetOntologyVersionBetaOptions) (resp azfake.Responder[ontology.ItemsClientGetOntologyVersionBetaResponse], errResp azfake.ErrorResponder)
+
 	// NewListOntologiesPager is the fake for method ItemsClient.NewListOntologiesPager
 	// HTTP status codes to indicate success: http.StatusOK
 	NewListOntologiesPager func(workspaceID string, options *ontology.ItemsClientListOntologiesOptions) (resp azfake.PagerResponder[ontology.ItemsClientListOntologiesResponse])
+
+	// NewListOntologyVersionsBetaPager is the fake for method ItemsClient.NewListOntologyVersionsBetaPager
+	// HTTP status codes to indicate success: http.StatusOK
+	NewListOntologyVersionsBetaPager func(workspaceID string, ontologyID string, beta bool, options *ontology.ItemsClientListOntologyVersionsBetaOptions) (resp azfake.PagerResponder[ontology.ItemsClientListOntologyVersionsBetaResponse])
+
+	// BeginRestoreOntologyVersionBeta is the fake for method ItemsClient.BeginRestoreOntologyVersionBeta
+	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted, http.StatusNoContent
+	BeginRestoreOntologyVersionBeta func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ontology.ItemsClientBeginRestoreOntologyVersionBetaOptions) (resp azfake.PollerResponder[ontology.ItemsClientRestoreOntologyVersionBetaResponse], errResp azfake.ErrorResponder)
 
 	// UpdateOntology is the fake for method ItemsClient.UpdateOntology
 	// HTTP status codes to indicate success: http.StatusOK
@@ -53,6 +74,10 @@ type ItemsServer struct {
 	// BeginUpdateOntologyDefinition is the fake for method ItemsClient.BeginUpdateOntologyDefinition
 	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted, http.StatusNoContent
 	BeginUpdateOntologyDefinition func(ctx context.Context, workspaceID string, ontologyID string, updateOntologyDefinitionRequest ontology.UpdateOntologyDefinitionRequest, options *ontology.ItemsClientBeginUpdateOntologyDefinitionOptions) (resp azfake.PollerResponder[ontology.ItemsClientUpdateOntologyDefinitionResponse], errResp azfake.ErrorResponder)
+
+	// UpdateOntologyVersionBeta is the fake for method ItemsClient.UpdateOntologyVersionBeta
+	// HTTP status codes to indicate success: http.StatusOK
+	UpdateOntologyVersionBeta func(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, updateItemVersionRequest ontology.UpdateItemVersionRequest, options *ontology.ItemsClientUpdateOntologyVersionBetaOptions) (resp azfake.Responder[ontology.ItemsClientUpdateOntologyVersionBetaResponse], errResp azfake.ErrorResponder)
 }
 
 // NewItemsServerTransport creates a new instance of ItemsServerTransport with the provided implementation.
@@ -60,22 +85,28 @@ type ItemsServer struct {
 // azcore.ClientOptions.Transporter field in the client's constructor parameters.
 func NewItemsServerTransport(srv *ItemsServer) *ItemsServerTransport {
 	return &ItemsServerTransport{
-		srv:                           srv,
-		beginCreateOntology:           newTracker[azfake.PollerResponder[ontology.ItemsClientCreateOntologyResponse]](),
-		beginGetOntologyDefinition:    newTracker[azfake.PollerResponder[ontology.ItemsClientGetOntologyDefinitionResponse]](),
-		newListOntologiesPager:        newTracker[azfake.PagerResponder[ontology.ItemsClientListOntologiesResponse]](),
-		beginUpdateOntologyDefinition: newTracker[azfake.PollerResponder[ontology.ItemsClientUpdateOntologyDefinitionResponse]](),
+		srv:                              srv,
+		beginCreateOntology:              newTracker[azfake.PollerResponder[ontology.ItemsClientCreateOntologyResponse]](),
+		beginCreateOntologyVersionBeta:   newTracker[azfake.PollerResponder[ontology.ItemsClientCreateOntologyVersionBetaResponse]](),
+		beginGetOntologyDefinition:       newTracker[azfake.PollerResponder[ontology.ItemsClientGetOntologyDefinitionResponse]](),
+		newListOntologiesPager:           newTracker[azfake.PagerResponder[ontology.ItemsClientListOntologiesResponse]](),
+		newListOntologyVersionsBetaPager: newTracker[azfake.PagerResponder[ontology.ItemsClientListOntologyVersionsBetaResponse]](),
+		beginRestoreOntologyVersionBeta:  newTracker[azfake.PollerResponder[ontology.ItemsClientRestoreOntologyVersionBetaResponse]](),
+		beginUpdateOntologyDefinition:    newTracker[azfake.PollerResponder[ontology.ItemsClientUpdateOntologyDefinitionResponse]](),
 	}
 }
 
 // ItemsServerTransport connects instances of ontology.ItemsClient to instances of ItemsServer.
 // Don't use this type directly, use NewItemsServerTransport instead.
 type ItemsServerTransport struct {
-	srv                           *ItemsServer
-	beginCreateOntology           *tracker[azfake.PollerResponder[ontology.ItemsClientCreateOntologyResponse]]
-	beginGetOntologyDefinition    *tracker[azfake.PollerResponder[ontology.ItemsClientGetOntologyDefinitionResponse]]
-	newListOntologiesPager        *tracker[azfake.PagerResponder[ontology.ItemsClientListOntologiesResponse]]
-	beginUpdateOntologyDefinition *tracker[azfake.PollerResponder[ontology.ItemsClientUpdateOntologyDefinitionResponse]]
+	srv                              *ItemsServer
+	beginCreateOntology              *tracker[azfake.PollerResponder[ontology.ItemsClientCreateOntologyResponse]]
+	beginCreateOntologyVersionBeta   *tracker[azfake.PollerResponder[ontology.ItemsClientCreateOntologyVersionBetaResponse]]
+	beginGetOntologyDefinition       *tracker[azfake.PollerResponder[ontology.ItemsClientGetOntologyDefinitionResponse]]
+	newListOntologiesPager           *tracker[azfake.PagerResponder[ontology.ItemsClientListOntologiesResponse]]
+	newListOntologyVersionsBetaPager *tracker[azfake.PagerResponder[ontology.ItemsClientListOntologyVersionsBetaResponse]]
+	beginRestoreOntologyVersionBeta  *tracker[azfake.PollerResponder[ontology.ItemsClientRestoreOntologyVersionBetaResponse]]
+	beginUpdateOntologyDefinition    *tracker[azfake.PollerResponder[ontology.ItemsClientUpdateOntologyDefinitionResponse]]
 }
 
 // Do implements the policy.Transporter interface for ItemsServerTransport.
@@ -105,18 +136,30 @@ func (i *ItemsServerTransport) dispatchToMethodFake(req *http.Request, method st
 			switch method {
 			case "ItemsClient.BeginCreateOntology":
 				res.resp, res.err = i.dispatchBeginCreateOntology(req)
+			case "ItemsClient.BeginCreateOntologyVersionBeta":
+				res.resp, res.err = i.dispatchBeginCreateOntologyVersionBeta(req)
 			case "ItemsClient.DeleteOntology":
 				res.resp, res.err = i.dispatchDeleteOntology(req)
+			case "ItemsClient.DeleteOntologyVersionBeta":
+				res.resp, res.err = i.dispatchDeleteOntologyVersionBeta(req)
 			case "ItemsClient.GetOntology":
 				res.resp, res.err = i.dispatchGetOntology(req)
 			case "ItemsClient.BeginGetOntologyDefinition":
 				res.resp, res.err = i.dispatchBeginGetOntologyDefinition(req)
+			case "ItemsClient.GetOntologyVersionBeta":
+				res.resp, res.err = i.dispatchGetOntologyVersionBeta(req)
 			case "ItemsClient.NewListOntologiesPager":
 				res.resp, res.err = i.dispatchNewListOntologiesPager(req)
+			case "ItemsClient.NewListOntologyVersionsBetaPager":
+				res.resp, res.err = i.dispatchNewListOntologyVersionsBetaPager(req)
+			case "ItemsClient.BeginRestoreOntologyVersionBeta":
+				res.resp, res.err = i.dispatchBeginRestoreOntologyVersionBeta(req)
 			case "ItemsClient.UpdateOntology":
 				res.resp, res.err = i.dispatchUpdateOntology(req)
 			case "ItemsClient.BeginUpdateOntologyDefinition":
 				res.resp, res.err = i.dispatchBeginUpdateOntologyDefinition(req)
+			case "ItemsClient.UpdateOntologyVersionBeta":
+				res.resp, res.err = i.dispatchUpdateOntologyVersionBeta(req)
 			default:
 				res.err = fmt.Errorf("unhandled API %s", method)
 			}
@@ -180,6 +223,63 @@ func (i *ItemsServerTransport) dispatchBeginCreateOntology(req *http.Request) (*
 	return resp, nil
 }
 
+func (i *ItemsServerTransport) dispatchBeginCreateOntologyVersionBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.BeginCreateOntologyVersionBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method BeginCreateOntologyVersionBeta not implemented")}
+	}
+	beginCreateOntologyVersionBeta := i.beginCreateOntologyVersionBeta.get(req)
+	if beginCreateOntologyVersionBeta == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/ontologies/(?P<ontologyId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/versions`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		body, err := server.UnmarshalRequestAsJSON[ontology.CreateItemVersionRequest](req)
+		if err != nil {
+			return nil, err
+		}
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		ontologyIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("ontologyId")])
+		if err != nil {
+			return nil, err
+		}
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		respr, errRespr := i.srv.BeginCreateOntologyVersionBeta(req.Context(), workspaceIDParam, ontologyIDParam, betaParam, body, nil)
+		if respErr := server.GetError(errRespr, req); respErr != nil {
+			return nil, respErr
+		}
+		beginCreateOntologyVersionBeta = &respr
+		i.beginCreateOntologyVersionBeta.add(req, beginCreateOntologyVersionBeta)
+	}
+
+	resp, err := server.PollerResponderNext(beginCreateOntologyVersionBeta, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if !contains([]int{http.StatusOK, http.StatusCreated, http.StatusAccepted}, resp.StatusCode) {
+		i.beginCreateOntologyVersionBeta.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusCreated, http.StatusAccepted", resp.StatusCode)}
+	}
+	if !server.PollerResponderMore(beginCreateOntologyVersionBeta) {
+		i.beginCreateOntologyVersionBeta.remove(req)
+	}
+
+	return resp, nil
+}
+
 func (i *ItemsServerTransport) dispatchDeleteOntology(req *http.Request) (*http.Response, error) {
 	if i.srv.DeleteOntology == nil {
 		return nil, &nonRetriableError{errors.New("fake for method DeleteOntology not implemented")}
@@ -214,6 +314,52 @@ func (i *ItemsServerTransport) dispatchDeleteOntology(req *http.Request) (*http.
 		}
 	}
 	respr, errRespr := i.srv.DeleteOntology(req.Context(), workspaceIDParam, ontologyIDParam, options)
+	if respErr := server.GetError(errRespr, req); respErr != nil {
+		return nil, respErr
+	}
+	respContent := server.GetResponseContent(respr)
+	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
+	}
+	resp, err := server.NewResponse(respContent, req, nil)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchDeleteOntologyVersionBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.DeleteOntologyVersionBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method DeleteOntologyVersionBeta not implemented")}
+	}
+	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/ontologies/(?P<ontologyId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/versions/(?P<versionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)`
+	regex := regexp.MustCompile(regexStr)
+	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+	if len(matches) < 4 {
+		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+	}
+	qp := req.URL.Query()
+	workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+	if err != nil {
+		return nil, err
+	}
+	ontologyIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("ontologyId")])
+	if err != nil {
+		return nil, err
+	}
+	versionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("versionId")])
+	if err != nil {
+		return nil, err
+	}
+	betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+	if err != nil {
+		return nil, err
+	}
+	betaParam, err := strconv.ParseBool(betaUnescaped)
+	if err != nil {
+		return nil, err
+	}
+	respr, errRespr := i.srv.DeleteOntologyVersionBeta(req.Context(), workspaceIDParam, ontologyIDParam, versionIDParam, betaParam, nil)
 	if respErr := server.GetError(errRespr, req); respErr != nil {
 		return nil, respErr
 	}
@@ -317,6 +463,52 @@ func (i *ItemsServerTransport) dispatchBeginGetOntologyDefinition(req *http.Requ
 	return resp, nil
 }
 
+func (i *ItemsServerTransport) dispatchGetOntologyVersionBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.GetOntologyVersionBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method GetOntologyVersionBeta not implemented")}
+	}
+	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/ontologies/(?P<ontologyId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/versions/(?P<versionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)`
+	regex := regexp.MustCompile(regexStr)
+	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+	if len(matches) < 4 {
+		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+	}
+	qp := req.URL.Query()
+	workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+	if err != nil {
+		return nil, err
+	}
+	ontologyIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("ontologyId")])
+	if err != nil {
+		return nil, err
+	}
+	versionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("versionId")])
+	if err != nil {
+		return nil, err
+	}
+	betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+	if err != nil {
+		return nil, err
+	}
+	betaParam, err := strconv.ParseBool(betaUnescaped)
+	if err != nil {
+		return nil, err
+	}
+	respr, errRespr := i.srv.GetOntologyVersionBeta(req.Context(), workspaceIDParam, ontologyIDParam, versionIDParam, betaParam, nil)
+	if respErr := server.GetError(errRespr, req); respErr != nil {
+		return nil, respErr
+	}
+	respContent := server.GetResponseContent(respr)
+	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
+	}
+	resp, err := server.MarshalResponseAsJSON(respContent, server.GetResponse(respr).ItemVersion, req)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (i *ItemsServerTransport) dispatchNewListOntologiesPager(req *http.Request) (*http.Response, error) {
 	if i.srv.NewListOntologiesPager == nil {
 		return nil, &nonRetriableError{errors.New("fake for method NewListOntologiesPager not implemented")}
@@ -378,6 +570,134 @@ func (i *ItemsServerTransport) dispatchNewListOntologiesPager(req *http.Request)
 	if !server.PagerResponderMore(newListOntologiesPager) {
 		i.newListOntologiesPager.remove(req)
 	}
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchNewListOntologyVersionsBetaPager(req *http.Request) (*http.Response, error) {
+	if i.srv.NewListOntologyVersionsBetaPager == nil {
+		return nil, &nonRetriableError{errors.New("fake for method NewListOntologyVersionsBetaPager not implemented")}
+	}
+	newListOntologyVersionsBetaPager := i.newListOntologyVersionsBetaPager.get(req)
+	if newListOntologyVersionsBetaPager == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/ontologies/(?P<ontologyId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/versions`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		ontologyIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("ontologyId")])
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenUnescaped, err := url.QueryUnescape(qp.Get("continuationToken"))
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenParam := getOptional(continuationTokenUnescaped)
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		var options *ontology.ItemsClientListOntologyVersionsBetaOptions
+		if continuationTokenParam != nil {
+			options = &ontology.ItemsClientListOntologyVersionsBetaOptions{
+				ContinuationToken: continuationTokenParam,
+			}
+		}
+		resp := i.srv.NewListOntologyVersionsBetaPager(workspaceIDParam, ontologyIDParam, betaParam, options)
+		newListOntologyVersionsBetaPager = &resp
+		i.newListOntologyVersionsBetaPager.add(req, newListOntologyVersionsBetaPager)
+		server.PagerResponderInjectNextLinks(newListOntologyVersionsBetaPager, req, func(page *ontology.ItemsClientListOntologyVersionsBetaResponse, createLink func() string) {
+			page.ContinuationURI = to.Ptr(createLink())
+		})
+	}
+	resp, err := server.PagerResponderNext(newListOntologyVersionsBetaPager, req)
+	if err != nil {
+		return nil, err
+	}
+	if !contains([]int{http.StatusOK}, resp.StatusCode) {
+		i.newListOntologyVersionsBetaPager.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", resp.StatusCode)}
+	}
+	if !server.PagerResponderMore(newListOntologyVersionsBetaPager) {
+		i.newListOntologyVersionsBetaPager.remove(req)
+	}
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchBeginRestoreOntologyVersionBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.BeginRestoreOntologyVersionBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method BeginRestoreOntologyVersionBeta not implemented")}
+	}
+	beginRestoreOntologyVersionBeta := i.beginRestoreOntologyVersionBeta.get(req)
+	if beginRestoreOntologyVersionBeta == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/ontologies/(?P<ontologyId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/versions/(?P<versionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/restore`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 4 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		body, err := server.UnmarshalRequestAsJSON[ontology.RestoreItemVersionRequest](req)
+		if err != nil {
+			return nil, err
+		}
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		ontologyIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("ontologyId")])
+		if err != nil {
+			return nil, err
+		}
+		versionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("versionId")])
+		if err != nil {
+			return nil, err
+		}
+		betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+		if err != nil {
+			return nil, err
+		}
+		betaParam, err := strconv.ParseBool(betaUnescaped)
+		if err != nil {
+			return nil, err
+		}
+		var options *ontology.ItemsClientBeginRestoreOntologyVersionBetaOptions
+		if !reflect.ValueOf(body).IsZero() {
+			options = &ontology.ItemsClientBeginRestoreOntologyVersionBetaOptions{
+				RestoreItemVersionRequest: &body,
+			}
+		}
+		respr, errRespr := i.srv.BeginRestoreOntologyVersionBeta(req.Context(), workspaceIDParam, ontologyIDParam, versionIDParam, betaParam, options)
+		if respErr := server.GetError(errRespr, req); respErr != nil {
+			return nil, respErr
+		}
+		beginRestoreOntologyVersionBeta = &respr
+		i.beginRestoreOntologyVersionBeta.add(req, beginRestoreOntologyVersionBeta)
+	}
+
+	resp, err := server.PollerResponderNext(beginRestoreOntologyVersionBeta, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if !contains([]int{http.StatusOK, http.StatusAccepted, http.StatusNoContent}, resp.StatusCode) {
+		i.beginRestoreOntologyVersionBeta.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusAccepted, http.StatusNoContent", resp.StatusCode)}
+	}
+	if !server.PollerResponderMore(beginRestoreOntologyVersionBeta) {
+		i.beginRestoreOntologyVersionBeta.remove(req)
+	}
+
 	return resp, nil
 }
 
@@ -478,6 +798,56 @@ func (i *ItemsServerTransport) dispatchBeginUpdateOntologyDefinition(req *http.R
 		i.beginUpdateOntologyDefinition.remove(req)
 	}
 
+	return resp, nil
+}
+
+func (i *ItemsServerTransport) dispatchUpdateOntologyVersionBeta(req *http.Request) (*http.Response, error) {
+	if i.srv.UpdateOntologyVersionBeta == nil {
+		return nil, &nonRetriableError{errors.New("fake for method UpdateOntologyVersionBeta not implemented")}
+	}
+	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/ontologies/(?P<ontologyId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/versions/(?P<versionId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)`
+	regex := regexp.MustCompile(regexStr)
+	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+	if len(matches) < 4 {
+		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+	}
+	qp := req.URL.Query()
+	body, err := server.UnmarshalRequestAsJSON[ontology.UpdateItemVersionRequest](req)
+	if err != nil {
+		return nil, err
+	}
+	workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+	if err != nil {
+		return nil, err
+	}
+	ontologyIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("ontologyId")])
+	if err != nil {
+		return nil, err
+	}
+	versionIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("versionId")])
+	if err != nil {
+		return nil, err
+	}
+	betaUnescaped, err := url.QueryUnescape(qp.Get("beta"))
+	if err != nil {
+		return nil, err
+	}
+	betaParam, err := strconv.ParseBool(betaUnescaped)
+	if err != nil {
+		return nil, err
+	}
+	respr, errRespr := i.srv.UpdateOntologyVersionBeta(req.Context(), workspaceIDParam, ontologyIDParam, versionIDParam, betaParam, body, nil)
+	if respErr := server.GetError(errRespr, req); respErr != nil {
+		return nil, respErr
+	}
+	respContent := server.GetResponseContent(respr)
+	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
+	}
+	resp, err := server.MarshalResponseAsJSON(respContent, server.GetResponse(respr).ItemVersion, req)
+	if err != nil {
+		return nil, err
+	}
 	return resp, nil
 }
 

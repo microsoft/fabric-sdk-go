@@ -18,6 +18,7 @@ import (
 
 // ServerFactory is a fake server for instances of the environment.ClientFactory type.
 type ServerFactory struct {
+	BackgroundJobsServer  BackgroundJobsServer
 	ItemsServer           ItemsServer
 	PoolActivationsServer PoolActivationsServer
 	PublishedServer       PublishedServer
@@ -29,6 +30,7 @@ type ServerFactory struct {
 type ServerFactoryTransport struct {
 	srv                     *ServerFactory
 	trMu                    sync.Mutex
+	trBackgroundJobsServer  *BackgroundJobsServerTransport
 	trItemsServer           *ItemsServerTransport
 	trPoolActivationsServer *PoolActivationsServerTransport
 	trPublishedServer       *PublishedServerTransport
@@ -58,6 +60,11 @@ func (s *ServerFactoryTransport) Do(req *http.Request) (*http.Response, error) {
 	var err error
 
 	switch client {
+	case "BackgroundJobsClient":
+		initServer(s, &s.trBackgroundJobsServer, func() *BackgroundJobsServerTransport {
+			return NewBackgroundJobsServerTransport(&s.srv.BackgroundJobsServer)
+		})
+		resp, err = s.trBackgroundJobsServer.Do(req)
 	case "ItemsClient":
 		initServer(s, &s.trItemsServer, func() *ItemsServerTransport { return NewItemsServerTransport(&s.srv.ItemsServer) })
 		resp, err = s.trItemsServer.Do(req)

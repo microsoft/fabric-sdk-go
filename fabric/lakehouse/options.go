@@ -162,6 +162,22 @@ type MaterializedLakeViewsClientUpdateMlvExecutionDefinitionOptions struct {
 	// placeholder for future optional parameters
 }
 
+// SemanticViewsClientBeginPublishBetaOptions contains the optional parameters for the SemanticViewsClient.BeginPublishBeta
+// method.
+type SemanticViewsClientBeginPublishBetaOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// SemanticViewsClientListBetaOptions contains the optional parameters for the SemanticViewsClient.NewListBetaPager method.
+type SemanticViewsClientListBetaOptions struct {
+	// A token for retrieving the next page of results.
+	ContinuationToken *string
+
+	// The maximum number of results per page to return.
+	MaxResults *int32
+}
+
 // TablesClientBeginLoadSchemaTableBetaOptions contains the optional parameters for the TablesClient.BeginLoadSchemaTableBeta
 // method.
 type TablesClientBeginLoadSchemaTableBetaOptions struct {

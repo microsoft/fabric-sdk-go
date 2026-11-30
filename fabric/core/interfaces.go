@@ -45,7 +45,7 @@ type BlockedActorExpirationPolicyClassification interface {
 // CatalogEntryClassification provides polymorphic access to related types.
 // Call the interface's GetCatalogEntry() method to access the common type.
 // Use a type switch to determine the concrete type.  The possible types are:
-// - *CatalogEntry, *ItemCatalogEntry, *WorkspaceCatalogEntry
+// - *CatalogEntry, *ItemCatalogEntry, *ObjectCatalogEntry, *WorkspaceCatalogEntry
 type CatalogEntryClassification interface {
 	// GetCatalogEntry returns the CatalogEntry content of the underlying type.
 	GetCatalogEntry() *CatalogEntry
@@ -201,6 +201,16 @@ type OneLakeFileSoftDeleteSettingsClassification interface {
 	GetOneLakeFileSoftDeleteSettings() *OneLakeFileSoftDeleteSettings
 }
 
+// OneLakePrincipalAccessBaseMetadataClassification provides polymorphic access to related types.
+// Call the interface's GetOneLakePrincipalAccessBaseMetadata() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *OneLakePrincipalAccessBaseMetadata, *OneLakePrincipalAccessExpandedTableMetadata, *OneLakePrincipalAccessFolderMetadata,
+// - *OneLakePrincipalAccessTableMetadata
+type OneLakePrincipalAccessBaseMetadataClassification interface {
+	// GetOneLakePrincipalAccessBaseMetadata returns the OneLakePrincipalAccessBaseMetadata content of the underlying type.
+	GetOneLakePrincipalAccessBaseMetadata() *OneLakePrincipalAccessBaseMetadata
+}
+
 // PrincipalClassification provides polymorphic access to related types.
 // Call the interface's GetPrincipal() method to access the common type.
 // Use a type switch to determine the concrete type.  The possible types are:
@@ -208,6 +218,17 @@ type OneLakeFileSoftDeleteSettingsClassification interface {
 type PrincipalClassification interface {
 	// GetPrincipal returns the Principal content of the underlying type.
 	GetPrincipal() *Principal
+}
+
+// ReferenceURIClassification provides polymorphic access to related types.
+// Call the interface's GetReferenceURI() method to access the common type.
+// Use a type switch to determine the concrete type.  The possible types are:
+// - *ConnectorIqItemURI, *FabricIqDataAgentURI, *FabricIqOntologyURI, *FabricIqReportURI, *FabricIqSemanticModelURI, *FoundryIqKnowledgeBaseURI,
+// - *MicrosoftIqSkillURI, *ReferenceURI, *WebIqItemURI, *WorkIqChannelURI, *WorkIqChatURI, *WorkIqFileURI, *WorkIqMailURI,
+// - *WorkIqMeetingURI, *WorkIqPersonURI, *WorkIqSiteURI
+type ReferenceURIClassification interface {
+	// GetReferenceURI returns the ReferenceURI content of the underlying type.
+	GetReferenceURI() *ReferenceURI
 }
 
 // ScheduleConfigClassification provides polymorphic access to related types.

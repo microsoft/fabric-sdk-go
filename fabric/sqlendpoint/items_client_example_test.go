@@ -86,6 +86,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshAllTablesForASpec
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2025-08-08T10:36:54.965Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2025-08-08T10:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("Table 1"),
 	// 		},
 	// 		{
@@ -97,6 +98,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshAllTablesForASpec
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2025-08-07T10:44:27.263Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2025-08-08T10:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusFailure),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV1),
 	// 			TableName: to.Ptr("Table 2"),
 	// 		},
 	// 		{
@@ -104,6 +106,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshAllTablesForASpec
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2025-08-06T08:32:53.389Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2025-08-08T10:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusNotRun),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV1),
 	// 			TableName: to.Ptr("Table 3"),
 	// 	}},
 	// }
@@ -152,6 +155,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesFo
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:25.965Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("Orders"),
 	// 		},
 	// 		{
@@ -163,6 +167,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesFo
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-08T10:31:26.532Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusFailure),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV1),
 	// 			TableName: to.Ptr("OrderDetails"),
 	// 		},
 	// 		{
@@ -170,6 +175,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesFo
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-08T08:32:53.389Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusNotRun),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV1),
 	// 			TableName: to.Ptr("DailySummary"),
 	// 	}},
 	// }
@@ -214,6 +220,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesWi
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:25.965Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("Orders"),
 	// 		},
 	// 		{
@@ -221,6 +228,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesWi
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:26.532Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("OrderDetails"),
 	// 	}},
 	// }
@@ -269,6 +277,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesWi
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:25.965Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("sales.Orders"),
 	// 		},
 	// 		{
@@ -276,6 +285,7 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesWi
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:26.532Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("sales.OrderDetails"),
 	// 		},
 	// 		{
@@ -283,7 +293,131 @@ func ExampleItemsClient_BeginRefreshSQLEndpointMetadata_refreshSelectiveTablesWi
 	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:24.918Z"); return t}()),
 	// 			StartDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:22.270Z"); return t}()),
 	// 			Status: to.Ptr(sqlendpoint.SyncStatusSuccess),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
 	// 			TableName: to.Ptr("analytics.DailySummary"),
+	// 	}},
+	// }
+}
+
+// Generated from example definition
+func ExampleItemsClient_GetSQLEndpointMetadataSyncMigrationStatus() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := sqlendpoint.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	res, err := clientFactory.NewItemsClient().GetSQLEndpointMetadataSyncMigrationStatus(ctx, "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87", "9b1e77c2-6a4e-4f0b-bd3a-1f2c0d4e5a6b", nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.MetadataSyncMigrationStatus = sqlendpoint.MetadataSyncMigrationStatus{
+	// 	ItemMigrationDirection: to.Ptr(sqlendpoint.ItemMigrationDirectionMigratingToV2),
+	// 	LastMigrationAttempt: &sqlendpoint.MetadataSyncMigrationAttempt{
+	// 		CompletedDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:25.000Z"); return t}()),
+	// 		ItemMigrationStatus: to.Ptr(sqlendpoint.ItemMigrationStatusPartiallySucceeded),
+	// 		SourceSyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV1),
+	// 		TargetSyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
+	// 	},
+	// 	SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
+	// 	TableFailures: []sqlendpoint.MetadataSyncTableFailure{
+	// 		{
+	// 			Schema: to.Ptr("dbo"),
+	// 			Error: &sqlendpoint.ErrorResponseDetails{
+	// 				ErrorCode: to.Ptr("DeltaTableNotFound"),
+	// 				Message: to.Ptr("Delta table 'Tables\\OrderDetails\\_delta_log' was not found."),
+	// 			},
+	// 			TableName: to.Ptr("OrderDetails"),
+	// 	}},
+	// }
+}
+
+// Generated from example definition
+func ExampleItemsClient_BeginPreflightSQLEndpointMetadataSyncUpgrade() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := sqlendpoint.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	poller, err := clientFactory.NewItemsClient().BeginPreflightSQLEndpointMetadataSyncUpgrade(ctx, "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87", "9b1e77c2-6a4e-4f0b-bd3a-1f2c0d4e5a6b", nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	res, err := poller.PollUntilDone(ctx, nil)
+	if err != nil {
+		log.Fatalf("failed to pull the result: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.MetadataSyncMigrationPreflightResult = sqlendpoint.MetadataSyncMigrationPreflightResult{
+	// 	Blockers: []sqlendpoint.MetadataSyncMigrationBlocker{
+	// 		{
+	// 			Schema: to.Ptr("dbo"),
+	// 			CorrectiveAction: to.Ptr("Remove the unsupported column type before upgrading, then rerun preflight."),
+	// 			TableName: to.Ptr("LegacyAudit"),
+	// 		},
+	// 		{
+	// 			Schema: to.Ptr("sales"),
+	// 			CorrectiveAction: to.Ptr("Recreate the table with a supported Delta writer version, then rerun preflight."),
+	// 			TableName: to.Ptr("ArchivedOrders"),
+	// 	}},
+	// 	EligibleTableCount: to.Ptr[int32](1248),
+	// 	EvaluatedTableCount: to.Ptr[int32](1250),
+	// }
+}
+
+// Generated from example definition
+func ExampleItemsClient_BeginUpgradeSQLEndpointMetadataSync() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := sqlendpoint.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	poller, err := clientFactory.NewItemsClient().BeginUpgradeSQLEndpointMetadataSync(ctx, "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87", "9b1e77c2-6a4e-4f0b-bd3a-1f2c0d4e5a6b", nil)
+	if err != nil {
+		log.Fatalf("failed to finish the request: %v", err)
+	}
+	res, err := poller.PollUntilDone(ctx, nil)
+	if err != nil {
+		log.Fatalf("failed to pull the result: %v", err)
+	}
+	// You could use response here. We use blank identifier for just demo purposes.
+	_ = res
+	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+	// res.MetadataSyncMigrationResult = sqlendpoint.MetadataSyncMigrationResult{
+	// 	ItemMigrationStatus: to.Ptr(sqlendpoint.ItemMigrationStatusPartiallySucceeded),
+	// 	SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
+	// 	TableStatuses: []sqlendpoint.MetadataSyncTableMigrationStatus{
+	// 		{
+	// 			Schema: to.Ptr("dbo"),
+	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-09T14:31:25.000Z"); return t}()),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV2),
+	// 			TableName: to.Ptr("Orders"),
+	// 		},
+	// 		{
+	// 			Schema: to.Ptr("dbo"),
+	// 			Error: &sqlendpoint.ErrorResponseDetails{
+	// 				ErrorCode: to.Ptr("DeltaTableNotFound"),
+	// 				Message: to.Ptr("Delta table 'Tables\\OrderDetails\\_delta_log' was not found."),
+	// 			},
+	// 			LastSuccessfulSyncDateTime: to.Ptr(func() time.Time { t, _ := time.Parse(time.RFC3339Nano, "2026-06-08T10:15:02.000Z"); return t}()),
+	// 			SyncArchitectureVersion: to.Ptr(sqlendpoint.SyncArchitectureVersionV1),
+	// 			TableName: to.Ptr("OrderDetails"),
 	// 	}},
 	// }
 }

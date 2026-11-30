@@ -124,6 +124,18 @@ type MaterializedLakeViewsClientUpdateMlvExecutionDefinitionResponse struct {
 	MaterializedLakeViewExecutionDefinition
 }
 
+// SemanticViewsClientListBetaResponse contains the response from method SemanticViewsClient.NewListBetaPager.
+type SemanticViewsClientListBetaResponse struct {
+	// A list of semantic views.
+	SemanticViews
+}
+
+// SemanticViewsClientPublishBetaResponse contains the response from method SemanticViewsClient.BeginPublishBeta.
+type SemanticViewsClientPublishBetaResponse struct {
+	// The response returned after publishing a semantic view.
+	PublishSemanticViewResponse
+}
+
 // TablesClientListTablesResponse contains the response from method TablesClient.NewListTablesPager.
 type TablesClientListTablesResponse struct {
 	// A paginated list of tables.

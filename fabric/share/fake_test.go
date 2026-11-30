@@ -374,3 +374,641 @@ func (testsuite *FakeTestSuite) TestItems_UpdateShareDefinition() {
 	_, err = poller.PollUntilDone(ctx, nil)
 	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
 }
+
+func (testsuite *FakeTestSuite) TestItems_InitializeShareBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Initializes the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleInitializeShareRequest share.InitializeShareRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleInitializeShareRequest = share.InitializeShareRequest{
+		Assets: []share.AssetForCreation{
+			{
+				Item: &share.ItemReferenceByID{
+					ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ShareAs: to.Ptr(share.AsTypeMirroredOneLake),
+			}},
+		Recipients: []share.RecipientIdentityClassification{
+			&share.UserRecipient{
+				Type:              to.Ptr(share.RecipientTypeUser),
+				TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+				UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+			}},
+		SharePolicies: []share.PolicyForCreationClassification{
+			&share.ExpirationPolicyForCreation{
+				Type: to.Ptr(share.PolicyTypeShareExpiration),
+				Properties: &share.ExpirationPolicyProperties{
+					ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+				},
+			}},
+	}
+
+	exampleRes := share.Share{
+		Type:        to.Ptr(share.ItemTypeShare),
+		DisplayName: to.Ptr("Contoso Sales Q3 Share"),
+		ID:          to.Ptr("cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
+		WorkspaceID: to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+		Properties: &share.Properties{
+			InvitationURL: to.Ptr("https://app.fabric.microsoft.com/share/invite/cfafbeb1-8037-4d0c-896e-a46fb27ff229"),
+			ShareStatus:   to.Ptr(share.StatusActive),
+			ShareVersion:  to.Ptr("0003"),
+		},
+	}
+
+	testsuite.serverFactory.ItemsServer.BeginInitializeShareBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, initializeShareRequest share.InitializeShareRequest, options *share.ItemsClientBeginInitializeShareBetaOptions) (resp azfake.PollerResponder[share.ItemsClientInitializeShareBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleInitializeShareRequest, initializeShareRequest))
+		resp = azfake.PollerResponder[share.ItemsClientInitializeShareBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.ItemsClientInitializeShareBetaResponse{Share: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	poller, err := client.BeginInitializeShareBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleInitializeShareRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	res, err := poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.Share))
+}
+
+func (testsuite *FakeTestSuite) TestItems_PreviewShareBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Preview a share example"},
+	})
+	var exampleProducerTenantID string
+	var exampleProducerWorkspaceID string
+	var exampleProducerShareID string
+	var exampleBeta bool
+	exampleProducerTenantID = "72f988bf-86f1-41af-91ab-2d7cd011db47"
+	exampleProducerWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleProducerShareID = "5b218778-e7a5-4d73-8187-f10824047715"
+	exampleBeta = true
+
+	exampleRes := share.Preview{
+		Items: []share.PreviewItem{
+			{
+				DisplayName: to.Ptr("Contoso Sales Lakehouse"),
+				Item: &share.ItemReferenceByID{
+					ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ItemType: to.Ptr(share.ItemTypeLakehouse),
+				ShareAs:  to.Ptr(share.AsTypeMirroredOneLake),
+			}},
+		ProducerTenantDetails: &share.ProducerTenantDetails{
+			DisplayName:        to.Ptr("Contoso Ltd."),
+			TenantID:           to.Ptr("72f988bf-86f1-41af-91ab-2d7cd011db47"),
+			VerifiedDomainName: to.Ptr("contoso.com"),
+		},
+		Recipient: &share.UserRecipient{
+			Type:              to.Ptr(share.RecipientTypeUser),
+			TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+			UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+		},
+		ShareID: to.Ptr("5b218778-e7a5-4d73-8187-f10824047715"),
+		SharePolicies: []share.PolicyClassification{
+			&share.ExpirationPolicy{
+				Type: to.Ptr(share.PolicyTypeShareExpiration),
+				ID:   to.Ptr("3f2a1b0c-9d8e-7f6a-5b4c-3d2e1f0a9b8c"),
+				Properties: &share.ExpirationPolicyProperties{
+					ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+				},
+			}},
+		SharedDateTime: to.Ptr("2026-08-01T14:30:00Z"),
+	}
+
+	testsuite.serverFactory.ItemsServer.PreviewShareBeta = func(ctx context.Context, producerTenantID string, producerWorkspaceID string, producerShareID string, beta bool, options *share.ItemsClientPreviewShareBetaOptions) (resp azfake.Responder[share.ItemsClientPreviewShareBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleProducerTenantID, producerTenantID)
+		testsuite.Require().Equal(exampleProducerWorkspaceID, producerWorkspaceID)
+		testsuite.Require().Equal(exampleProducerShareID, producerShareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.Responder[share.ItemsClientPreviewShareBetaResponse]{}
+		resp.SetResponse(http.StatusOK, share.ItemsClientPreviewShareBetaResponse{Preview: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewItemsClient()
+	res, err := client.PreviewShareBeta(ctx, exampleProducerTenantID, exampleProducerWorkspaceID, exampleProducerShareID, exampleBeta, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.Preview))
+}
+
+func (testsuite *FakeTestSuite) TestAssets_ListBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Lists assets in the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+
+	exampleRes := share.Assets{
+		Value: []share.Asset{
+			{
+				AddedDateTime: to.Ptr("2026-08-01T14:30:00Z"),
+				DisplayName:   to.Ptr("Contoso Sales Lakehouse"),
+				Item: &share.ItemReferenceByID{
+					ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ItemType: to.Ptr(share.ItemTypeLakehouse),
+				ShareAs:  to.Ptr(share.AsTypeMirroredOneLake),
+			}},
+	}
+
+	testsuite.serverFactory.AssetsServer.NewListBetaPager = func(workspaceID string, shareID string, beta bool, options *share.AssetsClientListBetaOptions) (resp azfake.PagerResponder[share.AssetsClientListBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[share.AssetsClientListBetaResponse]{}
+		resp.AddPage(http.StatusOK, share.AssetsClientListBetaResponse{Assets: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewAssetsClient()
+	pager := client.NewListBetaPager(exampleWorkspaceID, exampleShareID, exampleBeta, &share.AssetsClientListBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.Assets))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestAssets_BulkAddBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Adds assets to the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleAddShareAssetsRequest share.AddShareAssetsRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleAddShareAssetsRequest = share.AddShareAssetsRequest{
+		Assets: []share.AssetForCreation{
+			{
+				Item: &share.ItemReferenceByID{
+					ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ShareAs: to.Ptr(share.AsTypeMirroredOneLake),
+			}},
+	}
+
+	exampleRes := share.Assets{
+		Value: []share.Asset{
+			{
+				AddedDateTime: to.Ptr("2026-08-01T14:30:00Z"),
+				DisplayName:   to.Ptr("Contoso Sales Lakehouse"),
+				Item: &share.ItemReferenceByID{
+					ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+					ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+					WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+				},
+				ItemType: to.Ptr(share.ItemTypeLakehouse),
+				ShareAs:  to.Ptr(share.AsTypeMirroredOneLake),
+			}},
+	}
+
+	testsuite.serverFactory.AssetsServer.BeginBulkAddBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, addShareAssetsRequest share.AddShareAssetsRequest, options *share.AssetsClientBeginBulkAddBetaOptions) (resp azfake.PollerResponder[share.AssetsClientBulkAddBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleAddShareAssetsRequest, addShareAssetsRequest))
+		resp = azfake.PollerResponder[share.AssetsClientBulkAddBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.AssetsClientBulkAddBetaResponse{Assets: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewAssetsClient()
+	poller, err := client.BeginBulkAddBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleAddShareAssetsRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	res, err := poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.Assets))
+}
+
+func (testsuite *FakeTestSuite) TestAssets_BulkRemoveBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Removes assets from the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleRemoveShareAssetsRequest share.RemoveShareAssetsRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleRemoveShareAssetsRequest = share.RemoveShareAssetsRequest{
+		Items: []share.ItemReferenceByID{
+			{
+				ReferenceType: to.Ptr(share.ItemReferenceTypeByID),
+				ItemID:        to.Ptr("d1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60"),
+				WorkspaceID:   to.Ptr("a1b6e0b1-8037-4d0c-896e-a46fb27ff229"),
+			}},
+	}
+
+	testsuite.serverFactory.AssetsServer.BeginBulkRemoveBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, removeShareAssetsRequest share.RemoveShareAssetsRequest, options *share.AssetsClientBeginBulkRemoveBetaOptions) (resp azfake.PollerResponder[share.AssetsClientBulkRemoveBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleRemoveShareAssetsRequest, removeShareAssetsRequest))
+		resp = azfake.PollerResponder[share.AssetsClientBulkRemoveBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.AssetsClientBulkRemoveBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewAssetsClient()
+	poller, err := client.BeginBulkRemoveBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleRemoveShareAssetsRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	_, err = poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestRecipients_ListBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Lists recipients for the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+
+	exampleRes := share.Recipients{
+		Value: []share.Recipient{
+			{
+				AddedDateTime:              to.Ptr("2026-08-01T14:31:00Z"),
+				InvitationAcceptanceStatus: to.Ptr(share.InvitationAcceptanceStatusPending),
+				Recipient: &share.UserRecipient{
+					Type:              to.Ptr(share.RecipientTypeUser),
+					TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+					UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+				},
+			},
+			{
+				AddedDateTime:              to.Ptr("2026-08-01T14:31:00Z"),
+				InvitationAcceptanceStatus: to.Ptr(share.InvitationAcceptanceStatusActive),
+				InvitationAcceptedDateTime: to.Ptr("2026-08-02T09:15:00Z"),
+				Recipient: &share.ServicePrincipalRecipient{
+					Type:        to.Ptr(share.RecipientTypeServicePrincipal),
+					PrincipalID: to.Ptr("11112222-3333-4444-5555-666677778888"),
+					TenantID:    to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+				},
+			}},
+	}
+
+	testsuite.serverFactory.RecipientsServer.NewListBetaPager = func(workspaceID string, shareID string, beta bool, options *share.RecipientsClientListBetaOptions) (resp azfake.PagerResponder[share.RecipientsClientListBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[share.RecipientsClientListBetaResponse]{}
+		resp.AddPage(http.StatusOK, share.RecipientsClientListBetaResponse{Recipients: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewRecipientsClient()
+	pager := client.NewListBetaPager(exampleWorkspaceID, exampleShareID, exampleBeta, &share.RecipientsClientListBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.Recipients))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestRecipients_BulkAddBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Adds recipients to the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleAddShareRecipientsRequest share.AddShareRecipientsRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleAddShareRecipientsRequest = share.AddShareRecipientsRequest{
+		Recipients: []share.RecipientIdentityClassification{
+			&share.UserRecipient{
+				Type:              to.Ptr(share.RecipientTypeUser),
+				TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+				UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+			},
+			&share.UserRecipient{
+				Type:     to.Ptr(share.RecipientTypeUser),
+				Email:    to.Ptr("partner-analyst@contoso.com"),
+				TenantID: to.Ptr("7a6b5c4d-3e2f-1a0b-9c8d-7e6f5a4b3c2d"),
+			},
+			&share.ServicePrincipalRecipient{
+				Type:        to.Ptr(share.RecipientTypeServicePrincipal),
+				PrincipalID: to.Ptr("11112222-3333-4444-5555-666677778888"),
+				TenantID:    to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+			}},
+	}
+
+	exampleRes := share.Recipients{
+		Value: []share.Recipient{
+			{
+				AddedDateTime:              to.Ptr("2026-08-01T14:31:00Z"),
+				InvitationAcceptanceStatus: to.Ptr(share.InvitationAcceptanceStatusPending),
+				Recipient: &share.UserRecipient{
+					Type:              to.Ptr(share.RecipientTypeUser),
+					TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+					UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+				},
+			},
+			{
+				AddedDateTime:              to.Ptr("2026-08-01T14:31:00Z"),
+				InvitationAcceptanceStatus: to.Ptr(share.InvitationAcceptanceStatusPending),
+				Recipient: &share.UserRecipient{
+					Type:     to.Ptr(share.RecipientTypeUser),
+					Email:    to.Ptr("partner-analyst@contoso.com"),
+					TenantID: to.Ptr("7a6b5c4d-3e2f-1a0b-9c8d-7e6f5a4b3c2d"),
+				},
+			},
+			{
+				AddedDateTime:              to.Ptr("2026-08-01T14:31:00Z"),
+				InvitationAcceptanceStatus: to.Ptr(share.InvitationAcceptanceStatusPending),
+				Recipient: &share.ServicePrincipalRecipient{
+					Type:        to.Ptr(share.RecipientTypeServicePrincipal),
+					PrincipalID: to.Ptr("11112222-3333-4444-5555-666677778888"),
+					TenantID:    to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+				},
+			}},
+	}
+
+	testsuite.serverFactory.RecipientsServer.BeginBulkAddBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, addShareRecipientsRequest share.AddShareRecipientsRequest, options *share.RecipientsClientBeginBulkAddBetaOptions) (resp azfake.PollerResponder[share.RecipientsClientBulkAddBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleAddShareRecipientsRequest, addShareRecipientsRequest))
+		resp = azfake.PollerResponder[share.RecipientsClientBulkAddBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.RecipientsClientBulkAddBetaResponse{Recipients: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewRecipientsClient()
+	poller, err := client.BeginBulkAddBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleAddShareRecipientsRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	res, err := poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.Recipients))
+}
+
+func (testsuite *FakeTestSuite) TestRecipients_BulkRemoveBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Removes recipients from the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleRemoveShareRecipientsRequest share.RemoveShareRecipientsRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleRemoveShareRecipientsRequest = share.RemoveShareRecipientsRequest{
+		Recipients: []share.RecipientIdentityClassification{
+			&share.UserRecipient{
+				Type:              to.Ptr(share.RecipientTypeUser),
+				TenantID:          to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+				UserPrincipalName: to.Ptr("dana@fabrikam.com"),
+			},
+			&share.UserRecipient{
+				Type:     to.Ptr(share.RecipientTypeUser),
+				Email:    to.Ptr("partner-analyst@contoso.com"),
+				TenantID: to.Ptr("7a6b5c4d-3e2f-1a0b-9c8d-7e6f5a4b3c2d"),
+			},
+			&share.ServicePrincipalRecipient{
+				Type:        to.Ptr(share.RecipientTypeServicePrincipal),
+				PrincipalID: to.Ptr("11112222-3333-4444-5555-666677778888"),
+				TenantID:    to.Ptr("9f8e7d6c-5b4a-3210-fedc-ba9876543210"),
+			}},
+	}
+
+	testsuite.serverFactory.RecipientsServer.BeginBulkRemoveBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, removeShareRecipientsRequest share.RemoveShareRecipientsRequest, options *share.RecipientsClientBeginBulkRemoveBetaOptions) (resp azfake.PollerResponder[share.RecipientsClientBulkRemoveBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleRemoveShareRecipientsRequest, removeShareRecipientsRequest))
+		resp = azfake.PollerResponder[share.RecipientsClientBulkRemoveBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.RecipientsClientBulkRemoveBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewRecipientsClient()
+	poller, err := client.BeginBulkRemoveBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleRemoveShareRecipientsRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	_, err = poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+}
+
+func (testsuite *FakeTestSuite) TestPolicies_ListBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Lists policies for the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+
+	exampleRes := share.Policies{
+		Value: []share.PolicyClassification{
+			&share.ExpirationPolicy{
+				Type: to.Ptr(share.PolicyTypeShareExpiration),
+				ID:   to.Ptr("e5f60718-2934-4a5b-8c6d-7e8f90112233"),
+				Properties: &share.ExpirationPolicyProperties{
+					ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+				},
+			}},
+	}
+
+	testsuite.serverFactory.PoliciesServer.NewListBetaPager = func(workspaceID string, shareID string, beta bool, options *share.PoliciesClientListBetaOptions) (resp azfake.PagerResponder[share.PoliciesClientListBetaResponse]) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		resp = azfake.PagerResponder[share.PoliciesClientListBetaResponse]{}
+		resp.AddPage(http.StatusOK, share.PoliciesClientListBetaResponse{Policies: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewPoliciesClient()
+	pager := client.NewListBetaPager(exampleWorkspaceID, exampleShareID, exampleBeta, &share.PoliciesClientListBetaOptions{ContinuationToken: nil})
+	for pager.More() {
+		nextResult, err := pager.NextPage(ctx)
+		testsuite.Require().NoError(err, "Failed to advance page for example ")
+		testsuite.Require().True(reflect.DeepEqual(exampleRes, nextResult.Policies))
+		if err == nil {
+			break
+		}
+	}
+}
+
+func (testsuite *FakeTestSuite) TestPolicies_BulkAddBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Adds policies to the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleAddSharePoliciesRequest share.AddSharePoliciesRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleAddSharePoliciesRequest = share.AddSharePoliciesRequest{
+		SharePolicies: []share.PolicyForCreationClassification{
+			&share.ExpirationPolicyForCreation{
+				Type: to.Ptr(share.PolicyTypeShareExpiration),
+				Properties: &share.ExpirationPolicyProperties{
+					ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+				},
+			}},
+	}
+
+	exampleRes := share.Policies{
+		Value: []share.PolicyClassification{
+			&share.ExpirationPolicy{
+				Type: to.Ptr(share.PolicyTypeShareExpiration),
+				ID:   to.Ptr("e5f60718-2934-4a5b-8c6d-7e8f90112233"),
+				Properties: &share.ExpirationPolicyProperties{
+					ExpirationDateTime: to.Ptr("2026-12-31T23:59:59Z"),
+				},
+			}},
+	}
+
+	testsuite.serverFactory.PoliciesServer.BeginBulkAddBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, addSharePoliciesRequest share.AddSharePoliciesRequest, options *share.PoliciesClientBeginBulkAddBetaOptions) (resp azfake.PollerResponder[share.PoliciesClientBulkAddBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleAddSharePoliciesRequest, addSharePoliciesRequest))
+		resp = azfake.PollerResponder[share.PoliciesClientBulkAddBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.PoliciesClientBulkAddBetaResponse{Policies: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewPoliciesClient()
+	poller, err := client.BeginBulkAddBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleAddSharePoliciesRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	res, err := poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.Policies))
+}
+
+func (testsuite *FakeTestSuite) TestPolicies_UpdateBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Updates a policy for the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleSharePolicyID string
+	var exampleBeta bool
+	var exampleUpdateSharePolicyRequest share.UpdateSharePolicyRequestClassification
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleSharePolicyID = "e5f60718-2934-4a5b-8c6d-7e8f90112233"
+	exampleBeta = true
+	exampleUpdateSharePolicyRequest = &share.UpdateShareExpirationPolicyRequest{
+		Type: to.Ptr(share.PolicyTypeShareExpiration),
+		ID:   to.Ptr("e5f60718-2934-4a5b-8c6d-7e8f90112233"),
+		Properties: &share.ExpirationPolicyProperties{
+			ExpirationDateTime: to.Ptr("2027-03-31T23:59:59Z"),
+		},
+	}
+
+	exampleRes := share.PoliciesClientUpdateBetaResponse{
+		PolicyClassification: &share.ExpirationPolicy{
+			Type: to.Ptr(share.PolicyTypeShareExpiration),
+			ID:   to.Ptr("e5f60718-2934-4a5b-8c6d-7e8f90112233"),
+			Properties: &share.ExpirationPolicyProperties{
+				ExpirationDateTime: to.Ptr("2027-03-31T23:59:59Z"),
+			},
+		},
+	}
+
+	testsuite.serverFactory.PoliciesServer.BeginUpdateBeta = func(ctx context.Context, workspaceID string, shareID string, sharePolicyID string, beta bool, updateSharePolicyRequest share.UpdateSharePolicyRequestClassification, options *share.PoliciesClientBeginUpdateBetaOptions) (resp azfake.PollerResponder[share.PoliciesClientUpdateBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleSharePolicyID, sharePolicyID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleUpdateSharePolicyRequest, updateSharePolicyRequest))
+		resp = azfake.PollerResponder[share.PoliciesClientUpdateBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, exampleRes, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewPoliciesClient()
+	poller, err := client.BeginUpdateBeta(ctx, exampleWorkspaceID, exampleShareID, exampleSharePolicyID, exampleBeta, exampleUpdateSharePolicyRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	res, err := poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res))
+}
+
+func (testsuite *FakeTestSuite) TestPolicies_BulkRemoveBeta() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Removes policies from the specified share example"},
+	})
+	var exampleWorkspaceID string
+	var exampleShareID string
+	var exampleBeta bool
+	var exampleRemoveSharePoliciesRequest share.RemoveSharePoliciesRequest
+	exampleWorkspaceID = "a1b6e0b1-8037-4d0c-896e-a46fb27ff229"
+	exampleShareID = "cfafbeb1-8037-4d0c-896e-a46fb27ff229"
+	exampleBeta = true
+	exampleRemoveSharePoliciesRequest = share.RemoveSharePoliciesRequest{
+		SharePolicyIDs: []string{
+			"e5f60718-2934-4a5b-8c6d-7e8f90112233"},
+	}
+
+	testsuite.serverFactory.PoliciesServer.BeginBulkRemoveBeta = func(ctx context.Context, workspaceID string, shareID string, beta bool, removeSharePoliciesRequest share.RemoveSharePoliciesRequest, options *share.PoliciesClientBeginBulkRemoveBetaOptions) (resp azfake.PollerResponder[share.PoliciesClientBulkRemoveBetaResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleShareID, shareID)
+		testsuite.Require().Equal(exampleBeta, beta)
+		testsuite.Require().True(reflect.DeepEqual(exampleRemoveSharePoliciesRequest, removeSharePoliciesRequest))
+		resp = azfake.PollerResponder[share.PoliciesClientBulkRemoveBetaResponse]{}
+		resp.SetTerminalResponse(http.StatusOK, share.PoliciesClientBulkRemoveBetaResponse{}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewPoliciesClient()
+	poller, err := client.BeginBulkRemoveBeta(ctx, exampleWorkspaceID, exampleShareID, exampleBeta, exampleRemoveSharePoliciesRequest, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	_, err = poller.PollUntilDone(ctx, nil)
+	testsuite.Require().NoError(err, "Failed to get LRO result for example ")
+}

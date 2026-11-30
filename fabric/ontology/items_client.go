@@ -117,6 +117,100 @@ func (client *ItemsClient) createOntologyCreateRequest(ctx context.Context, work
 	return req, nil
 }
 
+// BeginCreateOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Captures the ontology's current definition as a new version. Each request creates a distinct version, even when the request
+// has the same name and content as an existing version.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// LIMITATIONS An ontology can contain a maximum of 50 versions.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - createItemVersionRequest - The request payload for creating an item version.
+//   - options - ItemsClientBeginCreateOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.BeginCreateOntologyVersionBeta
+//     method.
+func (client *ItemsClient) BeginCreateOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest CreateItemVersionRequest, options *ItemsClientBeginCreateOntologyVersionBetaOptions) (*runtime.Poller[ItemsClientCreateOntologyVersionBetaResponse], error) {
+	return client.beginCreateOntologyVersionBeta(ctx, workspaceID, ontologyID, beta, createItemVersionRequest, options)
+}
+
+// CreateOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Captures the ontology's current definition as a new version. Each request creates a distinct version, even when the request
+// has the same name and content as an existing version.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// LIMITATIONS An ontology can contain a maximum of 50 versions.
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+func (client *ItemsClient) createOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest CreateItemVersionRequest, options *ItemsClientBeginCreateOntologyVersionBetaOptions) (*http.Response, error) {
+	var err error
+	const operationName = "ontology.ItemsClient.BeginCreateOntologyVersionBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.createOntologyVersionBetaCreateRequest(ctx, workspaceID, ontologyID, beta, createItemVersionRequest, options)
+	if err != nil {
+		return nil, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusCreated, http.StatusAccepted) {
+		err = core.NewResponseError(httpResp)
+		return nil, err
+	}
+	return httpResp, nil
+}
+
+// createOntologyVersionBetaCreateRequest creates the CreateOntologyVersionBeta request.
+func (client *ItemsClient) createOntologyVersionBetaCreateRequest(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest CreateItemVersionRequest, _ *ItemsClientBeginCreateOntologyVersionBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if ontologyID == "" {
+		return nil, errors.New("parameter ontologyID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{ontologyId}", url.PathEscape(ontologyID))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	if err := runtime.MarshalAsJSON(req, createItemVersionRequest); err != nil {
+		return nil, err
+	}
+	return req, nil
+}
+
 // DeleteOntology - > [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // PERMISSIONS The caller must have write permissions for the ontology item.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
@@ -172,6 +266,75 @@ func (client *ItemsClient) deleteOntologyCreateRequest(ctx context.Context, work
 	if options != nil && options.HardDelete != nil {
 		reqQP.Set("hardDelete", strconv.FormatBool(*options.HardDelete))
 	}
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// DeleteOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Permanently deletes the version.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - versionID - The version ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientDeleteOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.DeleteOntologyVersionBeta
+//     method.
+func (client *ItemsClient) DeleteOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientDeleteOntologyVersionBetaOptions) (ItemsClientDeleteOntologyVersionBetaResponse, error) {
+	var err error
+	const operationName = "ontology.ItemsClient.DeleteOntologyVersionBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.deleteOntologyVersionBetaCreateRequest(ctx, workspaceID, ontologyID, versionID, beta, options)
+	if err != nil {
+		return ItemsClientDeleteOntologyVersionBetaResponse{}, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return ItemsClientDeleteOntologyVersionBetaResponse{}, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
+		err = core.NewResponseError(httpResp)
+		return ItemsClientDeleteOntologyVersionBetaResponse{}, err
+	}
+	return ItemsClientDeleteOntologyVersionBetaResponse{}, nil
+}
+
+// deleteOntologyVersionBetaCreateRequest creates the DeleteOntologyVersionBeta request.
+func (client *ItemsClient) deleteOntologyVersionBetaCreateRequest(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, _ *ItemsClientDeleteOntologyVersionBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions/{versionId}"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if ontologyID == "" {
+		return nil, errors.New("parameter ontologyID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{ontologyId}", url.PathEscape(ontologyID))
+	if versionID == "" {
+		return nil, errors.New("parameter versionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{versionId}", url.PathEscape(versionID))
+	req, err := runtime.NewRequest(ctx, http.MethodDelete, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
 	req.Raw().URL.RawQuery = reqQP.Encode()
 	req.Raw().Header["Accept"] = []string{"application/json"}
 	return req, nil
@@ -332,6 +495,85 @@ func (client *ItemsClient) getOntologyDefinitionCreateRequest(ctx context.Contex
 	return req, nil
 }
 
+// GetOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
+// only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Returns the version's metadata. Snapshot content is not returned.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - versionID - The version ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientGetOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.GetOntologyVersionBeta
+//     method.
+func (client *ItemsClient) GetOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientGetOntologyVersionBetaOptions) (ItemsClientGetOntologyVersionBetaResponse, error) {
+	var err error
+	const operationName = "ontology.ItemsClient.GetOntologyVersionBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.getOntologyVersionBetaCreateRequest(ctx, workspaceID, ontologyID, versionID, beta, options)
+	if err != nil {
+		return ItemsClientGetOntologyVersionBetaResponse{}, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return ItemsClientGetOntologyVersionBetaResponse{}, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
+		err = core.NewResponseError(httpResp)
+		return ItemsClientGetOntologyVersionBetaResponse{}, err
+	}
+	resp, err := client.getOntologyVersionBetaHandleResponse(httpResp)
+	return resp, err
+}
+
+// getOntologyVersionBetaCreateRequest creates the GetOntologyVersionBeta request.
+func (client *ItemsClient) getOntologyVersionBetaCreateRequest(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, _ *ItemsClientGetOntologyVersionBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions/{versionId}"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if ontologyID == "" {
+		return nil, errors.New("parameter ontologyID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{ontologyId}", url.PathEscape(ontologyID))
+	if versionID == "" {
+		return nil, errors.New("parameter versionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{versionId}", url.PathEscape(versionID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// getOntologyVersionBetaHandleResponse handles the GetOntologyVersionBeta response.
+func (client *ItemsClient) getOntologyVersionBetaHandleResponse(resp *http.Response) (ItemsClientGetOntologyVersionBetaResponse, error) {
+	result := ItemsClientGetOntologyVersionBetaResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.ItemVersion); err != nil {
+		return ItemsClientGetOntologyVersionBetaResponse{}, err
+	}
+	return result, nil
+}
+
 // NewListOntologiesPager - > [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports pagination [/rest/api/fabric/articles/pagination].
 // Each returned ontology includes its resolved generation in the read-only properties.generation property.
@@ -404,6 +646,185 @@ func (client *ItemsClient) listOntologiesHandleResponse(resp *http.Response) (It
 		return ItemsClientListOntologiesResponse{}, err
 	}
 	return result, nil
+}
+
+// NewListOntologyVersionsBetaPager - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+// Returns the ontology versions in descending order by creation time. Snapshot content is not returned.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientListOntologyVersionsBetaOptions contains the optional parameters for the ItemsClient.NewListOntologyVersionsBetaPager
+//     method.
+func (client *ItemsClient) NewListOntologyVersionsBetaPager(workspaceID string, ontologyID string, beta bool, options *ItemsClientListOntologyVersionsBetaOptions) *runtime.Pager[ItemsClientListOntologyVersionsBetaResponse] {
+	return runtime.NewPager(runtime.PagingHandler[ItemsClientListOntologyVersionsBetaResponse]{
+		More: func(page ItemsClientListOntologyVersionsBetaResponse) bool {
+			return page.ContinuationURI != nil && len(*page.ContinuationURI) > 0
+		},
+		Fetcher: func(ctx context.Context, page *ItemsClientListOntologyVersionsBetaResponse) (ItemsClientListOntologyVersionsBetaResponse, error) {
+			ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, "ontology.ItemsClient.NewListOntologyVersionsBetaPager")
+			nextLink := ""
+			if page != nil {
+				nextLink = *page.ContinuationURI
+			}
+			resp, err := runtime.FetcherForNextLink(ctx, client.internal.Pipeline(), nextLink, func(ctx context.Context) (*policy.Request, error) {
+				return client.listOntologyVersionsBetaCreateRequest(ctx, workspaceID, ontologyID, beta, options)
+			}, nil)
+			if err != nil {
+				return ItemsClientListOntologyVersionsBetaResponse{}, err
+			}
+			return client.listOntologyVersionsBetaHandleResponse(resp)
+		},
+		Tracer: client.internal.Tracer(),
+	})
+}
+
+// listOntologyVersionsBetaCreateRequest creates the ListOntologyVersionsBeta request.
+func (client *ItemsClient) listOntologyVersionsBetaCreateRequest(ctx context.Context, workspaceID string, ontologyID string, beta bool, options *ItemsClientListOntologyVersionsBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if ontologyID == "" {
+		return nil, errors.New("parameter ontologyID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{ontologyId}", url.PathEscape(ontologyID))
+	req, err := runtime.NewRequest(ctx, http.MethodGet, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	if options != nil && options.ContinuationToken != nil {
+		reqQP.Set("continuationToken", *options.ContinuationToken)
+	}
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// listOntologyVersionsBetaHandleResponse handles the ListOntologyVersionsBeta response.
+func (client *ItemsClient) listOntologyVersionsBetaHandleResponse(resp *http.Response) (ItemsClientListOntologyVersionsBetaResponse, error) {
+	result := ItemsClientListOntologyVersionsBetaResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.ItemVersions); err != nil {
+		return ItemsClientListOntologyVersionsBetaResponse{}, err
+	}
+	return result, nil
+}
+
+// BeginRestoreOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Overwrites the ontology's current definition with the snapshot stored in the selected version. If required import options
+// are missing, the error response identifies them and the caller can submit the
+// restore request again with those options.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - versionID - The version ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientBeginRestoreOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.BeginRestoreOntologyVersionBeta
+//     method.
+func (client *ItemsClient) BeginRestoreOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientBeginRestoreOntologyVersionBetaOptions) (*runtime.Poller[ItemsClientRestoreOntologyVersionBetaResponse], error) {
+	return client.beginRestoreOntologyVersionBeta(ctx, workspaceID, ontologyID, versionID, beta, options)
+}
+
+// RestoreOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+// Overwrites the ontology's current definition with the snapshot stored in the selected version. If required import options
+// are missing, the error response identifies them and the caller can submit the
+// restore request again with those options.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+func (client *ItemsClient) restoreOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientBeginRestoreOntologyVersionBetaOptions) (*http.Response, error) {
+	var err error
+	const operationName = "ontology.ItemsClient.BeginRestoreOntologyVersionBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.restoreOntologyVersionBetaCreateRequest(ctx, workspaceID, ontologyID, versionID, beta, options)
+	if err != nil {
+		return nil, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK, http.StatusAccepted) {
+		err = core.NewResponseError(httpResp)
+		return nil, err
+	}
+	return httpResp, nil
+}
+
+// restoreOntologyVersionBetaCreateRequest creates the RestoreOntologyVersionBeta request.
+func (client *ItemsClient) restoreOntologyVersionBetaCreateRequest(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientBeginRestoreOntologyVersionBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions/{versionId}/restore"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if ontologyID == "" {
+		return nil, errors.New("parameter ontologyID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{ontologyId}", url.PathEscape(ontologyID))
+	if versionID == "" {
+		return nil, errors.New("parameter versionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{versionId}", url.PathEscape(versionID))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	if options != nil && options.RestoreItemVersionRequest != nil {
+		if err := runtime.MarshalAsJSON(req, *options.RestoreItemVersionRequest); err != nil {
+			return nil, err
+		}
+		return req, nil
+	}
+	return req, nil
 }
 
 // UpdateOntology - > [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
@@ -560,6 +981,89 @@ func (client *ItemsClient) updateOntologyDefinitionCreateRequest(ctx context.Con
 	return req, nil
 }
 
+// UpdateOntologyVersionBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development
+// purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// Updates the version's display name, description, or both. Snapshot content is not changed.
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - versionID - The version ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - updateItemVersionRequest - The request payload for updating an item version.
+//   - options - ItemsClientUpdateOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.UpdateOntologyVersionBeta
+//     method.
+func (client *ItemsClient) UpdateOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, updateItemVersionRequest UpdateItemVersionRequest, options *ItemsClientUpdateOntologyVersionBetaOptions) (ItemsClientUpdateOntologyVersionBetaResponse, error) {
+	var err error
+	const operationName = "ontology.ItemsClient.UpdateOntologyVersionBeta"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.updateOntologyVersionBetaCreateRequest(ctx, workspaceID, ontologyID, versionID, beta, updateItemVersionRequest, options)
+	if err != nil {
+		return ItemsClientUpdateOntologyVersionBetaResponse{}, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return ItemsClientUpdateOntologyVersionBetaResponse{}, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
+		err = core.NewResponseError(httpResp)
+		return ItemsClientUpdateOntologyVersionBetaResponse{}, err
+	}
+	resp, err := client.updateOntologyVersionBetaHandleResponse(httpResp)
+	return resp, err
+}
+
+// updateOntologyVersionBetaCreateRequest creates the UpdateOntologyVersionBeta request.
+func (client *ItemsClient) updateOntologyVersionBetaCreateRequest(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, updateItemVersionRequest UpdateItemVersionRequest, _ *ItemsClientUpdateOntologyVersionBetaOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions/{versionId}"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if ontologyID == "" {
+		return nil, errors.New("parameter ontologyID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{ontologyId}", url.PathEscape(ontologyID))
+	if versionID == "" {
+		return nil, errors.New("parameter versionID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{versionId}", url.PathEscape(versionID))
+	req, err := runtime.NewRequest(ctx, http.MethodPatch, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("beta", strconv.FormatBool(beta))
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	if err := runtime.MarshalAsJSON(req, updateItemVersionRequest); err != nil {
+		return nil, err
+	}
+	return req, nil
+}
+
+// updateOntologyVersionBetaHandleResponse handles the UpdateOntologyVersionBeta response.
+func (client *ItemsClient) updateOntologyVersionBetaHandleResponse(resp *http.Response) (ItemsClientUpdateOntologyVersionBetaResponse, error) {
+	result := ItemsClientUpdateOntologyVersionBetaResponse{}
+	if err := runtime.UnmarshalAsJSON(resp, &result.ItemVersion); err != nil {
+		return ItemsClientUpdateOntologyVersionBetaResponse{}, err
+	}
+	return result, nil
+}
+
 // Custom code starts below
 
 // CreateOntology - returns ItemsClientCreateOntologyResponse in sync mode.
@@ -642,6 +1146,86 @@ func (client *ItemsClient) beginCreateOntology(ctx context.Context, workspaceID 
 	}
 }
 
+// CreateOntologyVersionBeta - returns ItemsClientCreateOntologyVersionBetaResponse in sync mode.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+//
+// Captures the ontology's current definition as a new version. Each request creates a distinct version, even when the request has the same name and content as an existing version.
+//
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+//
+// LIMITATIONS An ontology can contain a maximum of 50 versions.
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - createItemVersionRequest - The request payload for creating an item version.
+//   - options - ItemsClientBeginCreateOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.BeginCreateOntologyVersionBeta method.
+func (client *ItemsClient) CreateOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest CreateItemVersionRequest, options *ItemsClientBeginCreateOntologyVersionBetaOptions) (ItemsClientCreateOntologyVersionBetaResponse, error) {
+	result, err := iruntime.NewLRO(client.BeginCreateOntologyVersionBeta(ctx, workspaceID, ontologyID, beta, createItemVersionRequest, options)).Sync(ctx)
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return ItemsClientCreateOntologyVersionBetaResponse{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return ItemsClientCreateOntologyVersionBetaResponse{}, err
+	}
+	return result, err
+}
+
+// beginCreateOntologyVersionBeta creates the createOntologyVersionBeta request.
+func (client *ItemsClient) beginCreateOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, beta bool, createItemVersionRequest CreateItemVersionRequest, options *ItemsClientBeginCreateOntologyVersionBetaOptions) (*runtime.Poller[ItemsClientCreateOntologyVersionBetaResponse], error) {
+	if options == nil || options.ResumeToken == "" {
+		resp, err := client.createOntologyVersionBeta(ctx, workspaceID, ontologyID, beta, createItemVersionRequest, options)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		handler, err := locasync.NewPollerHandler[ItemsClientCreateOntologyVersionBetaResponse](client.internal.Pipeline(), resp, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPoller(resp, client.internal.Pipeline(), &runtime.NewPollerOptions[ItemsClientCreateOntologyVersionBetaResponse]{
+			FinalStateVia: runtime.FinalStateViaAzureAsyncOp,
+			Handler:       handler,
+			Tracer:        client.internal.Tracer(),
+		})
+	} else {
+		handler, err := locasync.NewPollerHandler[ItemsClientCreateOntologyVersionBetaResponse](client.internal.Pipeline(), nil, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientCreateOntologyVersionBetaResponse]{
+			Handler: handler,
+			Tracer:  client.internal.Tracer(),
+		})
+	}
+}
+
 // GetOntologyDefinition - returns ItemsClientGetOntologyDefinitionResponse in sync mode.
 // >  [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 //
@@ -712,6 +1296,85 @@ func (client *ItemsClient) beginGetOntologyDefinition(ctx context.Context, works
 			return nil, err
 		}
 		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientGetOntologyDefinitionResponse]{
+			Handler: handler,
+			Tracer:  client.internal.Tracer(),
+		})
+	}
+}
+
+// RestoreOntologyVersionBeta - returns ItemsClientRestoreOntologyVersionBetaResponse in sync mode.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
+//
+// Overwrites the ontology's current definition with the snapshot stored in the selected version. If required import options are missing, the error response identifies them and the caller can submit the
+// restore request again with those options.
+//
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - versionID - The version ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientBeginRestoreOntologyVersionBetaOptions contains the optional parameters for the ItemsClient.BeginRestoreOntologyVersionBeta method.
+func (client *ItemsClient) RestoreOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientBeginRestoreOntologyVersionBetaOptions) (ItemsClientRestoreOntologyVersionBetaResponse, error) {
+	result, err := iruntime.NewLRO(client.BeginRestoreOntologyVersionBeta(ctx, workspaceID, ontologyID, versionID, beta, options)).Sync(ctx)
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return ItemsClientRestoreOntologyVersionBetaResponse{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return ItemsClientRestoreOntologyVersionBetaResponse{}, err
+	}
+	return result, err
+}
+
+// beginRestoreOntologyVersionBeta creates the restoreOntologyVersionBeta request.
+func (client *ItemsClient) beginRestoreOntologyVersionBeta(ctx context.Context, workspaceID string, ontologyID string, versionID string, beta bool, options *ItemsClientBeginRestoreOntologyVersionBetaOptions) (*runtime.Poller[ItemsClientRestoreOntologyVersionBetaResponse], error) {
+	if options == nil || options.ResumeToken == "" {
+		resp, err := client.restoreOntologyVersionBeta(ctx, workspaceID, ontologyID, versionID, beta, options)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		handler, err := locasync.NewPollerHandler[ItemsClientRestoreOntologyVersionBetaResponse](client.internal.Pipeline(), resp, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPoller(resp, client.internal.Pipeline(), &runtime.NewPollerOptions[ItemsClientRestoreOntologyVersionBetaResponse]{
+			FinalStateVia: runtime.FinalStateViaAzureAsyncOp,
+			Handler:       handler,
+			Tracer:        client.internal.Tracer(),
+		})
+	} else {
+		handler, err := locasync.NewPollerHandler[ItemsClientRestoreOntologyVersionBetaResponse](client.internal.Pipeline(), nil, runtime.FinalStateViaAzureAsyncOp)
+		if err != nil {
+			var azcoreRespError *azcore.ResponseError
+			if errors.As(err, &azcoreRespError) {
+				return nil, core.NewResponseError(azcoreRespError.RawResponse)
+			}
+			return nil, err
+		}
+		return runtime.NewPollerFromResumeToken(options.ResumeToken, client.internal.Pipeline(), &runtime.NewPollerFromResumeTokenOptions[ItemsClientRestoreOntologyVersionBetaResponse]{
 			Handler: handler,
 			Tracer:  client.internal.Tracer(),
 		})
@@ -824,6 +1487,47 @@ func (client *ItemsClient) ListOntologies(ctx context.Context, workspaceID strin
 			return []Ontology{}, core.NewResponseError(azcoreRespError.RawResponse)
 		}
 		return []Ontology{}, err
+	}
+	return list, nil
+}
+
+// ListOntologyVersionsBeta - returns array of ItemVersion from all pages.
+// >  [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. When calling this
+// API, callers must specify true as the value for the query parameter beta.
+//
+// [!NOTE] Ontology item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+//
+// This API supports pagination [/rest/api/fabric/articles/pagination].
+//
+// Returns the ontology versions in descending order by creation time. Snapshot content is not returned.
+//
+// PERMISSIONS The caller must have read and write permissions for the ontology.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+//
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
+//
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object] and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+//
+// INTERFACE
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - ontologyID - The ontology ID.
+//   - beta - This required parameter must be set to true to access this API, which is currently in beta.
+//   - options - ItemsClientListOntologyVersionsBetaOptions contains the optional parameters for the ItemsClient.NewListOntologyVersionsBetaPager method.
+func (client *ItemsClient) ListOntologyVersionsBeta(ctx context.Context, workspaceID string, ontologyID string, beta bool, options *ItemsClientListOntologyVersionsBetaOptions) ([]ItemVersion, error) {
+	pager := client.NewListOntologyVersionsBetaPager(workspaceID, ontologyID, beta, options)
+	mapper := func(resp ItemsClientListOntologyVersionsBetaResponse) []ItemVersion {
+		return resp.Value
+	}
+	list, err := iruntime.NewPageIterator(ctx, pager, mapper).Get()
+	if err != nil {
+		var azcoreRespError *azcore.ResponseError
+		if errors.As(err, &azcoreRespError) {
+			return []ItemVersion{}, core.NewResponseError(azcoreRespError.RawResponse)
+		}
+		return []ItemVersion{}, err
 	}
 	return list, nil
 }

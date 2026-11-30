@@ -19,6 +19,7 @@ import (
 	azfake "github.com/Azure/azure-sdk-for-go/sdk/azcore/fake"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/fake/server"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/to"
 
 	"github.com/microsoft/fabric-sdk-go/fabric/core"
 )
@@ -41,6 +42,10 @@ type OneLakeDataAccessSecurityServer struct {
 	// HTTP status codes to indicate success: http.StatusOK
 	GetDataAccessRole func(ctx context.Context, workspaceID string, itemID string, roleName string, options *core.OneLakeDataAccessSecurityClientGetDataAccessRoleOptions) (resp azfake.Responder[core.OneLakeDataAccessSecurityClientGetDataAccessRoleResponse], errResp azfake.ErrorResponder)
 
+	// NewGetPrincipalAccessRecordsPager is the fake for method OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager
+	// HTTP status codes to indicate success: http.StatusOK
+	NewGetPrincipalAccessRecordsPager func(workspaceID string, itemID string, options *core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions) (resp azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse])
+
 	// ListDataAccessRoles is the fake for method OneLakeDataAccessSecurityClient.ListDataAccessRoles
 	// HTTP status codes to indicate success: http.StatusOK
 	ListDataAccessRoles func(ctx context.Context, workspaceID string, itemID string, options *core.OneLakeDataAccessSecurityClientListDataAccessRolesOptions) (resp azfake.Responder[core.OneLakeDataAccessSecurityClientListDataAccessRolesResponse], errResp azfake.ErrorResponder)
@@ -50,13 +55,17 @@ type OneLakeDataAccessSecurityServer struct {
 // The returned OneLakeDataAccessSecurityServerTransport instance is connected to an instance of core.OneLakeDataAccessSecurityClient via the
 // azcore.ClientOptions.Transporter field in the client's constructor parameters.
 func NewOneLakeDataAccessSecurityServerTransport(srv *OneLakeDataAccessSecurityServer) *OneLakeDataAccessSecurityServerTransport {
-	return &OneLakeDataAccessSecurityServerTransport{srv: srv}
+	return &OneLakeDataAccessSecurityServerTransport{
+		srv:                               srv,
+		newGetPrincipalAccessRecordsPager: newTracker[azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]](),
+	}
 }
 
 // OneLakeDataAccessSecurityServerTransport connects instances of core.OneLakeDataAccessSecurityClient to instances of OneLakeDataAccessSecurityServer.
 // Don't use this type directly, use NewOneLakeDataAccessSecurityServerTransport instead.
 type OneLakeDataAccessSecurityServerTransport struct {
-	srv *OneLakeDataAccessSecurityServer
+	srv                               *OneLakeDataAccessSecurityServer
+	newGetPrincipalAccessRecordsPager *tracker[azfake.PagerResponder[core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse]]
 }
 
 // Do implements the policy.Transporter interface for OneLakeDataAccessSecurityServerTransport.
@@ -92,6 +101,8 @@ func (o *OneLakeDataAccessSecurityServerTransport) dispatchToMethodFake(req *htt
 				res.resp, res.err = o.dispatchDeleteDataAccessRole(req)
 			case "OneLakeDataAccessSecurityClient.GetDataAccessRole":
 				res.resp, res.err = o.dispatchGetDataAccessRole(req)
+			case "OneLakeDataAccessSecurityClient.NewGetPrincipalAccessRecordsPager":
+				res.resp, res.err = o.dispatchNewGetPrincipalAccessRecordsPager(req)
 			case "OneLakeDataAccessSecurityClient.ListDataAccessRoles":
 				res.resp, res.err = o.dispatchListDataAccessRoles(req)
 			default:
@@ -313,6 +324,99 @@ func (o *OneLakeDataAccessSecurityServerTransport) dispatchGetDataAccessRole(req
 	}
 	if val := server.GetResponse(respr).ETag; val != nil {
 		resp.Header.Set("ETag", *val)
+	}
+	return resp, nil
+}
+
+func (o *OneLakeDataAccessSecurityServerTransport) dispatchNewGetPrincipalAccessRecordsPager(req *http.Request) (*http.Response, error) {
+	if o.srv.NewGetPrincipalAccessRecordsPager == nil {
+		return nil, &nonRetriableError{errors.New("fake for method NewGetPrincipalAccessRecordsPager not implemented")}
+	}
+	newGetPrincipalAccessRecordsPager := o.newGetPrincipalAccessRecordsPager.get(req)
+	if newGetPrincipalAccessRecordsPager == nil {
+		const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/items/(?P<itemId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/principalDataAccessRecords`
+		regex := regexp.MustCompile(regexStr)
+		matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+		if len(matches) < 3 {
+			return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+		}
+		qp := req.URL.Query()
+		workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+		if err != nil {
+			return nil, err
+		}
+		itemIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("itemId")])
+		if err != nil {
+			return nil, err
+		}
+		principalIDUnescaped, err := url.QueryUnescape(qp.Get("principalId"))
+		if err != nil {
+			return nil, err
+		}
+		principalIDParam := getOptional(principalIDUnescaped)
+		rootPathUnescaped, err := url.QueryUnescape(qp.Get("rootPath"))
+		if err != nil {
+			return nil, err
+		}
+		rootPathParam := getOptional(rootPathUnescaped)
+		expandTablesUnescaped, err := url.QueryUnescape(qp.Get("expandTables"))
+		if err != nil {
+			return nil, err
+		}
+		expandTablesParam, err := parseOptional(expandTablesUnescaped, strconv.ParseBool)
+		if err != nil {
+			return nil, err
+		}
+		pageSizeUnescaped, err := url.QueryUnescape(qp.Get("pageSize"))
+		if err != nil {
+			return nil, err
+		}
+		pageSizeParam, err := parseOptional(pageSizeUnescaped, func(v string) (int32, error) {
+			p, parseErr := strconv.ParseInt(v, 10, 32)
+			if parseErr != nil {
+				return 0, parseErr
+			}
+			return int32(p), nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenUnescaped, err := url.QueryUnescape(qp.Get("continuationToken"))
+		if err != nil {
+			return nil, err
+		}
+		continuationTokenParam := getOptional(continuationTokenUnescaped)
+		ifMatchParam := getOptional(getHeaderValue(req.Header, "If-Match"))
+		ifNoneMatchParam := getOptional(getHeaderValue(req.Header, "If-None-Match"))
+		var options *core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions
+		if principalIDParam != nil || rootPathParam != nil || expandTablesParam != nil || pageSizeParam != nil || continuationTokenParam != nil || ifMatchParam != nil || ifNoneMatchParam != nil {
+			options = &core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions{
+				PrincipalID:       principalIDParam,
+				RootPath:          rootPathParam,
+				ExpandTables:      expandTablesParam,
+				PageSize:          pageSizeParam,
+				ContinuationToken: continuationTokenParam,
+				IfMatch:           ifMatchParam,
+				IfNoneMatch:       ifNoneMatchParam,
+			}
+		}
+		resp := o.srv.NewGetPrincipalAccessRecordsPager(workspaceIDParam, itemIDParam, options)
+		newGetPrincipalAccessRecordsPager = &resp
+		o.newGetPrincipalAccessRecordsPager.add(req, newGetPrincipalAccessRecordsPager)
+		server.PagerResponderInjectNextLinks(newGetPrincipalAccessRecordsPager, req, func(page *core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsResponse, createLink func() string) {
+			page.ContinuationURI = to.Ptr(createLink())
+		})
+	}
+	resp, err := server.PagerResponderNext(newGetPrincipalAccessRecordsPager, req)
+	if err != nil {
+		return nil, err
+	}
+	if !contains([]int{http.StatusOK}, resp.StatusCode) {
+		o.newGetPrincipalAccessRecordsPager.remove(req)
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", resp.StatusCode)}
+	}
+	if !server.PagerResponderMore(newGetPrincipalAccessRecordsPager) {
+		o.newGetPrincipalAccessRecordsPager.remove(req)
 	}
 	return resp, nil
 }

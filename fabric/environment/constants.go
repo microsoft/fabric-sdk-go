@@ -71,6 +71,39 @@ func PossibleCustomPoolTypeValues() []CustomPoolType {
 	}
 }
 
+// DayOfWeek - Days of the week
+type DayOfWeek string
+
+const (
+	// DayOfWeekFriday - Friday
+	DayOfWeekFriday DayOfWeek = "Friday"
+	// DayOfWeekMonday - Monday
+	DayOfWeekMonday DayOfWeek = "Monday"
+	// DayOfWeekSaturday - Saturday
+	DayOfWeekSaturday DayOfWeek = "Saturday"
+	// DayOfWeekSunday - Sunday
+	DayOfWeekSunday DayOfWeek = "Sunday"
+	// DayOfWeekThursday - Thursday
+	DayOfWeekThursday DayOfWeek = "Thursday"
+	// DayOfWeekTuesday - Tuesday
+	DayOfWeekTuesday DayOfWeek = "Tuesday"
+	// DayOfWeekWednesday - Wednesday
+	DayOfWeekWednesday DayOfWeek = "Wednesday"
+)
+
+// PossibleDayOfWeekValues returns the possible values for the DayOfWeek const type.
+func PossibleDayOfWeekValues() []DayOfWeek {
+	return []DayOfWeek{
+		DayOfWeekFriday,
+		DayOfWeekMonday,
+		DayOfWeekSaturday,
+		DayOfWeekSunday,
+		DayOfWeekThursday,
+		DayOfWeekTuesday,
+		DayOfWeekWednesday,
+	}
+}
+
 // GroupType - The type of the group. Additional group types may be added over time.
 type GroupType string
 
@@ -108,6 +141,8 @@ const (
 	ItemTypeCopyJob ItemType = "CopyJob"
 	// ItemTypeCosmosDBDatabase - A Cosmos DB Database.
 	ItemTypeCosmosDBDatabase ItemType = "CosmosDBDatabase"
+	// ItemTypeCustomStreamConnector - A Custom Stream Connector item in Microsoft Fabric.
+	ItemTypeCustomStreamConnector ItemType = "CustomStreamConnector"
 	// ItemTypeDashboard - PowerBI dashboard.
 	ItemTypeDashboard ItemType = "Dashboard"
 	// ItemTypeDataAgent - A DataAgent.
@@ -160,6 +195,8 @@ const (
 	ItemTypeMirroredCatalog ItemType = "MirroredCatalog"
 	// ItemTypeMirroredDatabase - A mirrored database.
 	ItemTypeMirroredDatabase ItemType = "MirroredDatabase"
+	// ItemTypeMirroredOneLake - A mirrored OneLake item.
+	ItemTypeMirroredOneLake ItemType = "MirroredOneLake"
 	// ItemTypeMirroredWarehouse - A mirrored warehouse.
 	ItemTypeMirroredWarehouse ItemType = "MirroredWarehouse"
 	// ItemTypeMonitoring - A Monitoring item.
@@ -180,8 +217,12 @@ const (
 	ItemTypePaginatedReport ItemType = "PaginatedReport"
 	// ItemTypePlan - A plan.
 	ItemTypePlan ItemType = "Plan"
+	// ItemTypePlaybook - A Playbook.
+	ItemTypePlaybook ItemType = "Playbook"
 	// ItemTypePolicySet - A PolicySet.
 	ItemTypePolicySet ItemType = "PolicySet"
+	// ItemTypePostgreSQLDatabase - A PostgreSQL database item in Microsoft Fabric.
+	ItemTypePostgreSQLDatabase ItemType = "PostgreSQLDatabase"
 	// ItemTypeReflex - A Reflex.
 	ItemTypeReflex ItemType = "Reflex"
 	// ItemTypeReport - PowerBI report.
@@ -219,6 +260,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeAzureDatabricksStorage,
 		ItemTypeCopyJob,
 		ItemTypeCosmosDBDatabase,
+		ItemTypeCustomStreamConnector,
 		ItemTypeDashboard,
 		ItemTypeDataAgent,
 		ItemTypeDataBuildToolJob,
@@ -245,6 +287,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeMirroredAzureDatabricksCatalog,
 		ItemTypeMirroredCatalog,
 		ItemTypeMirroredDatabase,
+		ItemTypeMirroredOneLake,
 		ItemTypeMirroredWarehouse,
 		ItemTypeMonitoring,
 		ItemTypeMountedDataFactory,
@@ -255,7 +298,9 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeOrgAppAudience,
 		ItemTypePaginatedReport,
 		ItemTypePlan,
+		ItemTypePlaybook,
 		ItemTypePolicySet,
+		ItemTypePostgreSQLDatabase,
 		ItemTypeReflex,
 		ItemTypeReport,
 		ItemTypeSQLDatabase,
@@ -287,6 +332,24 @@ func PossibleLibraryTypeValues() []LibraryType {
 	return []LibraryType{
 		LibraryTypeCustom,
 		LibraryTypeExternal,
+	}
+}
+
+// OccurrenceType - An enumerator that lists the day for triggering jobs. Additional types may be added over time.
+type OccurrenceType string
+
+const (
+	// OccurrenceTypeDayOfMonth - A date.
+	OccurrenceTypeDayOfMonth OccurrenceType = "DayOfMonth"
+	// OccurrenceTypeOrdinalWeekday - A day.
+	OccurrenceTypeOrdinalWeekday OccurrenceType = "OrdinalWeekday"
+)
+
+// PossibleOccurrenceTypeValues returns the possible values for the OccurrenceType const type.
+func PossibleOccurrenceTypeValues() []OccurrenceType {
+	return []OccurrenceType{
+		OccurrenceTypeDayOfMonth,
+		OccurrenceTypeOrdinalWeekday,
 	}
 }
 
@@ -362,6 +425,30 @@ func PossibleEnvironmentPublishStateValues() []PublishState {
 	}
 }
 
+// ScheduleType - The type of schedule configuration. Additional types may be added over time.
+type ScheduleType string
+
+const (
+	// ScheduleTypeCron - Triggers a job periodically.
+	ScheduleTypeCron ScheduleType = "Cron"
+	// ScheduleTypeDaily - Triggers a job daily.
+	ScheduleTypeDaily ScheduleType = "Daily"
+	// ScheduleTypeMonthly - Triggers a job monthly.
+	ScheduleTypeMonthly ScheduleType = "Monthly"
+	// ScheduleTypeWeekly - Triggers a job weekly.
+	ScheduleTypeWeekly ScheduleType = "Weekly"
+)
+
+// PossibleScheduleTypeValues returns the possible values for the ScheduleType const type.
+func PossibleScheduleTypeValues() []ScheduleType {
+	return []ScheduleType{
+		ScheduleTypeCron,
+		ScheduleTypeDaily,
+		ScheduleTypeMonthly,
+		ScheduleTypeWeekly,
+	}
+}
+
 // SensitivityLabelApplyStrategy - The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional
 // types may be added over time.
 type SensitivityLabelApplyStrategy string
@@ -409,5 +496,32 @@ func PossibleStateValues() []State {
 		StateNotStarted,
 		StateSucceeded,
 		StateUnknown,
+	}
+}
+
+// WeekIndex - The week of the month.
+type WeekIndex string
+
+const (
+	// WeekIndexFifth - Fifth.
+	WeekIndexFifth WeekIndex = "Fifth"
+	// WeekIndexFirst - First.
+	WeekIndexFirst WeekIndex = "First"
+	// WeekIndexFourth - Fourth.
+	WeekIndexFourth WeekIndex = "Fourth"
+	// WeekIndexSecond - Second.
+	WeekIndexSecond WeekIndex = "Second"
+	// WeekIndexThird - Third.
+	WeekIndexThird WeekIndex = "Third"
+)
+
+// PossibleWeekIndexValues returns the possible values for the WeekIndex const type.
+func PossibleWeekIndexValues() []WeekIndex {
+	return []WeekIndex{
+		WeekIndexFifth,
+		WeekIndexFirst,
+		WeekIndexFourth,
+		WeekIndexSecond,
+		WeekIndexThird,
 	}
 }

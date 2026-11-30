@@ -57,6 +57,8 @@ const (
 	ItemTypeCopyJob ItemType = "CopyJob"
 	// ItemTypeCosmosDBDatabase - A Cosmos DB Database.
 	ItemTypeCosmosDBDatabase ItemType = "CosmosDBDatabase"
+	// ItemTypeCustomStreamConnector - A Custom Stream Connector item in Microsoft Fabric.
+	ItemTypeCustomStreamConnector ItemType = "CustomStreamConnector"
 	// ItemTypeDashboard - PowerBI dashboard.
 	ItemTypeDashboard ItemType = "Dashboard"
 	// ItemTypeDataAgent - A DataAgent.
@@ -109,6 +111,8 @@ const (
 	ItemTypeMirroredCatalog ItemType = "MirroredCatalog"
 	// ItemTypeMirroredDatabase - A mirrored database.
 	ItemTypeMirroredDatabase ItemType = "MirroredDatabase"
+	// ItemTypeMirroredOneLake - A mirrored OneLake item.
+	ItemTypeMirroredOneLake ItemType = "MirroredOneLake"
 	// ItemTypeMirroredWarehouse - A mirrored warehouse.
 	ItemTypeMirroredWarehouse ItemType = "MirroredWarehouse"
 	// ItemTypeMonitoring - A Monitoring item.
@@ -129,8 +133,12 @@ const (
 	ItemTypePaginatedReport ItemType = "PaginatedReport"
 	// ItemTypePlan - A plan.
 	ItemTypePlan ItemType = "Plan"
+	// ItemTypePlaybook - A Playbook.
+	ItemTypePlaybook ItemType = "Playbook"
 	// ItemTypePolicySet - A PolicySet.
 	ItemTypePolicySet ItemType = "PolicySet"
+	// ItemTypePostgreSQLDatabase - A PostgreSQL database item in Microsoft Fabric.
+	ItemTypePostgreSQLDatabase ItemType = "PostgreSQLDatabase"
 	// ItemTypeReflex - A Reflex.
 	ItemTypeReflex ItemType = "Reflex"
 	// ItemTypeReport - PowerBI report.
@@ -168,6 +176,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeAzureDatabricksStorage,
 		ItemTypeCopyJob,
 		ItemTypeCosmosDBDatabase,
+		ItemTypeCustomStreamConnector,
 		ItemTypeDashboard,
 		ItemTypeDataAgent,
 		ItemTypeDataBuildToolJob,
@@ -194,6 +203,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeMirroredAzureDatabricksCatalog,
 		ItemTypeMirroredCatalog,
 		ItemTypeMirroredDatabase,
+		ItemTypeMirroredOneLake,
 		ItemTypeMirroredWarehouse,
 		ItemTypeMonitoring,
 		ItemTypeMountedDataFactory,
@@ -204,7 +214,9 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeOrgAppAudience,
 		ItemTypePaginatedReport,
 		ItemTypePlan,
+		ItemTypePlaybook,
 		ItemTypePolicySet,
+		ItemTypePostgreSQLDatabase,
 		ItemTypeReflex,
 		ItemTypeReport,
 		ItemTypeSQLDatabase,

@@ -6,6 +6,23 @@
 
 package share
 
+// AssetsClientBulkAddBetaResponse contains the response from method AssetsClient.BeginBulkAddBeta.
+type AssetsClientBulkAddBetaResponse struct {
+	// A list of share assets.
+	Assets
+}
+
+// AssetsClientBulkRemoveBetaResponse contains the response from method AssetsClient.BeginBulkRemoveBeta.
+type AssetsClientBulkRemoveBetaResponse struct {
+	// placeholder for future response values
+}
+
+// AssetsClientListBetaResponse contains the response from method AssetsClient.NewListBetaPager.
+type AssetsClientListBetaResponse struct {
+	// A list of share assets.
+	Assets
+}
+
 // ItemsClientCreateShareResponse contains the response from method ItemsClient.BeginCreateShare.
 type ItemsClientCreateShareResponse struct {
 	// A share object.
@@ -29,10 +46,22 @@ type ItemsClientGetShareResponse struct {
 	Share
 }
 
+// ItemsClientInitializeShareBetaResponse contains the response from method ItemsClient.BeginInitializeShareBeta.
+type ItemsClientInitializeShareBetaResponse struct {
+	// A share object.
+	Share
+}
+
 // ItemsClientListSharesResponse contains the response from method ItemsClient.NewListSharesPager.
 type ItemsClientListSharesResponse struct {
 	// A list of shares.
 	Shares
+}
+
+// ItemsClientPreviewShareBetaResponse contains the response from method ItemsClient.PreviewShareBeta.
+type ItemsClientPreviewShareBetaResponse struct {
+	// A recipient's preview of a share.
+	Preview
 }
 
 // ItemsClientUpdateShareDefinitionResponse contains the response from method ItemsClient.BeginUpdateShareDefinition.
@@ -44,4 +73,44 @@ type ItemsClientUpdateShareDefinitionResponse struct {
 type ItemsClientUpdateShareResponse struct {
 	// A share object.
 	Share
+}
+
+// PoliciesClientBulkAddBetaResponse contains the response from method PoliciesClient.BeginBulkAddBeta.
+type PoliciesClientBulkAddBetaResponse struct {
+	// A list of share policies.
+	Policies
+}
+
+// PoliciesClientBulkRemoveBetaResponse contains the response from method PoliciesClient.BeginBulkRemoveBeta.
+type PoliciesClientBulkRemoveBetaResponse struct {
+	// placeholder for future response values
+}
+
+// PoliciesClientListBetaResponse contains the response from method PoliciesClient.NewListBetaPager.
+type PoliciesClientListBetaResponse struct {
+	// A list of share policies.
+	Policies
+}
+
+// PoliciesClientUpdateBetaResponse contains the response from method PoliciesClient.BeginUpdateBeta.
+type PoliciesClientUpdateBetaResponse struct {
+	// A policy governing a share.
+	PolicyClassification
+}
+
+// RecipientsClientBulkAddBetaResponse contains the response from method RecipientsClient.BeginBulkAddBeta.
+type RecipientsClientBulkAddBetaResponse struct {
+	// A list of share recipients.
+	Recipients
+}
+
+// RecipientsClientBulkRemoveBetaResponse contains the response from method RecipientsClient.BeginBulkRemoveBeta.
+type RecipientsClientBulkRemoveBetaResponse struct {
+	// placeholder for future response values
+}
+
+// RecipientsClientListBetaResponse contains the response from method RecipientsClient.NewListBetaPager.
+type RecipientsClientListBetaResponse struct {
+	// A list of share recipients.
+	Recipients
 }

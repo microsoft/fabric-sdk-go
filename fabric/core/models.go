@@ -172,6 +172,15 @@ type AdlsGen2 struct {
 	Subpath *string
 }
 
+// AmIInScopeResponse - The response indicating whether Microsoft IQ holds organizational context that the caller is entitled
+// to see.
+type AmIInScopeResponse struct {
+	// READ-ONLY; Whether Microsoft IQ holds at least one piece of organizational context that the caller is entitled to see.
+	// A value of true doesn't guarantee that a particular query will match anything. A value of
+	// false means no such context exists and is never returned because of an error.
+	InScope *bool
+}
+
 // AmazonS3 - An object containing the properties of the target Amazon S3 data source.
 type AmazonS3 struct {
 	// REQUIRED; A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier
@@ -558,15 +567,33 @@ type CatalogEntry struct {
 	// REQUIRED; The catalog entry display name.
 	DisplayName *string
 
-	// REQUIRED; The objectId of the catalog entry.
-	ID *string
-
 	// The description of the catalog entry.
 	Description *string
 }
 
 // GetCatalogEntry implements the CatalogEntryClassification interface for type CatalogEntry.
 func (c *CatalogEntry) GetCatalogEntry() *CatalogEntry { return c }
+
+// CatalogItem - The Fabric item that owns a catalog object.
+type CatalogItem struct {
+	// READ-ONLY; The ID of the item.
+	ID *string
+
+	// READ-ONLY; The owning item's type.
+	Type *ItemType
+}
+
+// CatalogObject - An object inside a Fabric item, such as the schema that contains a table.
+type CatalogObject struct {
+	// READ-ONLY; The display name of the object.
+	DisplayName *string
+
+	// READ-ONLY; The object identifier. This is not a GUID.
+	ID *string
+
+	// READ-ONLY; The object kind, for example Schema.
+	Type *string
+}
 
 // CatalogQueryRequest - The query for the search.
 type CatalogQueryRequest struct {
@@ -1058,6 +1085,22 @@ type ConnectionStatusResponse struct {
 	// REQUIRED; The status of the connection. Additional statuses may be added over time.
 	Status *TestConnectionStatus
 	Errors []ConnectionStatusError
+}
+
+// ConnectorIqItemURI - A reference to an item surfaced by a connector plugin.
+type ConnectorIqItemURI struct {
+	// READ-ONLY; The name of the connector plugin that surfaced the content.
+	PluginName *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type ConnectorIqItemURI.
+func (c *ConnectorIqItemURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: c.Type,
+	}
 }
 
 // CreatableShortcutTarget - An object that contains the target datasource, and must specify exactly one of the supported
@@ -1713,6 +1756,21 @@ type DataAccessRoleListItem struct {
 
 	// READ-ONLY; The unique id for the Data access role.
 	ID *string
+}
+
+// DataAccessRolePrincipalAccess - A paginated list of a principal's metadata records on an item, each with the level of access
+// and any column-level and row-level constraints. The effective access state is exposed through the response
+// ETag for change detection and concurrency control.
+type DataAccessRolePrincipalAccess struct {
+	// READ-ONLY; The list of effective access entries. Each entry is a polymorphic object (Folder or Table or ExpandedTable)
+	// keyed by the type discriminator.
+	Value []OneLakePrincipalAccessBaseMetadataClassification
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
 }
 
 type DataAccessRoles struct {
@@ -2576,6 +2634,82 @@ type ExternalDataShares struct {
 	ContinuationURI *string
 }
 
+// FabricIqDataAgentURI - A reference to a Fabric data agent.
+type FabricIqDataAgentURI struct {
+	// READ-ONLY; The data agent item identifier.
+	ItemID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; The workspace identifier.
+	WorkspaceID *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type FabricIqDataAgentURI.
+func (f *FabricIqDataAgentURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: f.Type,
+	}
+}
+
+// FabricIqOntologyURI - A reference to a Fabric ontology.
+type FabricIqOntologyURI struct {
+	// READ-ONLY; The ontology item identifier.
+	ItemID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; The workspace identifier.
+	WorkspaceID *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type FabricIqOntologyURI.
+func (f *FabricIqOntologyURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: f.Type,
+	}
+}
+
+// FabricIqReportURI - A reference to a Fabric report.
+type FabricIqReportURI struct {
+	// READ-ONLY; The report item identifier.
+	ItemID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; The workspace identifier.
+	WorkspaceID *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type FabricIqReportURI.
+func (f *FabricIqReportURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: f.Type,
+	}
+}
+
+// FabricIqSemanticModelURI - A reference to a Fabric semantic model.
+type FabricIqSemanticModelURI struct {
+	// READ-ONLY; The semantic model item identifier.
+	ItemID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; The workspace identifier.
+	WorkspaceID *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type FabricIqSemanticModelURI.
+func (f *FabricIqSemanticModelURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: f.Type,
+	}
+}
+
 // FabricItemMember - Fabric item member.
 type FabricItemMember struct {
 	// REQUIRED; A list specifying the access permissions for Fabric user to have to be automatically included in the role members.
@@ -2621,6 +2755,28 @@ type Folders struct {
 
 	// READ-ONLY; A list of folders.
 	Value []Folder
+}
+
+// FoundryIqKnowledgeBaseURI - A reference to a Foundry IQ knowledge base.
+type FoundryIqKnowledgeBaseURI struct {
+	// READ-ONLY; The Foundry IQ API version used to address the knowledge base.
+	APIVersion *string
+
+	// READ-ONLY; The name of the Foundry IQ service that hosts the knowledge base.
+	FoundryIQService *string
+
+	// READ-ONLY; The knowledge base name.
+	KnowledgeBaseName *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type FoundryIqKnowledgeBaseURI.
+func (f *FoundryIqKnowledgeBaseURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: f.Type,
+	}
 }
 
 // Gateway - The base object of gateway.
@@ -2707,8 +2863,10 @@ type GetOneLakeSettingsResponseLifecycle struct {
 	// REQUIRED; Indicates whether there is at least one active lifecycle rule in the workspace.
 	Policy *OneLakeLifecyclePolicyStatus
 
-	// Indicates whether Azure Storage access time tracking (LastAccessTime updates) is enabled for OneLake files in the workspace.
-	AccessTimeTracking *AccessTimeTrackingStatus
+	// READ-ONLY; Indicates whether Azure Storage access time tracking is enabled for OneLake files in the workspace. When disabled,
+	// Azure Storage does not update the LastAccessTime property on file reads and writes,
+	// and lifecycle management policies are unchanged.
+	AccessTimeTracking *bool
 }
 
 // GitConnectRequest - Contains the Git connect request data.
@@ -3040,11 +3198,11 @@ type ItemCatalogEntry struct {
 	// REQUIRED; The catalog entry display name.
 	DisplayName *string
 
-	// REQUIRED; The objectId of the catalog entry.
-	ID *string
-
 	// REQUIRED; The Fabric item type.
 	Type *ItemType
+
+	// READ-ONLY; The unique identifier of the Fabric item.
+	ID *string
 
 	// The description of the catalog entry.
 	Description *string
@@ -3059,7 +3217,6 @@ func (i *ItemCatalogEntry) GetCatalogEntry() *CatalogEntry {
 		CatalogEntryType: i.CatalogEntryType,
 		Description:      i.Description,
 		DisplayName:      i.DisplayName,
-		ID:               i.ID,
 	}
 }
 
@@ -3574,6 +3731,22 @@ type MicrosoftEntraMember struct {
 	TenantID *string
 }
 
+// MicrosoftIqSkillURI - A reference to content uploaded to a Microsoft IQ Playbook.
+type MicrosoftIqSkillURI struct {
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; The Fabric API URL of the Playbook content.
+	URL *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type MicrosoftIqSkillURI.
+func (m *MicrosoftIqSkillURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: m.Type,
+	}
+}
+
 // MissionCriticalActor - A mission critical actor on a capacity.
 type MissionCriticalActor struct {
 	// READ-ONLY; The actor that is shielded from surge-protection rejection.
@@ -3714,6 +3887,53 @@ func (n *NoneGitCredentialsResponse) GetGitCredentialsConfigurationResponse() *G
 	return &GitCredentialsConfigurationResponse{
 		Source: n.Source,
 	}
+}
+
+// ObjectCatalogEntry - The catalog metadata representation of an object contained by a Fabric item. Tables are the initial
+// object type; more object kinds may be added over time. A table entry is also returned when the
+// search text matches one of its column names or descriptions. Table objects currently have parent items of type Lakehouse,
+// SemanticModel, or MirroredDatabase. Object entries carry no endorsement or
+// sensitivity label; governance metadata belongs to the owning item.
+type ObjectCatalogEntry struct {
+	// REQUIRED; The catalog entry type.
+	CatalogEntryType *CatalogEntryType
+
+	// REQUIRED; The catalog entry display name.
+	DisplayName *string
+
+	// READ-ONLY; The object identifier. This is not a GUID.
+	ID *string
+
+	// READ-ONLY; The object kind. Currently Table; may be extended to more object kinds in the future.
+	Type *ObjectCatalogEntryType
+
+	// The description of the catalog entry.
+	Description *string
+
+	// READ-ONLY; The hierarchy of the object catalog entry, containing the item and immediate parent object.
+	Hierarchy *ObjectCatalogEntryHierarchy
+}
+
+// GetCatalogEntry implements the CatalogEntryClassification interface for type ObjectCatalogEntry.
+func (o *ObjectCatalogEntry) GetCatalogEntry() *CatalogEntry {
+	return &CatalogEntry{
+		CatalogEntryType: o.CatalogEntryType,
+		Description:      o.Description,
+		DisplayName:      o.DisplayName,
+	}
+}
+
+// ObjectCatalogEntryHierarchy - The immediate ancestors of an object catalog entry. Only applicable levels are returned.
+type ObjectCatalogEntryHierarchy struct {
+	// READ-ONLY; The Fabric item that owns the object.
+	Item *CatalogItem
+
+	// READ-ONLY; The immediate parent object, for example the schema that owns a table. Returned only when an intermediate parent
+	// exists.
+	Object *CatalogObject
+
+	// READ-ONLY; The workspace that contains the object.
+	Workspace *CatalogWorkspace
 }
 
 // OnPremisesCredentialEntry - A gateway ID and its encrypted serialized credentials.
@@ -4013,6 +4233,156 @@ func (o *OneLakeFileSoftDeleteSettings) GetOneLakeFileSoftDeleteSettings() *OneL
 	return o
 }
 
+// OneLakePrincipalAccessBaseMetadata - Base object describing a path that a principal has access to, with the level of access.
+// The concrete subtype is determined by the type discriminator: Folder or Table or ExpandedTable. Additional
+// subtypes may be added over time.
+type OneLakePrincipalAccessBaseMetadata struct {
+	// READ-ONLY; The set of actions the principal is permitted to perform on this path (for example Read).
+	Access []string
+
+	// READ-ONLY; The effect given to the item. Allowed values are Permit and Deny. Additional OneLake principal access effect
+	// types may be added over time.
+	Effect *OneLakePrincipalAccessEffect
+
+	// READ-ONLY; The relative path the principal has access to (for example /Files/MyFolder or /Tables/MyTable).
+	Path *string
+
+	// READ-ONLY; The kind of path entry. Additional kinds may be added over time.
+	Type *OneLakePrincipalAccessObjectType
+}
+
+// GetOneLakePrincipalAccessBaseMetadata implements the OneLakePrincipalAccessBaseMetadataClassification interface for type
+// OneLakePrincipalAccessBaseMetadata.
+func (o *OneLakePrincipalAccessBaseMetadata) GetOneLakePrincipalAccessBaseMetadata() *OneLakePrincipalAccessBaseMetadata {
+	return o
+}
+
+// OneLakePrincipalAccessExpandedTableMetadata - An individual table path entry that may carry row or column constraints.
+type OneLakePrincipalAccessExpandedTableMetadata struct {
+	// READ-ONLY; The set of actions the principal is permitted to perform on this path (for example Read).
+	Access []string
+
+	// READ-ONLY; The effect given to the item. Allowed values are Permit and Deny. Additional OneLake principal access effect
+	// types may be added over time.
+	Effect *OneLakePrincipalAccessEffect
+
+	// READ-ONLY; The relative path the principal has access to (for example /Files/MyFolder or /Tables/MyTable).
+	Path *string
+
+	// READ-ONLY; The kind of path entry. Additional kinds may be added over time.
+	Type *OneLakePrincipalAccessObjectType
+
+	// READ-ONLY; The column constraints applied to this table for this principal.
+	ColumnConstraints []OneLakePrincipalRolesMetadataColumn
+
+	// READ-ONLY; The row constraints applied to this table for this principal.
+	RowsConstraint *string
+}
+
+// GetOneLakePrincipalAccessBaseMetadata implements the OneLakePrincipalAccessBaseMetadataClassification interface for type
+// OneLakePrincipalAccessExpandedTableMetadata.
+func (o *OneLakePrincipalAccessExpandedTableMetadata) GetOneLakePrincipalAccessBaseMetadata() *OneLakePrincipalAccessBaseMetadata {
+	return &OneLakePrincipalAccessBaseMetadata{
+		Access: o.Access,
+		Effect: o.Effect,
+		Path:   o.Path,
+		Type:   o.Type,
+	}
+}
+
+// OneLakePrincipalAccessFolderMetadata - A folder path entry that a principal has access to.
+type OneLakePrincipalAccessFolderMetadata struct {
+	// READ-ONLY; The set of actions the principal is permitted to perform on this path (for example Read).
+	Access []string
+
+	// READ-ONLY; The effect given to the item. Allowed values are Permit and Deny. Additional OneLake principal access effect
+	// types may be added over time.
+	Effect *OneLakePrincipalAccessEffect
+
+	// READ-ONLY; The relative path the principal has access to (for example /Files/MyFolder or /Tables/MyTable).
+	Path *string
+
+	// READ-ONLY; The kind of path entry. Additional kinds may be added over time.
+	Type *OneLakePrincipalAccessObjectType
+}
+
+// GetOneLakePrincipalAccessBaseMetadata implements the OneLakePrincipalAccessBaseMetadataClassification interface for type
+// OneLakePrincipalAccessFolderMetadata.
+func (o *OneLakePrincipalAccessFolderMetadata) GetOneLakePrincipalAccessBaseMetadata() *OneLakePrincipalAccessBaseMetadata {
+	return &OneLakePrincipalAccessBaseMetadata{
+		Access: o.Access,
+		Effect: o.Effect,
+		Path:   o.Path,
+		Type:   o.Type,
+	}
+}
+
+// OneLakePrincipalAccessRow - A single row-level constraint: a filter expression that applies to a specific table path.
+type OneLakePrincipalAccessRow struct {
+	// READ-ONLY; Row-level constraint expression (e.g., a SQL predicate).
+	RowsConstraint *string
+
+	// READ-ONLY; Path of the table the row-level filter applies to.
+	TablePath *string
+}
+
+// OneLakePrincipalAccessTableColumns - Column-level constraints grouped by the table path they apply to.
+type OneLakePrincipalAccessTableColumns struct {
+	// READ-ONLY; Per-column constraint entries for this table path.
+	ColumnConstraints []OneLakePrincipalRolesMetadataColumn
+
+	// READ-ONLY; Path of the table the column constraints apply to.
+	TablePath *string
+}
+
+// OneLakePrincipalAccessTableMetadata - A table path, which may scope to an individual table, a schema, or a root level.
+type OneLakePrincipalAccessTableMetadata struct {
+	// READ-ONLY; The set of actions the principal is permitted to perform on this path (for example Read).
+	Access []string
+
+	// READ-ONLY; The effect given to the item. Allowed values are Permit and Deny. Additional OneLake principal access effect
+	// types may be added over time.
+	Effect *OneLakePrincipalAccessEffect
+
+	// READ-ONLY; The relative path the principal has access to (for example /Files/MyFolder or /Tables/MyTable).
+	Path *string
+
+	// READ-ONLY; The kind of path entry. Additional kinds may be added over time.
+	Type *OneLakePrincipalAccessObjectType
+
+	// READ-ONLY; The column constraints applied under this path for this principal, grouped by table path.
+	Columns []OneLakePrincipalAccessTableColumns
+
+	// READ-ONLY; The row constraints applied under this path for this principal, keyed by table path.
+	Rows []OneLakePrincipalAccessRow
+}
+
+// GetOneLakePrincipalAccessBaseMetadata implements the OneLakePrincipalAccessBaseMetadataClassification interface for type
+// OneLakePrincipalAccessTableMetadata.
+func (o *OneLakePrincipalAccessTableMetadata) GetOneLakePrincipalAccessBaseMetadata() *OneLakePrincipalAccessBaseMetadata {
+	return &OneLakePrincipalAccessBaseMetadata{
+		Access: o.Access,
+		Effect: o.Effect,
+		Path:   o.Path,
+		Type:   o.Type,
+	}
+}
+
+// OneLakePrincipalRolesMetadataColumn - A single column-level constraint entry returned in principal access metadata.
+type OneLakePrincipalRolesMetadataColumn struct {
+	// READ-ONLY; The array of actions applied to the column. This determines which actions a principal will be able to perform
+	// on the column. The allowed values are: Read. Additional columnAction types may be added
+	// over time.
+	ColumnAction []ColumnAction
+
+	// READ-ONLY; The effect given to the column. The only allowed value is Permit. Additional columnEffect types may be added
+	// over time.
+	ColumnEffect *ColumnEffect
+
+	// READ-ONLY; The case sensitive name of the column from the associated table. Use * to indicate all columns in the table.
+	Name *string
+}
+
 // OneLakeWorkspaceLifecyclePolicyResponse - The OneLake workspace lifecycle policy response. Contains the policy properties
 // and type as returned by Azure Storage lifecycle management
 // [https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview].
@@ -4262,6 +4632,16 @@ type RecoverableItems struct {
 	ContinuationURI *string
 }
 
+// ReferenceURI - A typed pointer to the primary content described by a context summary. Additional reference URI types may
+// be added over time.
+type ReferenceURI struct {
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type ReferenceURI.
+func (r *ReferenceURI) GetReferenceURI() *ReferenceURI { return r }
+
 // RelationsEdge - A relation edge between two items.
 type RelationsEdge struct {
 	// READ-ONLY; The identifier of the item that the source item depends on.
@@ -4309,6 +4689,64 @@ type RelationsWorkspace struct {
 
 	// READ-ONLY; The workspace identifier.
 	ID *string
+}
+
+// RetrieveQuery - The natural-language query used to retrieve organizational context.
+type RetrieveQuery struct {
+	// REQUIRED; The non-empty natural-language query text.
+	Text *string
+}
+
+// RetrieveRequest - The request payload for retrieving organizational context.
+type RetrieveRequest struct {
+	// REQUIRED; The query to retrieve organizational context for.
+	Query *RetrieveQuery
+
+	// The maximum total token count of the returned summaries. Only results that fit within the budget are returned. The minimum
+	// is 1 and the default is 2048.
+	TokenBudget *int32
+}
+
+// RetrieveResponse - The response containing relevance-ranked organizational context.
+type RetrieveResponse struct {
+	// READ-ONLY; The relevance-ranked context items the caller is entitled to see. The array is empty when no relevant, permitted
+	// context is found and contains at most 50 items.
+	Results []RetrieveResult
+}
+
+// RetrieveResult - A relevance-ranked organizational context result.
+type RetrieveResult struct {
+	// READ-ONLY; The context payload for the result.
+	Data *RetrieveResultData
+
+	// READ-ONLY; The stable SHA-256 hexadecimal digest of the context's normalized source path, which callers can use to correlate
+	// or de-duplicate context across repeated queries.
+	Identifier *string
+
+	// READ-ONLY; Whether the context matched the query terms textually rather than only semantically.
+	LexicalMatch *bool
+
+	// READ-ONLY; The zero-based position in the relevance-ordered results, where zero identifies the most relevant result.
+	Rank *int32
+
+	// READ-ONLY; The opaque, service-assigned relevance score, where a higher value indicates greater relevance. The score is
+	// relative and is not guaranteed to be comparable across different queries.
+	Score *float64
+
+	// READ-ONLY; The size of the context summary, expressed as a token count.
+	TokenCount *int32
+
+	// READ-ONLY; The content media type, such as application/agent-instructions.
+	Type *string
+}
+
+// RetrieveResultData - The organizational context payload for a retrieval result.
+type RetrieveResultData struct {
+	// READ-ONLY; The instruction summary text.
+	Summary *string
+
+	// READ-ONLY; A typed pointer to the fuller primary content described by the summary, or null when no pointer is available.
+	URI ReferenceURIClassification
 }
 
 // RowConstraint indicates a constraint that determines the rows in a table that users can see. Roles defined with RowConstraints
@@ -5481,6 +5919,22 @@ func (v *VirtualNetworkGatewayConnection) GetConnection() *Connection {
 	}
 }
 
+// WebIqItemURI - A reference to a public web page.
+type WebIqItemURI struct {
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; The public web page URL.
+	WebURL *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WebIqItemURI.
+func (w *WebIqItemURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
 type WeeklyScheduleConfig struct {
 	// REQUIRED; The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the
 	// YYYY-MM-DDTHH:mm:ssZ format.
@@ -5542,6 +5996,121 @@ type WindowsWithoutImpersonationCredentials struct {
 func (w *WindowsWithoutImpersonationCredentials) GetCredentials() *Credentials {
 	return &Credentials{
 		CredentialType: w.CredentialType,
+	}
+}
+
+// WorkIqChannelURI - A reference to a Microsoft Teams channel.
+type WorkIqChannelURI struct {
+	// READ-ONLY; The channel identifier.
+	ChannelID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqChannelURI.
+func (w *WorkIqChannelURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
+// WorkIqChatURI - A reference to a Microsoft Teams chat.
+type WorkIqChatURI struct {
+	// READ-ONLY; The chat identifier.
+	ChatID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqChatURI.
+func (w *WorkIqChatURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
+// WorkIqFileURI - A reference to a OneDrive or SharePoint file.
+type WorkIqFileURI struct {
+	// READ-ONLY; The drive item identifier.
+	ItemID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqFileURI.
+func (w *WorkIqFileURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
+// WorkIqMailURI - A reference to a Microsoft 365 mail message.
+type WorkIqMailURI struct {
+	// READ-ONLY; The internet message identifier.
+	InternetMessageID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqMailURI.
+func (w *WorkIqMailURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
+// WorkIqMeetingURI - A reference to a Microsoft 365 meeting.
+type WorkIqMeetingURI struct {
+	// READ-ONLY; The meeting iCalendar unique identifier.
+	ICalUID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+
+	// READ-ONLY; Whether the meeting is a recurring series. The property is omitted when not specified.
+	IsSeries *bool
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqMeetingURI.
+func (w *WorkIqMeetingURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
+// WorkIqPersonURI - A reference to a person.
+type WorkIqPersonURI struct {
+	// READ-ONLY; The Microsoft Entra object identifier of the person.
+	PersonID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqPersonURI.
+func (w *WorkIqPersonURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
+	}
+}
+
+// WorkIqSiteURI - A reference to a SharePoint site.
+type WorkIqSiteURI struct {
+	// READ-ONLY; The site identifier.
+	SiteID *string
+
+	// READ-ONLY; The reference URI type.
+	Type *string
+}
+
+// GetReferenceURI implements the ReferenceURIClassification interface for type WorkIqSiteURI.
+func (w *WorkIqSiteURI) GetReferenceURI() *ReferenceURI {
+	return &ReferenceURI{
+		Type: w.Type,
 	}
 }
 
@@ -5610,11 +6179,11 @@ type WorkspaceCatalogEntry struct {
 	// REQUIRED; The catalog entry display name.
 	DisplayName *string
 
-	// REQUIRED; The objectId of the catalog entry.
-	ID *string
-
 	// REQUIRED; The catalog entry type. Always Workspace for workspace catalog entries.
 	Type *WorkspaceCatalogEntryType
+
+	// READ-ONLY; The unique identifier of the workspace.
+	ID *string
 
 	// The description of the catalog entry.
 	Description *string
@@ -5626,7 +6195,6 @@ func (w *WorkspaceCatalogEntry) GetCatalogEntry() *CatalogEntry {
 		CatalogEntryType: w.CatalogEntryType,
 		Description:      w.Description,
 		DisplayName:      w.DisplayName,
-		ID:               w.ID,
 	}
 }
 

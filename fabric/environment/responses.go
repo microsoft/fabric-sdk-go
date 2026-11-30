@@ -8,6 +8,40 @@ package environment
 
 import "io"
 
+// BackgroundJobsClientCreateCustomLivePoolScheduleResponse contains the response from method BackgroundJobsClient.CreateCustomLivePoolSchedule.
+type BackgroundJobsClientCreateCustomLivePoolScheduleResponse struct {
+	// A custom live pool schedule for an environment.
+	CustomLivePoolSchedule
+}
+
+// BackgroundJobsClientDeleteCustomLivePoolScheduleResponse contains the response from method BackgroundJobsClient.DeleteCustomLivePoolSchedule.
+type BackgroundJobsClientDeleteCustomLivePoolScheduleResponse struct {
+	// placeholder for future response values
+}
+
+// BackgroundJobsClientGetCustomLivePoolScheduleResponse contains the response from method BackgroundJobsClient.GetCustomLivePoolSchedule.
+type BackgroundJobsClientGetCustomLivePoolScheduleResponse struct {
+	// A custom live pool schedule for an environment.
+	CustomLivePoolSchedule
+}
+
+// BackgroundJobsClientListCustomLivePoolSchedulesResponse contains the response from method BackgroundJobsClient.NewListCustomLivePoolSchedulesPager.
+type BackgroundJobsClientListCustomLivePoolSchedulesResponse struct {
+	// A list of custom live pool schedules for an environment.
+	CustomLivePoolSchedules
+}
+
+// BackgroundJobsClientRunOnDemandCustomLivePoolResponse contains the response from method BackgroundJobsClient.RunOnDemandCustomLivePool.
+type BackgroundJobsClientRunOnDemandCustomLivePoolResponse struct {
+	// placeholder for future response values
+}
+
+// BackgroundJobsClientUpdateCustomLivePoolScheduleResponse contains the response from method BackgroundJobsClient.UpdateCustomLivePoolSchedule.
+type BackgroundJobsClientUpdateCustomLivePoolScheduleResponse struct {
+	// A custom live pool schedule for an environment.
+	CustomLivePoolSchedule
+}
+
 // ItemsClientCancelPublishEnvironmentResponse contains the response from method ItemsClient.CancelPublishEnvironment.
 type ItemsClientCancelPublishEnvironmentResponse struct {
 	// Environment properties.

@@ -47,10 +47,34 @@ func NewClientFactoryWithClient(client fabric.Client) *ClientFactory {
 	}
 }
 
+// NewAssetsClient creates a new instance of AssetsClient.
+func (c *ClientFactory) NewAssetsClient() *AssetsClient {
+	return &AssetsClient{
+		internal: c.internal.WithClientName("share.AssetsClient"),
+		endpoint: c.endpoint,
+	}
+}
+
 // NewItemsClient creates a new instance of ItemsClient.
 func (c *ClientFactory) NewItemsClient() *ItemsClient {
 	return &ItemsClient{
 		internal: c.internal.WithClientName("share.ItemsClient"),
+		endpoint: c.endpoint,
+	}
+}
+
+// NewPoliciesClient creates a new instance of PoliciesClient.
+func (c *ClientFactory) NewPoliciesClient() *PoliciesClient {
+	return &PoliciesClient{
+		internal: c.internal.WithClientName("share.PoliciesClient"),
+		endpoint: c.endpoint,
+	}
+}
+
+// NewRecipientsClient creates a new instance of RecipientsClient.
+func (c *ClientFactory) NewRecipientsClient() *RecipientsClient {
+	return &RecipientsClient{
+		internal: c.internal.WithClientName("share.RecipientsClient"),
 		endpoint: c.endpoint,
 	}
 }

@@ -51,6 +51,27 @@ func (e *EntireTenantPrincipal) GetPrincipal() *Principal {
 	}
 }
 
+// ExpirationPolicy - An expiration policy for a Share Subscription.
+type ExpirationPolicy struct {
+	// READ-ONLY; The point in time, strictly in the future, at which the caller's access to the shared content ends, in UTC,
+	// using the YYYY-MM-DDTHH:mm:ssZ format.
+	ExpirationDateTime *string
+
+	// READ-ONLY; The policy ID.
+	ID *string
+
+	// READ-ONLY; The policy type.
+	Type *PolicyType
+}
+
+// GetPolicy implements the PolicyClassification interface for type ExpirationPolicy.
+func (e *ExpirationPolicy) GetPolicy() *Policy {
+	return &Policy{
+		ID:   e.ID,
+		Type: e.Type,
+	}
+}
+
 // GroupPrincipal - Represents a security group.
 type GroupPrincipal struct {
 	// REQUIRED; The principal's ID.
@@ -81,6 +102,52 @@ type GroupPrincipalGroupDetails struct {
 	GroupType *GroupType
 }
 
+// ItemReference - An item reference object.
+type ItemReference struct {
+	// REQUIRED; The item reference type.
+	ReferenceType *ItemReferenceType
+}
+
+// GetItemReference implements the ItemReferenceClassification interface for type ItemReference.
+func (i *ItemReference) GetItemReference() *ItemReference { return i }
+
+// ItemReferenceByID - An item reference by ID object.
+type ItemReferenceByID struct {
+	// REQUIRED; The ID of the item.
+	ItemID *string
+
+	// REQUIRED; The item reference type.
+	ReferenceType *ItemReferenceType
+
+	// REQUIRED; The workspace ID of the item.
+	WorkspaceID *string
+}
+
+// GetItemReference implements the ItemReferenceClassification interface for type ItemReferenceByID.
+func (i *ItemReferenceByID) GetItemReference() *ItemReference {
+	return &ItemReference{
+		ReferenceType: i.ReferenceType,
+	}
+}
+
+// ItemReferenceByVariable - An item reference by variable.
+type ItemReferenceByVariable struct {
+	// REQUIRED; The item reference type.
+	ReferenceType *ItemReferenceType
+
+	// REQUIRED; A variable reference string that specifies the Variable Library and the variable name inside it. Format: $(/**/_VarLibrary_/_VarName_)
+	// for a Variable Library named VarLibrary and a variable named
+	// VarName.
+	VariableReference *string
+}
+
+// GetItemReference implements the ItemReferenceClassification interface for type ItemReferenceByVariable.
+func (i *ItemReferenceByVariable) GetItemReference() *ItemReference {
+	return &ItemReference{
+		ReferenceType: i.ReferenceType,
+	}
+}
+
 // ItemTag - Represents a tag applied on an item.
 type ItemTag struct {
 	// REQUIRED; The name of the tag.
@@ -89,6 +156,18 @@ type ItemTag struct {
 	// REQUIRED; The tag ID.
 	ID *string
 }
+
+// Policy - A governance policy for a Share Subscription.
+type Policy struct {
+	// READ-ONLY; The policy ID.
+	ID *string
+
+	// READ-ONLY; The policy type.
+	Type *PolicyType
+}
+
+// GetPolicy implements the PolicyClassification interface for type Policy.
+func (p *Policy) GetPolicy() *Policy { return p }
 
 // Principal - Represents an identity or a Microsoft Entra group.
 type Principal struct {
@@ -130,6 +209,46 @@ type Properties struct {
 	// READ-ONLY; The zero-padded producer content version that the subscription last synchronized. The value is null until the
 	// first synchronization.
 	ShareVersion *string
+}
+
+// ProvisionedShareAsset - An asset provisioned for a Share Subscription.
+type ProvisionedShareAsset struct {
+	// READ-ONLY; The date and time when the asset was added to the subscription, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	AddedDateTime *string
+
+	// READ-ONLY; The consumer-side display name of the provisioned item, which may include a uniqueness suffix when it conflicts
+	// with an existing item in the caller's workspace.
+	DisplayName *string
+
+	// READ-ONLY; The consumer-side Fabric item created in the caller's workspace.
+	Item ItemReferenceClassification
+
+	// READ-ONLY; The Fabric item type of the provisioned item.
+	ItemType *ItemType
+}
+
+// ProvisionedShareAssets - A list of assets provisioned for a Share Subscription.
+type ProvisionedShareAssets struct {
+	// READ-ONLY; A list of assets provisioned for a Share Subscription.
+	Value []ProvisionedShareAsset
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
+}
+
+// ProvisionedSharePolicies - A list of policies provisioned for a Share Subscription.
+type ProvisionedSharePolicies struct {
+	// READ-ONLY; A list of policies provisioned for a Share Subscription.
+	Value []PolicyClassification
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
 }
 
 // SensitivityLabel - Represents a sensitivity label applied to an item.

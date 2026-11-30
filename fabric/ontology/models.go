@@ -6,6 +6,20 @@
 
 package ontology
 
+import "time"
+
+// CreateItemVersionRequest - The request payload for creating an item version.
+type CreateItemVersionRequest struct {
+	// REQUIRED; The display name of the version. The name does not need to be unique.
+	DisplayName *string
+
+	// The source creating the version. The default value is Manual.
+	CreationSource *ItemVersionCreationSource
+
+	// The description of the version.
+	Description *string
+}
+
 // CreateOntologyRequest - Create ontology request payload.
 type CreateOntologyRequest struct {
 	// REQUIRED; The ontology display name. The display name must follow naming rules according to item type i.e., It should start
@@ -111,6 +125,39 @@ type ItemTag struct {
 	ID *string
 }
 
+// ItemVersion - An item version object.
+type ItemVersion struct {
+	// REQUIRED; The source that created the version.
+	CreationSource *ItemVersionCreationSource
+
+	// REQUIRED; The display name of the version.
+	DisplayName *string
+
+	// READ-ONLY; The version ID.
+	ID *string
+
+	// The description of the version.
+	Description *string
+
+	// READ-ONLY; The identity that created the version.
+	CreatedBy PrincipalClassification
+
+	// READ-ONLY; The time when the version was captured, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	CreatedDateTime *time.Time
+}
+
+// ItemVersions - A list of item versions.
+type ItemVersions struct {
+	// READ-ONLY; A list of item versions in the current result page, ordered from newest to oldest.
+	Value []ItemVersion
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
+}
+
 // Ontologies - A list of ontologies.
 type Ontologies struct {
 	// REQUIRED; A list of ontologies.
@@ -180,6 +227,12 @@ type Properties struct {
 	// READ-ONLY; The resolved ontology generation (1 or 2). The value reflects the generation created, regardless of creation
 	// mode.
 	Generation *int32
+}
+
+// RestoreItemVersionRequest - The request payload for restoring an item version.
+type RestoreItemVersionRequest struct {
+	// The item-type-defined import options controlling how the stored definition is applied.
+	Options any
 }
 
 // SensitivityLabel - Represents a sensitivity label applied to an item.
@@ -256,6 +309,15 @@ func (s *ServicePrincipalProfilePrincipal) GetPrincipal() *Principal {
 type ServicePrincipalProfilePrincipalServicePrincipalProfileDetails struct {
 	// The service principal profile's parent principal.
 	ParentPrincipal PrincipalClassification
+}
+
+// UpdateItemVersionRequest - The request payload for updating an item version.
+type UpdateItemVersionRequest struct {
+	// The new description of the version.
+	Description *string
+
+	// The new display name of the version.
+	DisplayName *string
 }
 
 // UpdateOntologyDefinitionRequest - Update ontology public definition request payload.

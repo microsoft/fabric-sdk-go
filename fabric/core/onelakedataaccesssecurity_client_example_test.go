@@ -528,3 +528,140 @@ func ExampleOneLakeDataAccessSecurityClient_DeleteDataAccessRole() {
 		log.Fatalf("failed to finish the request: %v", err)
 	}
 }
+
+// Generated from example definition
+func ExampleOneLakeDataAccessSecurityClient_NewGetPrincipalAccessRecordsPager_getPrincipalAccessExampleWithExpandedTables() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := core.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	pager := clientFactory.NewOneLakeDataAccessSecurityClient().NewGetPrincipalAccessRecordsPager("cfafbeb1-8037-4d0c-896e-a46fb27ff222", "25bac802-080d-4f73-8a42-1b406eb1fceb", &core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions{PrincipalID: to.Ptr("8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77"),
+		RootPath:          to.Ptr("Tables"),
+		ExpandTables:      to.Ptr(true),
+		PageSize:          nil,
+		ContinuationToken: nil,
+		IfMatch:           nil,
+		IfNoneMatch:       nil,
+	})
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			log.Fatalf("failed to advance page: %v", err)
+		}
+		for _, v := range page.Value {
+			// You could use page here. We use blank identifier for just demo purposes.
+			_ = v
+		}
+		// If the HTTP response code is 200 as defined in example definition, your page structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+		// page.DataAccessRolePrincipalAccess = core.DataAccessRolePrincipalAccess{
+		// 	ContinuationToken: to.Ptr("eyJza2lwIjoyMDAwfQ=="),
+		// 	ContinuationURI: to.Ptr("https://api.fabric.microsoft.com/v1/workspaces/cfafbeb1-8037-4d0c-896e-a46fb27ff222/items/25bac802-080d-4f73-8a42-1b406eb1fceb/principalDataAccessRecords?principalId=8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77&rootPath=Tables&expandTables=true&continuationToken=eyJza2lwIjoyMDAwfQ%3D%3D"),
+		// 	Value: []core.OneLakePrincipalAccessBaseMetadataClassification{
+		// 		&core.OneLakePrincipalAccessExpandedTableMetadata{
+		// 			Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeExpandedTable),
+		// 			Path: to.Ptr("/Tables/dbo/dimension_customer"),
+		// 			Access: []string{
+		// 				"Read"},
+		// 				Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+		// 				ColumnConstraints: []core.OneLakePrincipalRolesMetadataColumn{
+		// 					{
+		// 						Name: to.Ptr("CustomerKey"),
+		// 						ColumnAction: []core.ColumnAction{
+		// 							core.ColumnActionRead},
+		// 							ColumnEffect: to.Ptr(core.ColumnEffectPermit),
+		// 					}},
+		// 					RowsConstraint: to.Ptr("SELECT * FROM [dbo].[dimension_customer] WHERE [CustomerKey] > 10"),
+		// 				},
+		// 				&core.OneLakePrincipalAccessExpandedTableMetadata{
+		// 					Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeExpandedTable),
+		// 					Path: to.Ptr("/Tables/dbo/dimension_employee"),
+		// 					Access: []string{
+		// 						"Read"},
+		// 						Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+		// 				}},
+		// 			}
+	}
+}
+
+// Generated from example definition
+func ExampleOneLakeDataAccessSecurityClient_NewGetPrincipalAccessRecordsPager_getPrincipalAccessExampleWithFoldersAndTables() {
+	cred, err := azidentity.NewDefaultAzureCredential(nil)
+	if err != nil {
+		log.Fatalf("failed to obtain a credential: %v", err)
+	}
+	ctx := context.Background()
+	clientFactory, err := core.NewClientFactory(cred, nil, nil)
+	if err != nil {
+		log.Fatalf("failed to create client: %v", err)
+	}
+	pager := clientFactory.NewOneLakeDataAccessSecurityClient().NewGetPrincipalAccessRecordsPager("cfafbeb1-8037-4d0c-896e-a46fb27ff222", "25bac802-080d-4f73-8a42-1b406eb1fceb", &core.OneLakeDataAccessSecurityClientGetPrincipalAccessRecordsOptions{PrincipalID: to.Ptr("8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77"),
+		RootPath:          to.Ptr("Tables"),
+		ExpandTables:      nil,
+		PageSize:          nil,
+		ContinuationToken: nil,
+		IfMatch:           nil,
+		IfNoneMatch:       nil,
+	})
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			log.Fatalf("failed to advance page: %v", err)
+		}
+		for _, v := range page.Value {
+			// You could use page here. We use blank identifier for just demo purposes.
+			_ = v
+		}
+		// If the HTTP response code is 200 as defined in example definition, your page structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
+		// page.DataAccessRolePrincipalAccess = core.DataAccessRolePrincipalAccess{
+		// 	Value: []core.OneLakePrincipalAccessBaseMetadataClassification{
+		// 		&core.OneLakePrincipalAccessTableMetadata{
+		// 			Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeTable),
+		// 			Path: to.Ptr("/Tables/db1"),
+		// 			Access: []string{
+		// 				"Read"},
+		// 				Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+		// 			},
+		// 			&core.OneLakePrincipalAccessTableMetadata{
+		// 				Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeTable),
+		// 				Path: to.Ptr("/Tables/db2"),
+		// 				Access: []string{
+		// 					"Read"},
+		// 					Effect: to.Ptr(core.OneLakePrincipalAccessEffectDeny),
+		// 				},
+		// 				&core.OneLakePrincipalAccessTableMetadata{
+		// 					Type: to.Ptr(core.OneLakePrincipalAccessObjectTypeTable),
+		// 					Path: to.Ptr("/Tables/dbo"),
+		// 					Access: []string{
+		// 						"Read"},
+		// 						Effect: to.Ptr(core.OneLakePrincipalAccessEffectPermit),
+		// 						Columns: []core.OneLakePrincipalAccessTableColumns{
+		// 							{
+		// 								ColumnConstraints: []core.OneLakePrincipalRolesMetadataColumn{
+		// 									{
+		// 										Name: to.Ptr("CustomerKey"),
+		// 										ColumnAction: []core.ColumnAction{
+		// 											core.ColumnActionRead},
+		// 											ColumnEffect: to.Ptr(core.ColumnEffectPermit),
+		// 										},
+		// 										{
+		// 											Name: to.Ptr("PostalCode"),
+		// 											ColumnAction: []core.ColumnAction{
+		// 												core.ColumnActionRead},
+		// 												ColumnEffect: to.Ptr(core.ColumnEffectPermit),
+		// 										}},
+		// 										TablePath: to.Ptr("/Tables/dbo/dimension_customer"),
+		// 								}},
+		// 								Rows: []core.OneLakePrincipalAccessRow{
+		// 									{
+		// 										RowsConstraint: to.Ptr("SELECT * FROM [dbo].[dimension_customer] WHERE [CustomerKey] > 10"),
+		// 										TablePath: to.Ptr("/Tables/dbo/dimension_customer"),
+		// 								}},
+		// 						}},
+		// 					}
+	}
+}

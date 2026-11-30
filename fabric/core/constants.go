@@ -386,6 +386,9 @@ type CatalogEntryType string
 const (
 	// CatalogEntryTypeFabricItem - A Fabric item catalog entry type.
 	CatalogEntryTypeFabricItem CatalogEntryType = "FabricItem"
+	// CatalogEntryTypeObject - An object catalog entry type. Currently tables inside a Fabric item; may be extended to more object
+	// kinds in the future.
+	CatalogEntryTypeObject CatalogEntryType = "Object"
 	// CatalogEntryTypeWorkspace - A workspace catalog entry type.
 	CatalogEntryTypeWorkspace CatalogEntryType = "Workspace"
 )
@@ -394,6 +397,7 @@ const (
 func PossibleCatalogEntryTypeValues() []CatalogEntryType {
 	return []CatalogEntryType{
 		CatalogEntryTypeFabricItem,
+		CatalogEntryTypeObject,
 		CatalogEntryTypeWorkspace,
 	}
 }
@@ -433,8 +437,8 @@ func PossibleColumnActionValues() []ColumnAction {
 	}
 }
 
-// ColumnEffect - The effect given to the columnNames. The only allowed value is Permit. Additional columnEffect types may
-// be added over time.
+// ColumnEffect - The effect given to the column. The only allowed value is Permit. Additional columnEffect types may be added
+// over time.
 type ColumnEffect string
 
 const (
@@ -1507,6 +1511,8 @@ const (
 	ItemTypeCopyJob ItemType = "CopyJob"
 	// ItemTypeCosmosDBDatabase - A Cosmos DB Database.
 	ItemTypeCosmosDBDatabase ItemType = "CosmosDBDatabase"
+	// ItemTypeCustomStreamConnector - A Custom Stream Connector item in Microsoft Fabric.
+	ItemTypeCustomStreamConnector ItemType = "CustomStreamConnector"
 	// ItemTypeDashboard - PowerBI dashboard.
 	ItemTypeDashboard ItemType = "Dashboard"
 	// ItemTypeDataAgent - A DataAgent.
@@ -1559,6 +1565,8 @@ const (
 	ItemTypeMirroredCatalog ItemType = "MirroredCatalog"
 	// ItemTypeMirroredDatabase - A mirrored database.
 	ItemTypeMirroredDatabase ItemType = "MirroredDatabase"
+	// ItemTypeMirroredOneLake - A mirrored OneLake item.
+	ItemTypeMirroredOneLake ItemType = "MirroredOneLake"
 	// ItemTypeMirroredWarehouse - A mirrored warehouse.
 	ItemTypeMirroredWarehouse ItemType = "MirroredWarehouse"
 	// ItemTypeMonitoring - A Monitoring item.
@@ -1579,8 +1587,12 @@ const (
 	ItemTypePaginatedReport ItemType = "PaginatedReport"
 	// ItemTypePlan - A plan.
 	ItemTypePlan ItemType = "Plan"
+	// ItemTypePlaybook - A Playbook.
+	ItemTypePlaybook ItemType = "Playbook"
 	// ItemTypePolicySet - A PolicySet.
 	ItemTypePolicySet ItemType = "PolicySet"
+	// ItemTypePostgreSQLDatabase - A PostgreSQL database item in Microsoft Fabric.
+	ItemTypePostgreSQLDatabase ItemType = "PostgreSQLDatabase"
 	// ItemTypeReflex - A Reflex.
 	ItemTypeReflex ItemType = "Reflex"
 	// ItemTypeReport - PowerBI report.
@@ -1618,6 +1630,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeAzureDatabricksStorage,
 		ItemTypeCopyJob,
 		ItemTypeCosmosDBDatabase,
+		ItemTypeCustomStreamConnector,
 		ItemTypeDashboard,
 		ItemTypeDataAgent,
 		ItemTypeDataBuildToolJob,
@@ -1644,6 +1657,7 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeMirroredAzureDatabricksCatalog,
 		ItemTypeMirroredCatalog,
 		ItemTypeMirroredDatabase,
+		ItemTypeMirroredOneLake,
 		ItemTypeMirroredWarehouse,
 		ItemTypeMonitoring,
 		ItemTypeMountedDataFactory,
@@ -1654,7 +1668,9 @@ func PossibleItemTypeValues() []ItemType {
 		ItemTypeOrgAppAudience,
 		ItemTypePaginatedReport,
 		ItemTypePlan,
+		ItemTypePlaybook,
 		ItemTypePolicySet,
+		ItemTypePostgreSQLDatabase,
 		ItemTypeReflex,
 		ItemTypeReport,
 		ItemTypeSQLDatabase,
@@ -1736,6 +1752,22 @@ func PossibleNetworkAccessRuleValues() []NetworkAccessRule {
 	}
 }
 
+// ObjectCatalogEntryType - The object kind reported on an object catalog entry. Additional ObjectCatalogEntryType types may
+// be added over time.
+type ObjectCatalogEntryType string
+
+const (
+	// ObjectCatalogEntryTypeTable - A table inside a Fabric item.
+	ObjectCatalogEntryTypeTable ObjectCatalogEntryType = "Table"
+)
+
+// PossibleObjectCatalogEntryTypeValues returns the possible values for the ObjectCatalogEntryType const type.
+func PossibleObjectCatalogEntryTypeValues() []ObjectCatalogEntryType {
+	return []ObjectCatalogEntryType{
+		ObjectCatalogEntryTypeTable,
+	}
+}
+
 // OccurrenceType - An enumerator that lists the day for triggering jobs. Additional types may be added over time.
 type OccurrenceType string
 
@@ -1810,6 +1842,47 @@ func PossibleOneLakeLifecyclePolicyStatusValues() []OneLakeLifecyclePolicyStatus
 	return []OneLakeLifecyclePolicyStatus{
 		OneLakeLifecyclePolicyStatusActive,
 		OneLakeLifecyclePolicyStatusInactive,
+	}
+}
+
+// OneLakePrincipalAccessEffect - The effect given to the item. Allowed values are Permit and Deny. Additional OneLake principal
+// access effect types may be added over time.
+type OneLakePrincipalAccessEffect string
+
+const (
+	// OneLakePrincipalAccessEffectDeny - The effect type is Deny.
+	OneLakePrincipalAccessEffectDeny OneLakePrincipalAccessEffect = "Deny"
+	// OneLakePrincipalAccessEffectPermit - The effect type is Permit.
+	OneLakePrincipalAccessEffectPermit OneLakePrincipalAccessEffect = "Permit"
+)
+
+// PossibleOneLakePrincipalAccessEffectValues returns the possible values for the OneLakePrincipalAccessEffect const type.
+func PossibleOneLakePrincipalAccessEffectValues() []OneLakePrincipalAccessEffect {
+	return []OneLakePrincipalAccessEffect{
+		OneLakePrincipalAccessEffectDeny,
+		OneLakePrincipalAccessEffectPermit,
+	}
+}
+
+// OneLakePrincipalAccessObjectType - The kind of path entry. Additional kinds may be added over time.
+type OneLakePrincipalAccessObjectType string
+
+const (
+	// OneLakePrincipalAccessObjectTypeExpandedTable - An individual table path entry that may carry row or column constraints.
+	OneLakePrincipalAccessObjectTypeExpandedTable OneLakePrincipalAccessObjectType = "ExpandedTable"
+	// OneLakePrincipalAccessObjectTypeFolder - A folder path entry.
+	OneLakePrincipalAccessObjectTypeFolder OneLakePrincipalAccessObjectType = "Folder"
+	// OneLakePrincipalAccessObjectTypeTable - A table path entry (possibly covering multiple tables), which may carry column
+	// and row constraints grouped by table path.
+	OneLakePrincipalAccessObjectTypeTable OneLakePrincipalAccessObjectType = "Table"
+)
+
+// PossibleOneLakePrincipalAccessObjectTypeValues returns the possible values for the OneLakePrincipalAccessObjectType const type.
+func PossibleOneLakePrincipalAccessObjectTypeValues() []OneLakePrincipalAccessObjectType {
+	return []OneLakePrincipalAccessObjectType{
+		OneLakePrincipalAccessObjectTypeExpandedTable,
+		OneLakePrincipalAccessObjectTypeFolder,
+		OneLakePrincipalAccessObjectTypeTable,
 	}
 }
 

@@ -12,8 +12,19 @@ type ItemsClientCreateOntologyResponse struct {
 	Ontology
 }
 
+// ItemsClientCreateOntologyVersionBetaResponse contains the response from method ItemsClient.BeginCreateOntologyVersionBeta.
+type ItemsClientCreateOntologyVersionBetaResponse struct {
+	// An item version object.
+	ItemVersion
+}
+
 // ItemsClientDeleteOntologyResponse contains the response from method ItemsClient.DeleteOntology.
 type ItemsClientDeleteOntologyResponse struct {
+	// placeholder for future response values
+}
+
+// ItemsClientDeleteOntologyVersionBetaResponse contains the response from method ItemsClient.DeleteOntologyVersionBeta.
+type ItemsClientDeleteOntologyVersionBetaResponse struct {
 	// placeholder for future response values
 }
 
@@ -29,10 +40,27 @@ type ItemsClientGetOntologyResponse struct {
 	Ontology
 }
 
+// ItemsClientGetOntologyVersionBetaResponse contains the response from method ItemsClient.GetOntologyVersionBeta.
+type ItemsClientGetOntologyVersionBetaResponse struct {
+	// An item version object.
+	ItemVersion
+}
+
 // ItemsClientListOntologiesResponse contains the response from method ItemsClient.NewListOntologiesPager.
 type ItemsClientListOntologiesResponse struct {
 	// A list of ontologies.
 	Ontologies
+}
+
+// ItemsClientListOntologyVersionsBetaResponse contains the response from method ItemsClient.NewListOntologyVersionsBetaPager.
+type ItemsClientListOntologyVersionsBetaResponse struct {
+	// A list of item versions.
+	ItemVersions
+}
+
+// ItemsClientRestoreOntologyVersionBetaResponse contains the response from method ItemsClient.BeginRestoreOntologyVersionBeta.
+type ItemsClientRestoreOntologyVersionBetaResponse struct {
+	// placeholder for future response values
 }
 
 // ItemsClientUpdateOntologyDefinitionResponse contains the response from method ItemsClient.BeginUpdateOntologyDefinition.
@@ -44,4 +72,10 @@ type ItemsClientUpdateOntologyDefinitionResponse struct {
 type ItemsClientUpdateOntologyResponse struct {
 	// An ontology object.
 	Ontology
+}
+
+// ItemsClientUpdateOntologyVersionBetaResponse contains the response from method ItemsClient.UpdateOntologyVersionBeta.
+type ItemsClientUpdateOntologyVersionBetaResponse struct {
+	// An item version object.
+	ItemVersion
 }

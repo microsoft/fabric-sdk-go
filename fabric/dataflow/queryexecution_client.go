@@ -34,7 +34,7 @@ type QueryExecutionClient struct {
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 // PERMISSIONS The caller must have execute permissions for the dataflow.
 // REQUIRED DELEGATED SCOPES Dataflow.Execute.All or Item.Execute.All.
-// LIMITATIONS Queries can run for a maximum of 90 seconds.
+// LIMITATIONS Queries can run for a maximum of 230 seconds.
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
 // listed in this section.
 // | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
@@ -69,7 +69,7 @@ func (client *QueryExecutionClient) BeginExecuteQuery(ctx context.Context, works
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 // PERMISSIONS The caller must have execute permissions for the dataflow.
 // REQUIRED DELEGATED SCOPES Dataflow.Execute.All or Item.Execute.All.
-// LIMITATIONS Queries can run for a maximum of 90 seconds.
+// LIMITATIONS Queries can run for a maximum of 230 seconds.
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
 // listed in this section.
 // | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
@@ -147,7 +147,7 @@ func (client *QueryExecutionClient) executeQueryCreateRequest(ctx context.Contex
 //
 // REQUIRED DELEGATED SCOPES Dataflow.Execute.All or Item.Execute.All.
 //
-// LIMITATIONS Queries can run for a maximum of 90 seconds.
+// LIMITATIONS Queries can run for a maximum of 230 seconds.
 //
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
 //

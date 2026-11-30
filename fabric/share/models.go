@@ -6,6 +6,63 @@
 
 package share
 
+// AddShareAssetsRequest - The request payload for adding assets to a share.
+type AddShareAssetsRequest struct {
+	// REQUIRED; The assets to add to the share.
+	Assets []AssetForCreation
+}
+
+// AddSharePoliciesRequest - The request payload for adding policies to a share.
+type AddSharePoliciesRequest struct {
+	// REQUIRED; The policies to add to the share.
+	SharePolicies []PolicyForCreationClassification
+}
+
+// AddShareRecipientsRequest - The request payload for adding recipients to a share.
+type AddShareRecipientsRequest struct {
+	// REQUIRED; The recipient identities to add.
+	Recipients []RecipientIdentityClassification
+}
+
+// Asset - An asset included in a share.
+type Asset struct {
+	// READ-ONLY; The date and time when the asset was added, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	AddedDateTime *string
+
+	// READ-ONLY; The resolved display name of the shared Fabric item.
+	DisplayName *string
+
+	// READ-ONLY; A reference to the shared Fabric item.
+	Item ItemReferenceClassification
+
+	// READ-ONLY; The resolved type of the shared Fabric item.
+	ItemType *ItemType
+
+	// READ-ONLY; The representation in which the asset is shared.
+	ShareAs *AsType
+}
+
+// AssetForCreation - An asset to add to a share.
+type AssetForCreation struct {
+	// REQUIRED; A reference to the Fabric item to share. The item must be in the share's workspace.
+	Item *ItemReferenceByID
+
+	// The representation in which to share the asset. The default is Self.
+	ShareAs *AsType
+}
+
+// Assets - A list of share assets.
+type Assets struct {
+	// READ-ONLY; A list of share assets.
+	Value []Asset
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
+}
+
 // CreateShareRequest - The request payload for creating a share.
 type CreateShareRequest struct {
 	// REQUIRED; The share display name.
@@ -70,6 +127,48 @@ func (e *EntireTenantPrincipal) GetPrincipal() *Principal {
 	}
 }
 
+// ExpirationPolicy - A share expiration policy.
+type ExpirationPolicy struct {
+	// READ-ONLY; The system-assigned policy ID.
+	ID *string
+
+	// READ-ONLY; The expiration policy properties.
+	Properties *ExpirationPolicyProperties
+
+	// READ-ONLY; The policy type.
+	Type *PolicyType
+}
+
+// GetPolicy implements the PolicyClassification interface for type ExpirationPolicy.
+func (e *ExpirationPolicy) GetPolicy() *Policy {
+	return &Policy{
+		ID:   e.ID,
+		Type: e.Type,
+	}
+}
+
+// ExpirationPolicyForCreation - A share expiration policy to add to a share.
+type ExpirationPolicyForCreation struct {
+	// REQUIRED; The expiration policy properties.
+	Properties *ExpirationPolicyProperties
+
+	// REQUIRED; The policy type.
+	Type *PolicyType
+}
+
+// GetPolicyForCreation implements the PolicyForCreationClassification interface for type ExpirationPolicyForCreation.
+func (e *ExpirationPolicyForCreation) GetPolicyForCreation() *PolicyForCreation {
+	return &PolicyForCreation{
+		Type: e.Type,
+	}
+}
+
+// ExpirationPolicyProperties - The properties of a share expiration policy.
+type ExpirationPolicyProperties struct {
+	// REQUIRED; The expiration date and time for the share, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	ExpirationDateTime *string
+}
+
 // GroupPrincipal - Represents a security group.
 type GroupPrincipal struct {
 	// REQUIRED; The principal's ID.
@@ -100,6 +199,64 @@ type GroupPrincipalGroupDetails struct {
 	GroupType *GroupType
 }
 
+// InitializeShareRequest - The request payload for initializing a share.
+type InitializeShareRequest struct {
+	// REQUIRED; The assets with which to initialize the share.
+	Assets []AssetForCreation
+
+	// REQUIRED; The recipients with which to initialize the share.
+	Recipients []RecipientIdentityClassification
+
+	// The optional policies with which to initialize the share.
+	SharePolicies []PolicyForCreationClassification
+}
+
+// ItemReference - An item reference object.
+type ItemReference struct {
+	// REQUIRED; The item reference type.
+	ReferenceType *ItemReferenceType
+}
+
+// GetItemReference implements the ItemReferenceClassification interface for type ItemReference.
+func (i *ItemReference) GetItemReference() *ItemReference { return i }
+
+// ItemReferenceByID - An item reference by ID object.
+type ItemReferenceByID struct {
+	// REQUIRED; The ID of the item.
+	ItemID *string
+
+	// REQUIRED; The item reference type.
+	ReferenceType *ItemReferenceType
+
+	// REQUIRED; The workspace ID of the item.
+	WorkspaceID *string
+}
+
+// GetItemReference implements the ItemReferenceClassification interface for type ItemReferenceByID.
+func (i *ItemReferenceByID) GetItemReference() *ItemReference {
+	return &ItemReference{
+		ReferenceType: i.ReferenceType,
+	}
+}
+
+// ItemReferenceByVariable - An item reference by variable.
+type ItemReferenceByVariable struct {
+	// REQUIRED; The item reference type.
+	ReferenceType *ItemReferenceType
+
+	// REQUIRED; A variable reference string that specifies the Variable Library and the variable name inside it. Format: $(/**/_VarLibrary_/_VarName_)
+	// for a Variable Library named VarLibrary and a variable named
+	// VarName.
+	VariableReference *string
+}
+
+// GetItemReference implements the ItemReferenceClassification interface for type ItemReferenceByVariable.
+func (i *ItemReferenceByVariable) GetItemReference() *ItemReference {
+	return &ItemReference{
+		ReferenceType: i.ReferenceType,
+	}
+}
+
 // ItemTag - Represents a tag applied on an item.
 type ItemTag struct {
 	// REQUIRED; The name of the tag.
@@ -107,6 +264,75 @@ type ItemTag struct {
 
 	// REQUIRED; The tag ID.
 	ID *string
+}
+
+// Policies - A list of share policies.
+type Policies struct {
+	// READ-ONLY; A list of share policies.
+	Value []PolicyClassification
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
+}
+
+// Policy - A policy governing a share.
+type Policy struct {
+	// READ-ONLY; The system-assigned policy ID.
+	ID *string
+
+	// READ-ONLY; The policy type.
+	Type *PolicyType
+}
+
+// GetPolicy implements the PolicyClassification interface for type Policy.
+func (p *Policy) GetPolicy() *Policy { return p }
+
+// PolicyForCreation - A policy to add to a share.
+type PolicyForCreation struct {
+	// REQUIRED; The policy type.
+	Type *PolicyType
+}
+
+// GetPolicyForCreation implements the PolicyForCreationClassification interface for type PolicyForCreation.
+func (p *PolicyForCreation) GetPolicyForCreation() *PolicyForCreation { return p }
+
+// Preview - A recipient's preview of a share.
+type Preview struct {
+	// READ-ONLY; The items included in the share.
+	Items []PreviewItem
+
+	// READ-ONLY; The producer tenant details.
+	ProducerTenantDetails *ProducerTenantDetails
+
+	// READ-ONLY; The recipient identity matched to the caller.
+	Recipient RecipientIdentityClassification
+
+	// READ-ONLY; The producer share ID.
+	ShareID *string
+
+	// READ-ONLY; The policies attached to the share.
+	SharePolicies []PolicyClassification
+
+	// READ-ONLY; The date and time when the share was shared with the recipient, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	SharedDateTime *string
+}
+
+// PreviewItem - An item included in a share preview.
+type PreviewItem struct {
+	// READ-ONLY; The display name of the shared Fabric item.
+	DisplayName *string
+
+	// READ-ONLY; A reference to the shared Fabric item.
+	Item ItemReferenceClassification
+
+	// READ-ONLY; The type of the shared Fabric item.
+	ItemType *ItemType
+
+	// READ-ONLY; The representation in which the asset is shared.
+	ShareAs *AsType
 }
 
 // Principal - Represents an identity or a Microsoft Entra group.
@@ -124,6 +350,18 @@ type Principal struct {
 // GetPrincipal implements the PrincipalClassification interface for type Principal.
 func (p *Principal) GetPrincipal() *Principal { return p }
 
+// ProducerTenantDetails - The producer tenant details for a share.
+type ProducerTenantDetails struct {
+	// READ-ONLY; The producer tenant display name.
+	DisplayName *string
+
+	// READ-ONLY; The producer tenant ID.
+	TenantID *string
+
+	// READ-ONLY; The producer tenant verified domain name.
+	VerifiedDomainName *string
+}
+
 // Properties - The system-generated share properties.
 type Properties struct {
 	// READ-ONLY; The current status of the share. Additional ShareStatus values may be added over time.
@@ -137,6 +375,61 @@ type Properties struct {
 	// READ-ONLY; The service-generated invitation URL. This property is available once the share has content and may be omitted
 	// for a newly created empty share.
 	InvitationURL *string
+}
+
+// Recipient - A recipient of a share.
+type Recipient struct {
+	// READ-ONLY; The date and time when the recipient was added, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	AddedDateTime *string
+
+	// READ-ONLY; The recipient's invitation acceptance status.
+	InvitationAcceptanceStatus *InvitationAcceptanceStatus
+
+	// READ-ONLY; The recipient identity.
+	Recipient RecipientIdentityClassification
+
+	// READ-ONLY; The date and time when the recipient accepted the invitation, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	// Omitted until the invitation is accepted.
+	InvitationAcceptedDateTime *string
+}
+
+// RecipientIdentity - The identity of a share recipient.
+type RecipientIdentity struct {
+	// REQUIRED; The share recipient type.
+	Type *RecipientType
+}
+
+// GetRecipientIdentity implements the RecipientIdentityClassification interface for type RecipientIdentity.
+func (r *RecipientIdentity) GetRecipientIdentity() *RecipientIdentity { return r }
+
+// Recipients - A list of share recipients.
+type Recipients struct {
+	// READ-ONLY; A list of share recipients.
+	Value []Recipient
+
+	// The token for the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationToken *string
+
+	// The URI of the next result set batch. If there are no more records, it's removed from the response.
+	ContinuationURI *string
+}
+
+// RemoveShareAssetsRequest - The request payload for removing assets from a share.
+type RemoveShareAssetsRequest struct {
+	// REQUIRED; The item references for the assets to remove.
+	Items []ItemReferenceByID
+}
+
+// RemoveSharePoliciesRequest - The request payload for removing policies from a share.
+type RemoveSharePoliciesRequest struct {
+	// REQUIRED; The policy IDs to remove.
+	SharePolicyIDs []string
+}
+
+// RemoveShareRecipientsRequest - The request payload for removing recipients from a share.
+type RemoveShareRecipientsRequest struct {
+	// REQUIRED; The recipient identities to remove.
+	Recipients []RecipientIdentityClassification
 }
 
 // SensitivityLabel - Represents a sensitivity label applied to an item.
@@ -215,6 +508,25 @@ type ServicePrincipalProfilePrincipalServicePrincipalProfileDetails struct {
 	ParentPrincipal PrincipalClassification
 }
 
+// ServicePrincipalRecipient - A service principal recipient identified by principal ID and tenant ID.
+type ServicePrincipalRecipient struct {
+	// REQUIRED; The object ID of the service principal.
+	PrincipalID *string
+
+	// REQUIRED; The service principal's home tenant ID.
+	TenantID *string
+
+	// REQUIRED; The share recipient type.
+	Type *RecipientType
+}
+
+// GetRecipientIdentity implements the RecipientIdentityClassification interface for type ServicePrincipalRecipient.
+func (s *ServicePrincipalRecipient) GetRecipientIdentity() *RecipientIdentity {
+	return &RecipientIdentity{
+		Type: s.Type,
+	}
+}
+
 // Share - A share object.
 type Share struct {
 	// REQUIRED; The item type.
@@ -270,6 +582,38 @@ type UpdateShareDefinitionRequest struct {
 	Definition *Definition
 }
 
+// UpdateShareExpirationPolicyRequest - The request payload for updating a share expiration policy.
+type UpdateShareExpirationPolicyRequest struct {
+	// REQUIRED; The policy ID. This value must match the policy ID in the request path.
+	ID *string
+
+	// REQUIRED; The full explicit payload of the mutable expiration policy properties.
+	Properties *ExpirationPolicyProperties
+
+	// REQUIRED; The policy type. This value must match the existing policy type.
+	Type *PolicyType
+}
+
+// GetUpdateSharePolicyRequest implements the UpdateSharePolicyRequestClassification interface for type UpdateShareExpirationPolicyRequest.
+func (u *UpdateShareExpirationPolicyRequest) GetUpdateSharePolicyRequest() *UpdateSharePolicyRequest {
+	return &UpdateSharePolicyRequest{
+		ID:   u.ID,
+		Type: u.Type,
+	}
+}
+
+// UpdateSharePolicyRequest - The request payload for updating a share policy.
+type UpdateSharePolicyRequest struct {
+	// REQUIRED; The policy ID. This value must match the policy ID in the request path.
+	ID *string
+
+	// REQUIRED; The policy type. This value must match the existing policy type.
+	Type *PolicyType
+}
+
+// GetUpdateSharePolicyRequest implements the UpdateSharePolicyRequestClassification interface for type UpdateSharePolicyRequest.
+func (u *UpdateSharePolicyRequest) GetUpdateSharePolicyRequest() *UpdateSharePolicyRequest { return u }
+
 // UpdateShareRequest - The request payload for updating a share.
 type UpdateShareRequest struct {
 	// The share description. Maximum length is 256 characters.
@@ -310,4 +654,26 @@ func (u *UserPrincipal) GetPrincipal() *Principal {
 type UserPrincipalUserDetails struct {
 	// READ-ONLY; The user principal name.
 	UserPrincipalName *string
+}
+
+// UserRecipient - A user recipient identified by either a user principal name or an email address.
+type UserRecipient struct {
+	// REQUIRED; The share recipient type.
+	Type *RecipientType
+
+	// The recipient's email address. Supply either this property or userPrincipalName, but not both.
+	Email *string
+
+	// The recipient's home tenant ID.
+	TenantID *string
+
+	// The recipient's Microsoft Entra user principal name. Supply either this property or email, but not both.
+	UserPrincipalName *string
+}
+
+// GetRecipientIdentity implements the RecipientIdentityClassification interface for type UserRecipient.
+func (u *UserRecipient) GetRecipientIdentity() *RecipientIdentity {
+	return &RecipientIdentity{
+		Type: u.Type,
+	}
 }
