@@ -47,6 +47,14 @@ func NewClientFactoryWithClient(client fabric.Client) *ClientFactory {
 	}
 }
 
+// NewComputeSettingsClient creates a new instance of ComputeSettingsClient.
+func (c *ClientFactory) NewComputeSettingsClient() *ComputeSettingsClient {
+	return &ComputeSettingsClient{
+		internal: c.internal.WithClientName("sqldatabase.ComputeSettingsClient"),
+		endpoint: c.endpoint,
+	}
+}
+
 // NewItemsClient creates a new instance of ItemsClient.
 func (c *ClientFactory) NewItemsClient() *ItemsClient {
 	return &ItemsClient{

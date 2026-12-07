@@ -572,7 +572,7 @@ func (testsuite *FakeTestSuite) TestBackgroundJobs_RunOnDemandRefreshGraph() {
 		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
 		testsuite.Require().Equal(exampleGraphModelID, graphModelID)
 		resp = azfake.Responder[graphmodel.BackgroundJobsClientRunOnDemandRefreshGraphResponse]{}
-		resp.SetResponse(http.StatusOK, graphmodel.BackgroundJobsClientRunOnDemandRefreshGraphResponse{}, nil)
+		resp.SetResponse(http.StatusAccepted, graphmodel.BackgroundJobsClientRunOnDemandRefreshGraphResponse{}, nil)
 		return
 	}
 

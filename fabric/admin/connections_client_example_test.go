@@ -40,7 +40,7 @@ func ExampleConnectionsClient_NewListConnectionsPager() {
 		// If the HTTP response code is 200 as defined in example definition, your page structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
 		// page.ListConnectionsResponse = admin.ListConnectionsResponse{
 		// 	ContinuationToken: to.Ptr("LDEsMTAwMDAwLDA%3D"),
-		// 	ContinuationURI: to.Ptr("https://api.fabric.microsoft.com/v1/connections?continuationToken=LDEsMTAwMDAwLDA%3D"),
+		// 	ContinuationURI: to.Ptr("https://api.fabric.microsoft.com/v1/admin/connections?continuationToken=LDEsMTAwMDAwLDA%3D"),
 		// 	Value: []admin.ConnectionClassification{
 		// 		&admin.ShareableCloudConnection{
 		// 			ConnectionDetails: &admin.ListConnectionDetails{

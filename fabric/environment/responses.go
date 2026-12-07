@@ -170,8 +170,8 @@ type StagingClientGetSparkComputeResponse struct {
 	SparkCompute
 }
 
-// StagingClientImportExternalLibrariesResponse contains the response from method StagingClient.ImportExternalLibraries.
-type StagingClientImportExternalLibrariesResponse struct {
+// StagingClientImportExternalLibrariesWithBinaryResponse contains the response from method StagingClient.ImportExternalLibrariesWithBinary.
+type StagingClientImportExternalLibrariesWithBinaryResponse struct {
 	// placeholder for future response values
 }
 
@@ -207,7 +207,7 @@ type StagingClientUploadCustomLibraryBetaResponse struct {
 	// placeholder for future response values
 }
 
-// StagingClientUploadCustomLibraryResponse contains the response from method StagingClient.UploadCustomLibrary.
-type StagingClientUploadCustomLibraryResponse struct {
+// StagingClientUploadCustomLibraryWithBinaryResponse contains the response from method StagingClient.UploadCustomLibraryWithBinary.
+type StagingClientUploadCustomLibraryWithBinaryResponse struct {
 	// placeholder for future response values
 }

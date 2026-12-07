@@ -44,6 +44,15 @@ type AuditSettingsUpdate struct {
 	State *SQLAuditSettingsState
 }
 
+// ComputeSettings - The compute settings for a SQL database.
+type ComputeSettings struct {
+	// READ-ONLY; The current maximum vCore ceiling that is fully enforced across the SQL database compute components.
+	MaxVCores *int32
+
+	// READ-ONLY; The non-empty list of maximum vCore target values supported by this SQL database.
+	SupportedMaxVCores []int32
+}
+
 // CreateSQLDatabaseRequest - Create SQL database request payload.
 type CreateSQLDatabaseRequest struct {
 	// REQUIRED; The SQL database display name. The display name must follow naming rules according to item type.
@@ -268,6 +277,13 @@ type PublicDefinitionPart struct {
 
 	// The payload type.
 	PayloadType *PayloadType
+}
+
+// ResizeSQLDatabaseComputeRequest - The request payload for resizing SQL database compute.
+type ResizeSQLDatabaseComputeRequest struct {
+	// REQUIRED; The target maximum vCore ceiling, which must be one of the values returned in supportedMaxVCores for the SQL
+	// database.
+	MaxVCores *int32
 }
 
 // RestorableDeletedSQLDatabase - A restorable deleted SQL database object.

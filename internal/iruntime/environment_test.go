@@ -32,6 +32,12 @@ func TestResolveEnvironment(t *testing.T) {
 			endpoint:    "https://highapi.fabric.microsoft.us",
 			audience:    "https://high.analysis.usgovcloudapi.net/powerbi/api",
 		},
+		{
+			name:        "Bleu",
+			environment: EnvironmentBleu,
+			endpoint:    "https://api.fabric.sovcloud-api.fr",
+			audience:    "https://analysis.sovcloud-api.fr/powerbi/api",
+		},
 	}
 
 	for _, test := range tests {
@@ -68,7 +74,7 @@ func TestServiceClientRejectsInvalidConfiguration(t *testing.T) {
 	}{
 		{
 			name:    "unsupported environment value",
-			options: ClientOptions{Environment: Environment(2)},
+			options: ClientOptions{Environment: Environment(3)},
 			error:   "unsupported Fabric environment",
 		},
 		{

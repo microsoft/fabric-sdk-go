@@ -6,6 +6,19 @@
 
 package sqldatabase
 
+// ComputeSettingsClientBeginResizeComputeOptions contains the optional parameters for the ComputeSettingsClient.BeginResizeCompute
+// method.
+type ComputeSettingsClientBeginResizeComputeOptions struct {
+	// Resumes the long-running operation from the provided token.
+	ResumeToken string
+}
+
+// ComputeSettingsClientGetComputeSettingsOptions contains the optional parameters for the ComputeSettingsClient.GetComputeSettings
+// method.
+type ComputeSettingsClientGetComputeSettingsOptions struct {
+	// placeholder for future optional parameters
+}
+
 // ItemsClientBeginCreateSQLDatabaseOptions contains the optional parameters for the ItemsClient.BeginCreateSQLDatabase method.
 type ItemsClientBeginCreateSQLDatabaseOptions struct {
 	// Resumes the long-running operation from the provided token.

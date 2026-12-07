@@ -25,7 +25,7 @@ import (
 // BackgroundJobsServer is a fake server for instances of the graphmodel.BackgroundJobsClient type.
 type BackgroundJobsServer struct {
 	// RunOnDemandRefreshGraph is the fake for method BackgroundJobsClient.RunOnDemandRefreshGraph
-	// HTTP status codes to indicate success: http.StatusOK, http.StatusAccepted
+	// HTTP status codes to indicate success: http.StatusAccepted
 	RunOnDemandRefreshGraph func(ctx context.Context, workspaceID string, graphModelID string, options *graphmodel.BackgroundJobsClientRunOnDemandRefreshGraphOptions) (resp azfake.Responder[graphmodel.BackgroundJobsClientRunOnDemandRefreshGraphResponse], errResp azfake.ErrorResponder)
 }
 
@@ -111,8 +111,8 @@ func (b *BackgroundJobsServerTransport) dispatchRunOnDemandRefreshGraph(req *htt
 		return nil, respErr
 	}
 	respContent := server.GetResponseContent(respr)
-	if !contains([]int{http.StatusOK, http.StatusAccepted}, respContent.HTTPStatus) {
-		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK, http.StatusAccepted", respContent.HTTPStatus)}
+	if !contains([]int{http.StatusAccepted}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusAccepted", respContent.HTTPStatus)}
 	}
 	resp, err := server.NewResponse(respContent, req, nil)
 	if err != nil {

@@ -526,32 +526,6 @@ func (testsuite *FakeTestSuite) TestStaging_ListLibrariesBeta() {
 	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.LibrariesPreview))
 }
 
-func (testsuite *FakeTestSuite) TestStaging_UploadCustomLibrary() {
-	// From example
-	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
-		"example-id": {"Upload environment staging libraries example"},
-	})
-	var exampleWorkspaceID string
-	var exampleEnvironmentID string
-	var exampleLibraryName string
-	exampleWorkspaceID = "f089354e-8366-4e18-aea3-4cb4a3a50b48"
-	exampleEnvironmentID = "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87"
-	exampleLibraryName = "samplelibrary.jar"
-
-	testsuite.serverFactory.StagingServer.UploadCustomLibrary = func(ctx context.Context, workspaceID string, environmentID string, libraryName string, options *environment.StagingClientUploadCustomLibraryOptions) (resp azfake.Responder[environment.StagingClientUploadCustomLibraryResponse], errResp azfake.ErrorResponder) {
-		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
-		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
-		testsuite.Require().Equal(exampleLibraryName, libraryName)
-		resp = azfake.Responder[environment.StagingClientUploadCustomLibraryResponse]{}
-		resp.SetResponse(http.StatusOK, environment.StagingClientUploadCustomLibraryResponse{}, nil)
-		return
-	}
-
-	client := testsuite.clientFactory.NewStagingClient()
-	_, err = client.UploadCustomLibrary(ctx, exampleWorkspaceID, exampleEnvironmentID, exampleLibraryName, nil)
-	testsuite.Require().NoError(err, "Failed to get result for example ")
-}
-
 func (testsuite *FakeTestSuite) TestStaging_DeleteCustomLibrary() {
 	// From example
 	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
@@ -604,29 +578,6 @@ func (testsuite *FakeTestSuite) TestStaging_RemoveExternalLibrary() {
 
 	client := testsuite.clientFactory.NewStagingClient()
 	_, err = client.RemoveExternalLibrary(ctx, exampleWorkspaceID, exampleEnvironmentID, exampleRemoveExternalLibraryRequest, nil)
-	testsuite.Require().NoError(err, "Failed to get result for example ")
-}
-
-func (testsuite *FakeTestSuite) TestStaging_ImportExternalLibraries() {
-	// From example
-	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
-		"example-id": {"Upload environment staging external libraries example"},
-	})
-	var exampleWorkspaceID string
-	var exampleEnvironmentID string
-	exampleWorkspaceID = "f089354e-8366-4e18-aea3-4cb4a3a50b48"
-	exampleEnvironmentID = "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87"
-
-	testsuite.serverFactory.StagingServer.ImportExternalLibraries = func(ctx context.Context, workspaceID string, environmentID string, options *environment.StagingClientImportExternalLibrariesOptions) (resp azfake.Responder[environment.StagingClientImportExternalLibrariesResponse], errResp azfake.ErrorResponder) {
-		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
-		testsuite.Require().Equal(exampleEnvironmentID, environmentID)
-		resp = azfake.Responder[environment.StagingClientImportExternalLibrariesResponse]{}
-		resp.SetResponse(http.StatusOK, environment.StagingClientImportExternalLibrariesResponse{}, nil)
-		return
-	}
-
-	client := testsuite.clientFactory.NewStagingClient()
-	_, err = client.ImportExternalLibraries(ctx, exampleWorkspaceID, exampleEnvironmentID, nil)
 	testsuite.Require().NoError(err, "Failed to get result for example ")
 }
 

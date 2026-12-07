@@ -4751,25 +4751,28 @@ func (testsuite *FakeTestSuite) TestCapacities_ListCapacities() {
 	exampleRes := core.Capacities{
 		Value: []core.Capacity{
 			{
-				DisplayName: to.Ptr("F4 Capacity"),
-				ID:          to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
-				Region:      to.Ptr("West Central US"),
-				SKU:         to.Ptr("F4"),
-				State:       to.Ptr(core.CapacityStateActive),
+				AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f4Capacity"),
+				DisplayName:     to.Ptr("F4 Capacity"),
+				ID:              to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
+				Region:          to.Ptr("West Central US"),
+				SKU:             to.Ptr("F4"),
+				State:           to.Ptr(core.CapacityStateActive),
 			},
 			{
-				DisplayName: to.Ptr("F8 Capacity"),
-				ID:          to.Ptr("0b9a4952-b5e7-4a55-8739-3e7251a2fd43"),
-				Region:      to.Ptr("West Central US"),
-				SKU:         to.Ptr("F8"),
-				State:       to.Ptr(core.CapacityStateInactive),
+				AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f8Capacity"),
+				DisplayName:     to.Ptr("F8 Capacity"),
+				ID:              to.Ptr("0b9a4952-b5e7-4a55-8739-3e7251a2fd43"),
+				Region:          to.Ptr("West Central US"),
+				SKU:             to.Ptr("F8"),
+				State:           to.Ptr(core.CapacityStateInactive),
 			},
 			{
-				DisplayName: to.Ptr("F16 Capacity"),
-				ID:          to.Ptr("af196b7b-0bf8-4430-b383-ad48d14f4edf"),
-				Region:      to.Ptr("West Central US"),
-				SKU:         to.Ptr("F16"),
-				State:       to.Ptr(core.CapacityStateActive),
+				AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f16Capacity"),
+				DisplayName:     to.Ptr("F16 Capacity"),
+				ID:              to.Ptr("af196b7b-0bf8-4430-b383-ad48d14f4edf"),
+				Region:          to.Ptr("West Central US"),
+				SKU:             to.Ptr("F16"),
+				State:           to.Ptr(core.CapacityStateActive),
 			}},
 	}
 
@@ -4800,25 +4803,28 @@ func (testsuite *FakeTestSuite) TestCapacities_ListCapacities() {
 		ContinuationURI:   to.Ptr("https://api.fabric.microsoft.com/v1/capacities?continuationToken=LDEsMTAwMDAwLDA%3D"),
 		Value: []core.Capacity{
 			{
-				DisplayName: to.Ptr("F4 Capacity"),
-				ID:          to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
-				Region:      to.Ptr("West Central US"),
-				SKU:         to.Ptr("F4"),
-				State:       to.Ptr(core.CapacityStateActive),
+				AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f4Capacity"),
+				DisplayName:     to.Ptr("F4 Capacity"),
+				ID:              to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
+				Region:          to.Ptr("West Central US"),
+				SKU:             to.Ptr("F4"),
+				State:           to.Ptr(core.CapacityStateActive),
 			},
 			{
-				DisplayName: to.Ptr("F8 Capacity"),
-				ID:          to.Ptr("0b9a4952-b5e7-4a55-8739-3e7251a2fd43"),
-				Region:      to.Ptr("West Central US"),
-				SKU:         to.Ptr("F8"),
-				State:       to.Ptr(core.CapacityStateInactive),
+				AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f8Capacity"),
+				DisplayName:     to.Ptr("F8 Capacity"),
+				ID:              to.Ptr("0b9a4952-b5e7-4a55-8739-3e7251a2fd43"),
+				Region:          to.Ptr("West Central US"),
+				SKU:             to.Ptr("F8"),
+				State:           to.Ptr(core.CapacityStateInactive),
 			},
 			{
-				DisplayName: to.Ptr("F16 Capacity"),
-				ID:          to.Ptr("af196b7b-0bf8-4430-b383-ad48d14f4edf"),
-				Region:      to.Ptr("West Central US"),
-				SKU:         to.Ptr("F16"),
-				State:       to.Ptr(core.CapacityStateActive),
+				AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f16Capacity"),
+				DisplayName:     to.Ptr("F16 Capacity"),
+				ID:              to.Ptr("af196b7b-0bf8-4430-b383-ad48d14f4edf"),
+				Region:          to.Ptr("West Central US"),
+				SKU:             to.Ptr("F16"),
+				State:           to.Ptr(core.CapacityStateActive),
 			}},
 	}
 
@@ -4848,11 +4854,12 @@ func (testsuite *FakeTestSuite) TestCapacities_GetCapacity() {
 	exampleCapacityID = "96f3f0ff-4fe2-4712-b61b-05a456ba9357"
 
 	exampleRes := core.Capacity{
-		DisplayName: to.Ptr("F4 Capacity"),
-		ID:          to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
-		Region:      to.Ptr("West Central US"),
-		SKU:         to.Ptr("F4"),
-		State:       to.Ptr(core.CapacityStateActive),
+		AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/myCapacity"),
+		DisplayName:     to.Ptr("F4 Capacity"),
+		ID:              to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
+		Region:          to.Ptr("West Central US"),
+		SKU:             to.Ptr("F4"),
+		State:           to.Ptr(core.CapacityStateActive),
 	}
 
 	testsuite.serverFactory.CapacitiesServer.GetCapacity = func(ctx context.Context, capacityID string, options *core.CapacitiesClientGetCapacityOptions) (resp azfake.Responder[core.CapacitiesClientGetCapacityResponse], errResp azfake.ErrorResponder) {

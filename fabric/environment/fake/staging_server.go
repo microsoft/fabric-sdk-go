@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -50,9 +51,9 @@ type StagingServer struct {
 	// HTTP status codes to indicate success: http.StatusOK
 	GetSparkComputeBeta func(ctx context.Context, workspaceID string, environmentID string, beta bool, options *environment.StagingClientGetSparkComputeBetaOptions) (resp azfake.Responder[environment.StagingClientGetSparkComputeBetaResponse], errResp azfake.ErrorResponder)
 
-	// ImportExternalLibraries is the fake for method StagingClient.ImportExternalLibraries
+	// ImportExternalLibrariesWithBinary is the fake for method StagingClient.ImportExternalLibrariesWithBinary
 	// HTTP status codes to indicate success: http.StatusOK
-	ImportExternalLibraries func(ctx context.Context, workspaceID string, environmentID string, options *environment.StagingClientImportExternalLibrariesOptions) (resp azfake.Responder[environment.StagingClientImportExternalLibrariesResponse], errResp azfake.ErrorResponder)
+	ImportExternalLibrariesWithBinary func(ctx context.Context, workspaceID string, environmentID string, importExternalLibrariesRequest io.ReadSeekCloser, options *environment.StagingClientImportExternalLibrariesWithBinaryOptions) (resp azfake.Responder[environment.StagingClientImportExternalLibrariesWithBinaryResponse], errResp azfake.ErrorResponder)
 
 	// NewListLibrariesPager is the fake for method StagingClient.NewListLibrariesPager
 	// HTTP status codes to indicate success: http.StatusOK
@@ -74,13 +75,13 @@ type StagingServer struct {
 	// HTTP status codes to indicate success: http.StatusOK
 	UpdateSparkComputeBeta func(ctx context.Context, workspaceID string, environmentID string, beta bool, updateEnvironmentSparkComputeRequest environment.UpdateEnvironmentSparkComputeRequestPreview, options *environment.StagingClientUpdateSparkComputeBetaOptions) (resp azfake.Responder[environment.StagingClientUpdateSparkComputeBetaResponse], errResp azfake.ErrorResponder)
 
-	// UploadCustomLibrary is the fake for method StagingClient.UploadCustomLibrary
-	// HTTP status codes to indicate success: http.StatusOK
-	UploadCustomLibrary func(ctx context.Context, workspaceID string, environmentID string, libraryName string, options *environment.StagingClientUploadCustomLibraryOptions) (resp azfake.Responder[environment.StagingClientUploadCustomLibraryResponse], errResp azfake.ErrorResponder)
-
 	// UploadCustomLibraryBeta is the fake for method StagingClient.UploadCustomLibraryBeta
 	// HTTP status codes to indicate success: http.StatusOK
 	UploadCustomLibraryBeta func(ctx context.Context, workspaceID string, environmentID string, options *environment.StagingClientUploadCustomLibraryBetaOptions) (resp azfake.Responder[environment.StagingClientUploadCustomLibraryBetaResponse], errResp azfake.ErrorResponder)
+
+	// UploadCustomLibraryWithBinary is the fake for method StagingClient.UploadCustomLibraryWithBinary
+	// HTTP status codes to indicate success: http.StatusOK
+	UploadCustomLibraryWithBinary func(ctx context.Context, workspaceID string, environmentID string, libraryName string, uploadCustomLibraryRequest io.ReadSeekCloser, options *environment.StagingClientUploadCustomLibraryWithBinaryOptions) (resp azfake.Responder[environment.StagingClientUploadCustomLibraryWithBinaryResponse], errResp azfake.ErrorResponder)
 }
 
 // NewStagingServerTransport creates a new instance of StagingServerTransport with the provided implementation.
@@ -137,8 +138,8 @@ func (s *StagingServerTransport) dispatchToMethodFake(req *http.Request, method 
 				res.resp, res.err = s.dispatchGetSparkCompute(req)
 			case "StagingClient.GetSparkComputeBeta":
 				res.resp, res.err = s.dispatchGetSparkComputeBeta(req)
-			case "StagingClient.ImportExternalLibraries":
-				res.resp, res.err = s.dispatchImportExternalLibraries(req)
+			case "StagingClient.ImportExternalLibrariesWithBinary":
+				res.resp, res.err = s.dispatchImportExternalLibrariesWithBinary(req)
 			case "StagingClient.NewListLibrariesPager":
 				res.resp, res.err = s.dispatchNewListLibrariesPager(req)
 			case "StagingClient.ListLibrariesBeta":
@@ -149,10 +150,10 @@ func (s *StagingServerTransport) dispatchToMethodFake(req *http.Request, method 
 				res.resp, res.err = s.dispatchUpdateSparkCompute(req)
 			case "StagingClient.UpdateSparkComputeBeta":
 				res.resp, res.err = s.dispatchUpdateSparkComputeBeta(req)
-			case "StagingClient.UploadCustomLibrary":
-				res.resp, res.err = s.dispatchUploadCustomLibrary(req)
 			case "StagingClient.UploadCustomLibraryBeta":
 				res.resp, res.err = s.dispatchUploadCustomLibraryBeta(req)
+			case "StagingClient.UploadCustomLibraryWithBinary":
+				res.resp, res.err = s.dispatchUploadCustomLibraryWithBinary(req)
 			default:
 				res.err = fmt.Errorf("unhandled API %s", method)
 			}
@@ -400,9 +401,9 @@ func (s *StagingServerTransport) dispatchGetSparkComputeBeta(req *http.Request) 
 	return resp, nil
 }
 
-func (s *StagingServerTransport) dispatchImportExternalLibraries(req *http.Request) (*http.Response, error) {
-	if s.srv.ImportExternalLibraries == nil {
-		return nil, &nonRetriableError{errors.New("fake for method ImportExternalLibraries not implemented")}
+func (s *StagingServerTransport) dispatchImportExternalLibrariesWithBinary(req *http.Request) (*http.Response, error) {
+	if s.srv.ImportExternalLibrariesWithBinary == nil {
+		return nil, &nonRetriableError{errors.New("fake for method ImportExternalLibrariesWithBinary not implemented")}
 	}
 	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/environments/(?P<environmentId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/staging/libraries/importExternalLibraries`
 	regex := regexp.MustCompile(regexStr)
@@ -418,7 +419,7 @@ func (s *StagingServerTransport) dispatchImportExternalLibraries(req *http.Reque
 	if err != nil {
 		return nil, err
 	}
-	respr, errRespr := s.srv.ImportExternalLibraries(req.Context(), workspaceIDParam, environmentIDParam, nil)
+	respr, errRespr := s.srv.ImportExternalLibrariesWithBinary(req.Context(), workspaceIDParam, environmentIDParam, req.Body.(io.ReadSeekCloser), nil)
 	if respErr := server.GetError(errRespr, req); respErr != nil {
 		return nil, respErr
 	}
@@ -665,43 +666,6 @@ func (s *StagingServerTransport) dispatchUpdateSparkComputeBeta(req *http.Reques
 	return resp, nil
 }
 
-func (s *StagingServerTransport) dispatchUploadCustomLibrary(req *http.Request) (*http.Response, error) {
-	if s.srv.UploadCustomLibrary == nil {
-		return nil, &nonRetriableError{errors.New("fake for method UploadCustomLibrary not implemented")}
-	}
-	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/environments/(?P<environmentId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/staging/libraries/(?P<libraryName>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)`
-	regex := regexp.MustCompile(regexStr)
-	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
-	if len(matches) < 4 {
-		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
-	}
-	workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
-	if err != nil {
-		return nil, err
-	}
-	environmentIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("environmentId")])
-	if err != nil {
-		return nil, err
-	}
-	libraryNameParam, err := url.PathUnescape(matches[regex.SubexpIndex("libraryName")])
-	if err != nil {
-		return nil, err
-	}
-	respr, errRespr := s.srv.UploadCustomLibrary(req.Context(), workspaceIDParam, environmentIDParam, libraryNameParam, nil)
-	if respErr := server.GetError(errRespr, req); respErr != nil {
-		return nil, respErr
-	}
-	respContent := server.GetResponseContent(respr)
-	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
-		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
-	}
-	resp, err := server.NewResponse(respContent, req, nil)
-	if err != nil {
-		return nil, err
-	}
-	return resp, nil
-}
-
 func (s *StagingServerTransport) dispatchUploadCustomLibraryBeta(req *http.Request) (*http.Response, error) {
 	if s.srv.UploadCustomLibraryBeta == nil {
 		return nil, &nonRetriableError{errors.New("fake for method UploadCustomLibraryBeta not implemented")}
@@ -721,6 +685,43 @@ func (s *StagingServerTransport) dispatchUploadCustomLibraryBeta(req *http.Reque
 		return nil, err
 	}
 	respr, errRespr := s.srv.UploadCustomLibraryBeta(req.Context(), workspaceIDParam, environmentIDParam, nil)
+	if respErr := server.GetError(errRespr, req); respErr != nil {
+		return nil, respErr
+	}
+	respContent := server.GetResponseContent(respr)
+	if !contains([]int{http.StatusOK}, respContent.HTTPStatus) {
+		return nil, &nonRetriableError{fmt.Errorf("unexpected status code %d. acceptable values are http.StatusOK", respContent.HTTPStatus)}
+	}
+	resp, err := server.NewResponse(respContent, req, nil)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (s *StagingServerTransport) dispatchUploadCustomLibraryWithBinary(req *http.Request) (*http.Response, error) {
+	if s.srv.UploadCustomLibraryWithBinary == nil {
+		return nil, &nonRetriableError{errors.New("fake for method UploadCustomLibraryWithBinary not implemented")}
+	}
+	const regexStr = `/v1/workspaces/(?P<workspaceId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/environments/(?P<environmentId>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)/staging/libraries/(?P<libraryName>[!#&$-;=?-\[\]_a-zA-Z0-9~%@]+)`
+	regex := regexp.MustCompile(regexStr)
+	matches := regex.FindStringSubmatch(req.URL.EscapedPath())
+	if len(matches) < 4 {
+		return nil, fmt.Errorf("failed to parse path %s", req.URL.Path)
+	}
+	workspaceIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("workspaceId")])
+	if err != nil {
+		return nil, err
+	}
+	environmentIDParam, err := url.PathUnescape(matches[regex.SubexpIndex("environmentId")])
+	if err != nil {
+		return nil, err
+	}
+	libraryNameParam, err := url.PathUnescape(matches[regex.SubexpIndex("libraryName")])
+	if err != nil {
+		return nil, err
+	}
+	respr, errRespr := s.srv.UploadCustomLibraryWithBinary(req.Context(), workspaceIDParam, environmentIDParam, libraryNameParam, req.Body.(io.ReadSeekCloser), nil)
 	if respErr := server.GetError(errRespr, req); respErr != nil {
 		return nil, respErr
 	}

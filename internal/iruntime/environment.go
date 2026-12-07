@@ -10,6 +10,7 @@ type Environment int
 const (
 	EnvironmentPublic Environment = iota
 	EnvironmentGCCHigh
+	EnvironmentBleu
 )
 
 type environmentConfiguration struct {
@@ -28,6 +29,11 @@ func resolveEnvironment(environment Environment) (environmentConfiguration, erro
 		return environmentConfiguration{
 			endpoint: "https://highapi.fabric.microsoft.us",
 			audience: "https://high.analysis.usgovcloudapi.net/powerbi/api",
+		}, nil
+	case EnvironmentBleu:
+		return environmentConfiguration{
+			endpoint: "https://api.fabric.sovcloud-api.fr",
+			audience: "https://analysis.sovcloud-api.fr/powerbi/api",
 		}, nil
 	default:
 		return environmentConfiguration{}, fmt.Errorf("unsupported Fabric environment %d", environment)

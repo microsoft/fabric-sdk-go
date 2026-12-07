@@ -59,8 +59,9 @@ Choose the Fabric environment that hosts your resources. Each environment define
 | --- | --- | --- |
 | `fabric.EnvironmentPublic` | `https://api.fabric.microsoft.com` | `https://api.fabric.microsoft.com` |
 | `fabric.EnvironmentGCCHigh` | `https://highapi.fabric.microsoft.us` | `https://high.analysis.usgovcloudapi.net/powerbi/api` |
+| `fabric.EnvironmentBleu` | `https://api.fabric.sovcloud-api.fr` | `https://analysis.sovcloud-api.fr/powerbi/api` |
 
-To use GCC High, set `fabric.ClientOptions.Environment` when creating a client or client factory. The SDK requests tokens for the selected environment's audience using its `/.default` scope. The audience is not configurable, and unsupported environment values return an error.
+To use GCC High or Bleu, set `fabric.ClientOptions.Environment` when creating a client or client factory. The SDK requests tokens for the selected environment's audience using its `/.default` scope. The audience is not configurable, and unsupported environment values return an error.
 
 For GCC High:
 
@@ -90,6 +91,28 @@ if err != nil {
 ```
 
 Configure your credential to authenticate with the Microsoft Entra authority for your environment, as shown with `cloud.AzureGovernment` above. For Azure CLI credentials, sign in to the matching Azure cloud. Selecting a Fabric environment does not change the credential's authentication settings.
+
+For Bleu, use the same imports above and configure its authority explicitly:
+
+```go
+cred, err := azidentity.NewDefaultAzureCredential(&azidentity.DefaultAzureCredentialOptions{
+  ClientOptions: azcore.ClientOptions{
+    Cloud: cloud.Configuration{
+      ActiveDirectoryAuthorityHost: "https://login.sovcloud-identity.fr/",
+    },
+  },
+})
+if err != nil {
+  // handle error
+}
+
+client, err := fabric.NewClient(cred, nil, &fabric.ClientOptions{
+  Environment: fabric.EnvironmentBleu,
+})
+if err != nil {
+  // handle error
+}
+```
 
 #### Custom base URL
 

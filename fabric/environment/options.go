@@ -202,9 +202,9 @@ type StagingClientGetSparkComputeOptions struct {
 	// placeholder for future optional parameters
 }
 
-// StagingClientImportExternalLibrariesOptions contains the optional parameters for the StagingClient.ImportExternalLibraries
+// StagingClientImportExternalLibrariesWithBinaryOptions contains the optional parameters for the StagingClient.ImportExternalLibrariesWithBinary
 // method.
-type StagingClientImportExternalLibrariesOptions struct {
+type StagingClientImportExternalLibrariesWithBinaryOptions struct {
 	// placeholder for future optional parameters
 }
 
@@ -242,7 +242,8 @@ type StagingClientUploadCustomLibraryBetaOptions struct {
 	// placeholder for future optional parameters
 }
 
-// StagingClientUploadCustomLibraryOptions contains the optional parameters for the StagingClient.UploadCustomLibrary method.
-type StagingClientUploadCustomLibraryOptions struct {
+// StagingClientUploadCustomLibraryWithBinaryOptions contains the optional parameters for the StagingClient.UploadCustomLibraryWithBinary
+// method.
+type StagingClientUploadCustomLibraryWithBinaryOptions struct {
 	// placeholder for future optional parameters
 }

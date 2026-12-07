@@ -96,6 +96,37 @@ func (a *AuditSettingsUpdate) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// MarshalJSON implements the json.Marshaller interface for type ComputeSettings.
+func (c ComputeSettings) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "maxVCores", c.MaxVCores)
+	populate(objectMap, "supportedMaxVCores", c.SupportedMaxVCores)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type ComputeSettings.
+func (c *ComputeSettings) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", c, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "maxVCores":
+			err = unpopulate(val, "MaxVCores", &c.MaxVCores)
+			delete(rawMsg, key)
+		case "supportedMaxVCores":
+			err = unpopulate(val, "SupportedMaxVCores", &c.SupportedMaxVCores)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", c, err)
+		}
+	}
+	return nil
+}
+
 // MarshalJSON implements the json.Marshaller interface for type CreateSQLDatabaseRequest.
 func (c CreateSQLDatabaseRequest) MarshalJSON() ([]byte, error) {
 	objectMap := make(map[string]any)
@@ -604,6 +635,33 @@ func (p *PublicDefinitionPart) UnmarshalJSON(data []byte) error {
 		}
 		if err != nil {
 			return fmt.Errorf("unmarshalling type %T: %v", p, err)
+		}
+	}
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaller interface for type ResizeSQLDatabaseComputeRequest.
+func (r ResizeSQLDatabaseComputeRequest) MarshalJSON() ([]byte, error) {
+	objectMap := make(map[string]any)
+	populate(objectMap, "maxVCores", r.MaxVCores)
+	return json.Marshal(objectMap)
+}
+
+// UnmarshalJSON implements the json.Unmarshaller interface for type ResizeSQLDatabaseComputeRequest.
+func (r *ResizeSQLDatabaseComputeRequest) UnmarshalJSON(data []byte) error {
+	var rawMsg map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawMsg); err != nil {
+		return fmt.Errorf("unmarshalling type %T: %v", r, err)
+	}
+	for key, val := range rawMsg {
+		var err error
+		switch key {
+		case "maxVCores":
+			err = unpopulate(val, "MaxVCores", &r.MaxVCores)
+			delete(rawMsg, key)
+		}
+		if err != nil {
+			return fmt.Errorf("unmarshalling type %T: %v", r, err)
 		}
 	}
 	return nil

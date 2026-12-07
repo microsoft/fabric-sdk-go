@@ -3288,7 +3288,7 @@ func (testsuite *FakeTestSuite) TestConnections_ListConnections() {
 
 	exampleRes := admin.ListConnectionsResponse{
 		ContinuationToken: to.Ptr("LDEsMTAwMDAwLDA%3D"),
-		ContinuationURI:   to.Ptr("https://api.fabric.microsoft.com/v1/connections?continuationToken=LDEsMTAwMDAwLDA%3D"),
+		ContinuationURI:   to.Ptr("https://api.fabric.microsoft.com/v1/admin/connections?continuationToken=LDEsMTAwMDAwLDA%3D"),
 		Value: []admin.ConnectionClassification{
 			&admin.ShareableCloudConnection{
 				ConnectionDetails: &admin.ListConnectionDetails{

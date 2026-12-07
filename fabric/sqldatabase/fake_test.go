@@ -564,6 +564,38 @@ func (testsuite *FakeTestSuite) TestMirroring_StopMirroring() {
 	testsuite.Require().NoError(err, "Failed to get result for example ")
 }
 
+func (testsuite *FakeTestSuite) TestComputeSettings_GetComputeSettings() {
+	// From example
+	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
+		"example-id": {"Get compute settings example"},
+	})
+	var exampleWorkspaceID string
+	var exampleSqlDatabaseID string
+	exampleWorkspaceID = "f089354e-8366-4e18-aea3-4cb4a3a50b48"
+	exampleSqlDatabaseID = "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87"
+
+	exampleRes := sqldatabase.ComputeSettings{
+		MaxVCores: to.Ptr[int32](4),
+		SupportedMaxVCores: []int32{
+			2,
+			4,
+			32},
+	}
+
+	testsuite.serverFactory.ComputeSettingsServer.GetComputeSettings = func(ctx context.Context, workspaceID string, sqlDatabaseID string, options *sqldatabase.ComputeSettingsClientGetComputeSettingsOptions) (resp azfake.Responder[sqldatabase.ComputeSettingsClientGetComputeSettingsResponse], errResp azfake.ErrorResponder) {
+		testsuite.Require().Equal(exampleWorkspaceID, workspaceID)
+		testsuite.Require().Equal(exampleSqlDatabaseID, sqlDatabaseID)
+		resp = azfake.Responder[sqldatabase.ComputeSettingsClientGetComputeSettingsResponse]{}
+		resp.SetResponse(http.StatusOK, sqldatabase.ComputeSettingsClientGetComputeSettingsResponse{ComputeSettings: exampleRes}, nil)
+		return
+	}
+
+	client := testsuite.clientFactory.NewComputeSettingsClient()
+	res, err := client.GetComputeSettings(ctx, exampleWorkspaceID, exampleSqlDatabaseID, nil)
+	testsuite.Require().NoError(err, "Failed to get result for example ")
+	testsuite.Require().True(reflect.DeepEqual(exampleRes, res.ComputeSettings))
+}
+
 func (testsuite *FakeTestSuite) TestSQLAuditSettings_GetSQLAuditSettings() {
 	// From example
 	ctx := runtime.WithHTTPHeader(testsuite.ctx, map[string][]string{
