@@ -18,6 +18,7 @@ import (
 
 // ServerFactory is a fake server for instances of the sqldatabase.ClientFactory type.
 type ServerFactory struct {
+	ComputeSettingsServer  ComputeSettingsServer
 	ItemsServer            ItemsServer
 	MirroringServer        MirroringServer
 	SQLAuditSettingsServer SQLAuditSettingsServer
@@ -28,6 +29,7 @@ type ServerFactory struct {
 type ServerFactoryTransport struct {
 	srv                      *ServerFactory
 	trMu                     sync.Mutex
+	trComputeSettingsServer  *ComputeSettingsServerTransport
 	trItemsServer            *ItemsServerTransport
 	trMirroringServer        *MirroringServerTransport
 	trSQLAuditSettingsServer *SQLAuditSettingsServerTransport
@@ -56,6 +58,11 @@ func (s *ServerFactoryTransport) Do(req *http.Request) (*http.Response, error) {
 	var err error
 
 	switch client {
+	case "ComputeSettingsClient":
+		initServer(s, &s.trComputeSettingsServer, func() *ComputeSettingsServerTransport {
+			return NewComputeSettingsServerTransport(&s.srv.ComputeSettingsServer)
+		})
+		resp, err = s.trComputeSettingsServer.Do(req)
 	case "ItemsClient":
 		initServer(s, &s.trItemsServer, func() *ItemsServerTransport { return NewItemsServerTransport(&s.srv.ItemsServer) })
 		resp, err = s.trItemsServer.Do(req)

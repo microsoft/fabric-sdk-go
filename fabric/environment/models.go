@@ -45,8 +45,9 @@ type CreateEnvironmentRequest struct {
 }
 
 type CronScheduleConfig struct {
-	// REQUIRED; The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the
-	// YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's end date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. This value must be later than startDateTime.
 	EndDateTime *time.Time
 
 	// REQUIRED; The time interval in minutes. A number between 1 and 5270400 (10 years).
@@ -55,8 +56,9 @@ type CronScheduleConfig struct {
 	// REQUIRED; The time zone identifier registry on local computer for windows, see Default Time Zones [/windows-hardware/manufacture/desktop/default-time-zones]
 	LocalTimeZoneID *string
 
-	// REQUIRED; The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time
-	// is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's start date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. A past start time triggers a job immediately.
 	StartDateTime *time.Time
 
 	// REQUIRED; The type of schedule configuration. Additional types may be added over time.
@@ -152,15 +154,17 @@ type CustomLivePoolSettings struct {
 }
 
 type DailyScheduleConfig struct {
-	// REQUIRED; The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the
-	// YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's end date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. This value must be later than startDateTime.
 	EndDateTime *time.Time
 
 	// REQUIRED; The time zone identifier registry on local computer for windows, see Default Time Zones [/windows-hardware/manufacture/desktop/default-time-zones]
 	LocalTimeZoneID *string
 
-	// REQUIRED; The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time
-	// is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's start date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. A past start time triggers a job immediately.
 	StartDateTime *time.Time
 
 	// REQUIRED; A list of time slots in the hh:mm format. The maximum time slots you can use is 100.
@@ -431,8 +435,9 @@ type MonthlyOccurrence struct {
 func (m *MonthlyOccurrence) GetMonthlyOccurrence() *MonthlyOccurrence { return m }
 
 type MonthlyScheduleConfig struct {
-	// REQUIRED; The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the
-	// YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's end date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. This value must be later than startDateTime.
 	EndDateTime *time.Time
 
 	// REQUIRED; The time zone identifier registry on local computer for windows, see Default Time Zones [/windows-hardware/manufacture/desktop/default-time-zones]
@@ -444,8 +449,9 @@ type MonthlyScheduleConfig struct {
 	// REQUIRED; Specifies the monthly job repeat interval. For example, when set to 1 the job is triggered every month.
 	Recurrence *int32
 
-	// REQUIRED; The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time
-	// is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's start date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. A past start time triggers a job immediately.
 	StartDateTime *time.Time
 
 	// REQUIRED; A list of time slots in the hh:mm format. The maximum time slots you can use is 100.
@@ -687,15 +693,17 @@ type ResourceStatusSummary struct {
 
 // ScheduleConfig - Item schedule plan detail settings.
 type ScheduleConfig struct {
-	// REQUIRED; The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the
-	// YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's end date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. This value must be later than startDateTime.
 	EndDateTime *time.Time
 
 	// REQUIRED; The time zone identifier registry on local computer for windows, see Default Time Zones [/windows-hardware/manufacture/desktop/default-time-zones]
 	LocalTimeZoneID *string
 
-	// REQUIRED; The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time
-	// is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's start date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. A past start time triggers a job immediately.
 	StartDateTime *time.Time
 
 	// REQUIRED; The type of schedule configuration. Additional types may be added over time.
@@ -1001,15 +1009,17 @@ type UserPrincipalUserDetails struct {
 }
 
 type WeeklyScheduleConfig struct {
-	// REQUIRED; The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the
-	// YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's end date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. This value must be later than startDateTime.
 	EndDateTime *time.Time
 
 	// REQUIRED; The time zone identifier registry on local computer for windows, see Default Time Zones [/windows-hardware/manufacture/desktop/default-time-zones]
 	LocalTimeZoneID *string
 
-	// REQUIRED; The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time
-	// is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.
+	// REQUIRED; The schedule's start date and time in localTimeZoneId. Use YYYY-MM-DDTHH:mm:ss format without converting to UTC.
+	// A Z suffix does not override the specified time zone. Avoid nonzero UTC offsets, which
+	// can shift the clock time before the time zone is applied. A past start time triggers a job immediately.
 	StartDateTime *time.Time
 
 	// REQUIRED; A list of time slots in the hh:mm format. The maximum time slots you can use is 100.

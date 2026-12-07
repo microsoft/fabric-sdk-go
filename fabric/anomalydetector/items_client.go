@@ -32,12 +32,29 @@ type ItemsClient struct {
 
 // BeginCreateAnomalyDetector - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
-// To create AnomalyDetector with a definition, refer to AnomalyDetector [/rest/api/fabric/articles/item-management/definitions/anomalydetector-definition]
+// To create an AnomalyDetector with a definition, refer to the AnomalyDetector [/rest/api/fabric/articles/item-management/definitions/anomalydetector-definition]
 // article.
-// PERMISSIONS THE CALLER MUST HAVE A CONTRIBUTOR WORKSPACE ROLE.
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After deprecation, this API will no longer create detectors. Rejected requests return:
+// * Without a definition: HTTP 400 Bad Request, error code ADPublicApiOperationDisabled.
+// * With a definition: HTTP 400 Bad Request, error code UnsupportedItemType.
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+// PERMISSIONS The caller must have a contributor workspace role.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // LIMITATIONS
-// * To create a AnomalyDetector the workspace must be on a supported Fabric capacity. For more information see: Microsoft
+// * To create an AnomalyDetector, the workspace must be on a supported Fabric capacity. For more information see: Microsoft
 // Fabric license types
 // [/fabric/enterprise/licenses#microsoft-fabric-license-types].
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -59,12 +76,29 @@ func (client *ItemsClient) BeginCreateAnomalyDetector(ctx context.Context, works
 
 // CreateAnomalyDetector - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
-// To create AnomalyDetector with a definition, refer to AnomalyDetector [/rest/api/fabric/articles/item-management/definitions/anomalydetector-definition]
+// To create an AnomalyDetector with a definition, refer to the AnomalyDetector [/rest/api/fabric/articles/item-management/definitions/anomalydetector-definition]
 // article.
-// PERMISSIONS THE CALLER MUST HAVE A CONTRIBUTOR WORKSPACE ROLE.
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After deprecation, this API will no longer create detectors. Rejected requests return:
+// * Without a definition: HTTP 400 Bad Request, error code ADPublicApiOperationDisabled.
+// * With a definition: HTTP 400 Bad Request, error code UnsupportedItemType.
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+// PERMISSIONS The caller must have a contributor workspace role.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // LIMITATIONS
-// * To create a AnomalyDetector the workspace must be on a supported Fabric capacity. For more information see: Microsoft
+// * To create an AnomalyDetector, the workspace must be on a supported Fabric capacity. For more information see: Microsoft
 // Fabric license types
 // [/fabric/enterprise/licenses#microsoft-fabric-license-types].
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -116,6 +150,20 @@ func (client *ItemsClient) createAnomalyDetectorCreateRequest(ctx context.Contex
 }
 
 // DeleteAnomalyDetector - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have write permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -177,6 +225,20 @@ func (client *ItemsClient) deleteAnomalyDetectorCreateRequest(ctx context.Contex
 }
 
 // GetAnomalyDetector - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have read permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.Read.All or Item.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -244,7 +306,23 @@ func (client *ItemsClient) getAnomalyDetectorHandleResponse(resp *http.Response)
 
 // BeginGetAnomalyDetectorDefinition - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
-// When you get a AnomalyDetector's definition, the sensitivity label is not a part of the definition.
+// When you get an AnomalyDetector's definition, the sensitivity label is not part of the definition.
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// * After deprecation: HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // LIMITATIONS To retrieve the definition of an anomaly detector item protected by an encrypted sensitivity label, the caller
@@ -270,7 +348,23 @@ func (client *ItemsClient) BeginGetAnomalyDetectorDefinition(ctx context.Context
 
 // GetAnomalyDetectorDefinition - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
-// When you get a AnomalyDetector's definition, the sensitivity label is not a part of the definition.
+// When you get an AnomalyDetector's definition, the sensitivity label is not part of the definition.
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// * After deprecation: HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // LIMITATIONS To retrieve the definition of an anomaly detector item protected by an encrypted sensitivity label, the caller
@@ -333,6 +427,20 @@ func (client *ItemsClient) getAnomalyDetectorDefinitionCreateRequest(ctx context
 
 // NewListAnomalyDetectorsPager - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports pagination [/rest/api/fabric/articles/pagination].
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have a viewer workspace role.
 // REQUIRED DELEGATED SCOPES Workspace.Read.All or Workspace.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -405,6 +513,21 @@ func (client *ItemsClient) listAnomalyDetectorsHandleResponse(resp *http.Respons
 }
 
 // UpdateAnomalyDetector - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After deprecation, this API remains available for updating detector properties, including renaming.
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -476,7 +599,23 @@ func (client *ItemsClient) updateAnomalyDetectorHandleResponse(resp *http.Respon
 
 // BeginUpdateAnomalyDetectorDefinition - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
-// Updating the AnomalyDetector's definition, does not affect its sensitivity label.
+// Updating the AnomalyDetector's definition does not affect its sensitivity label.
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After deprecation, this API will no longer update detector definitions.
+// * After deprecation: HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -499,7 +638,23 @@ func (client *ItemsClient) BeginUpdateAnomalyDetectorDefinition(ctx context.Cont
 
 // UpdateAnomalyDetectorDefinition - > [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
-// Updating the AnomalyDetector's definition, does not affect its sensitivity label.
+// Updating the AnomalyDetector's definition does not affect its sensitivity label.
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+// * After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing
+// scheduled detectors are intended to continue running.
+//
+// * After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data
+// will not be affected.
+//
+// * Announcement date: December 1, 2026.
+//
+// * Deprecation date: December 2026.
+//
+// * Retirement date: January 2027.
+//
+// After deprecation, this API will no longer update detector definitions.
+// * After deprecation: HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -566,14 +721,34 @@ func (client *ItemsClient) updateAnomalyDetectorDefinitionCreateRequest(ctx cont
 //
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 //
-// To create AnomalyDetector with a definition, refer to AnomalyDetector [/rest/api/fabric/articles/item-management/definitions/anomalydetector-definition] article.
+// To create an AnomalyDetector with a definition, refer to the AnomalyDetector [/rest/api/fabric/articles/item-management/definitions/anomalydetector-definition] article.
 //
-// PERMISSIONS THE CALLER MUST HAVE A CONTRIBUTOR WORKSPACE ROLE.
-// REQUIRED DELEGATED SCOPES Item.ReadWrite.All
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+//
+//   - After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing scheduled detectors are intended to continue running.
+//
+//   - After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data will not be affected.
+//
+//   - Announcement date: December 1, 2026.
+//
+//   - Deprecation date: December 2026.
+//
+//   - Retirement date: January 2027.
+//
+// After deprecation, this API will no longer create detectors. Rejected requests return:
+//
+//   - Without a definition: HTTP 400 Bad Request, error code ADPublicApiOperationDisabled.
+//   - With a definition: HTTP 400 Bad Request, error code UnsupportedItemType.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+//
+// PERMISSIONS The caller must have a contributor workspace role.
+//
+// # REQUIRED DELEGATED SCOPES Item.ReadWrite.All
 //
 // LIMITATIONS
 //
-//   - To create a AnomalyDetector the workspace must be on a supported Fabric capacity. For more information see: Microsoft Fabric license types
+//   - To create an AnomalyDetector, the workspace must be on a supported Fabric capacity. For more information see: Microsoft Fabric license types
 //     [/fabric/enterprise/licenses#microsoft-fabric-license-types].
 //
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support] listed in this section.
@@ -643,7 +818,23 @@ func (client *ItemsClient) beginCreateAnomalyDetector(ctx context.Context, works
 //
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 //
-// When you get a AnomalyDetector's definition, the sensitivity label is not a part of the definition.
+// When you get an AnomalyDetector's definition, the sensitivity label is not part of the definition.
+//
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+//
+//   - After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing scheduled detectors are intended to continue running.
+//
+//   - After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data will not be affected.
+//
+//   - Announcement date: December 1, 2026.
+//
+//   - Deprecation date: December 2026.
+//
+//   - Retirement date: January 2027.
+//
+//   - After deprecation: HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 //
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 //
@@ -719,7 +910,25 @@ func (client *ItemsClient) beginGetAnomalyDetectorDefinition(ctx context.Context
 //
 // This API supports long running operations (LRO) [/rest/api/fabric/articles/long-running-operation].
 //
-// Updating the AnomalyDetector's definition, does not affect its sensitivity label.
+// Updating the AnomalyDetector's definition does not affect its sensitivity label.
+//
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+//
+//   - After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing scheduled detectors are intended to continue running.
+//
+//   - After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data will not be affected.
+//
+//   - Announcement date: December 1, 2026.
+//
+//   - Deprecation date: December 2026.
+//
+//   - Retirement date: January 2027.
+//
+// After deprecation, this API will no longer update detector definitions.
+//
+//   - After deprecation: HTTP 400 Bad Request, error code OperationNotSupportedForItem.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 //
 // PERMISSIONS The caller must have read and write permissions for the AnomalyDetector.
 //
@@ -792,6 +1001,20 @@ func (client *ItemsClient) beginUpdateAnomalyDetectorDefinition(ctx context.Cont
 // >  [!NOTE] AnomalyDetector item is currently in Preview (learn more [/fabric/fundamentals/preview]).
 //
 // This API supports pagination [/rest/api/fabric/articles/pagination].
+//
+// DEPRECATION NOTICE Microsoft Fabric Anomaly Detection is being retired.
+//
+//   - After deprecation: Creating detectors and retrieving or updating detector definitions will no longer be supported. Existing scheduled detectors are intended to continue running.
+//
+//   - After retirement: Existing detectors will stop emitting events, and remaining items will be removed. The underlying data will not be affected.
+//
+//   - Announcement date: December 1, 2026.
+//
+//   - Deprecation date: December 2026.
+//
+//   - Retirement date: January 2027.
+//
+// After retirement, unsupported operations return HTTP 400 Bad Request, error code OperationNotSupportedForItem.
 //
 // PERMISSIONS The caller must have a viewer workspace role.
 //

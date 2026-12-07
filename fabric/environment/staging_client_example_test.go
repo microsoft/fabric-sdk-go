@@ -413,23 +413,6 @@ func ExampleStagingClient_ListLibrariesBeta() {
 }
 
 // Generated from example definition
-func ExampleStagingClient_UploadCustomLibrary() {
-	cred, err := azidentity.NewDefaultAzureCredential(nil)
-	if err != nil {
-		log.Fatalf("failed to obtain a credential: %v", err)
-	}
-	ctx := context.Background()
-	clientFactory, err := environment.NewClientFactory(cred, nil, nil)
-	if err != nil {
-		log.Fatalf("failed to create client: %v", err)
-	}
-	_, err = clientFactory.NewStagingClient().UploadCustomLibrary(ctx, "f089354e-8366-4e18-aea3-4cb4a3a50b48", "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87", "samplelibrary.jar", nil)
-	if err != nil {
-		log.Fatalf("failed to finish the request: %v", err)
-	}
-}
-
-// Generated from example definition
 func ExampleStagingClient_DeleteCustomLibrary() {
 	cred, err := azidentity.NewDefaultAzureCredential(nil)
 	if err != nil {
@@ -461,23 +444,6 @@ func ExampleStagingClient_RemoveExternalLibrary() {
 		Name:    to.Ptr("fuzzywuzzy"),
 		Version: to.Ptr("0.0.1"),
 	}, nil)
-	if err != nil {
-		log.Fatalf("failed to finish the request: %v", err)
-	}
-}
-
-// Generated from example definition
-func ExampleStagingClient_ImportExternalLibraries() {
-	cred, err := azidentity.NewDefaultAzureCredential(nil)
-	if err != nil {
-		log.Fatalf("failed to obtain a credential: %v", err)
-	}
-	ctx := context.Background()
-	clientFactory, err := environment.NewClientFactory(cred, nil, nil)
-	if err != nil {
-		log.Fatalf("failed to create client: %v", err)
-	}
-	_, err = clientFactory.NewStagingClient().ImportExternalLibraries(ctx, "f089354e-8366-4e18-aea3-4cb4a3a50b48", "41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87", nil)
 	if err != nil {
 		log.Fatalf("failed to finish the request: %v", err)
 	}

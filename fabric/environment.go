@@ -13,4 +13,6 @@ const (
 	EnvironmentPublic Environment = iruntime.EnvironmentPublic
 	// EnvironmentGCCHigh is the US Government GCC High environment.
 	EnvironmentGCCHigh Environment = iruntime.EnvironmentGCCHigh
+	// EnvironmentBleu is the France sovereign Bleu environment.
+	EnvironmentBleu Environment = iruntime.EnvironmentBleu
 )

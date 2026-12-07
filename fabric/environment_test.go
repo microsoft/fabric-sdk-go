@@ -67,6 +67,12 @@ func TestClientFactoriesUseEnvironment(t *testing.T) {
 			wantScope:   "https://high.analysis.usgovcloudapi.net/powerbi/api/.default",
 		},
 		{
+			name:        "Bleu",
+			environment: fabric.EnvironmentBleu,
+			wantHost:    "api.fabric.sovcloud-api.fr",
+			wantScope:   "https://analysis.sovcloud-api.fr/powerbi/api/.default",
+		},
+		{
 			name:      "default Public with custom endpoint",
 			endpoint:  "https://override.example.com/",
 			wantHost:  "override.example.com",
@@ -87,11 +93,25 @@ func TestClientFactoriesUseEnvironment(t *testing.T) {
 			wantScope:   "https://high.analysis.usgovcloudapi.net/powerbi/api/.default",
 		},
 		{
+			name:        "Bleu with custom endpoint",
+			environment: fabric.EnvironmentBleu,
+			endpoint:    "https://override.example.com/",
+			wantHost:    "override.example.com",
+			wantScope:   "https://analysis.sovcloud-api.fr/powerbi/api/.default",
+		},
+		{
 			name:        "Azure cloud does not override Fabric environment",
 			environment: fabric.EnvironmentGCCHigh,
 			cloud:       cloud.AzurePublic,
 			wantHost:    "highapi.fabric.microsoft.us",
 			wantScope:   "https://high.analysis.usgovcloudapi.net/powerbi/api/.default",
+		},
+		{
+			name:        "Azure cloud does not override Bleu environment",
+			environment: fabric.EnvironmentBleu,
+			cloud:       cloud.AzurePublic,
+			wantHost:    "api.fabric.sovcloud-api.fr",
+			wantScope:   "https://analysis.sovcloud-api.fr/powerbi/api/.default",
 		},
 		{
 			name: "unrelated cloud service audience is not used",
@@ -115,6 +135,21 @@ func TestClientFactoriesUseEnvironment(t *testing.T) {
 			privateLinks: true,
 			wantHost:     "12345678123412341234123456789abc.z12.w.override.example.com",
 			wantScope:    "https://high.analysis.usgovcloudapi.net/powerbi/api/.default",
+		},
+		{
+			name:         "Bleu private links",
+			environment:  fabric.EnvironmentBleu,
+			privateLinks: true,
+			wantHost:     "12345678123412341234123456789abc.z12.w.api.fabric.sovcloud-api.fr",
+			wantScope:    "https://analysis.sovcloud-api.fr/powerbi/api/.default",
+		},
+		{
+			name:         "Bleu private links with custom endpoint",
+			environment:  fabric.EnvironmentBleu,
+			endpoint:     "https://override.example.com",
+			privateLinks: true,
+			wantHost:     "12345678123412341234123456789abc.z12.w.override.example.com",
+			wantScope:    "https://analysis.sovcloud-api.fr/powerbi/api/.default",
 		},
 		{
 			name:         "Public private links with custom endpoint",
@@ -185,7 +220,7 @@ func TestClientFactoriesRejectInvalidEnvironment(t *testing.T) {
 		name        string
 		environment fabric.Environment
 	}{
-		{name: "unsupported environment value", environment: fabric.Environment(2)},
+		{name: "unsupported environment value", environment: fabric.Environment(3)},
 		{name: "unknown environment", environment: fabric.Environment(99)},
 	}
 	for _, test := range tests {

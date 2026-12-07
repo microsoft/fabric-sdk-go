@@ -56,7 +56,7 @@ func (client *BackgroundJobsClient) RunOnDemandRefreshGraph(ctx context.Context,
 	if err != nil {
 		return BackgroundJobsClientRunOnDemandRefreshGraphResponse{}, err
 	}
-	if !runtime.HasStatusCode(httpResp, http.StatusOK, http.StatusAccepted) {
+	if !runtime.HasStatusCode(httpResp, http.StatusAccepted) {
 		err = core.NewResponseError(httpResp)
 		return BackgroundJobsClientRunOnDemandRefreshGraphResponse{}, err
 	}

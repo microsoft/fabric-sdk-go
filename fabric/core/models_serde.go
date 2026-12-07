@@ -1288,6 +1288,7 @@ func (c *Capacities) UnmarshalJSON(data []byte) error {
 // MarshalJSON implements the json.Marshaller interface for type Capacity.
 func (c Capacity) MarshalJSON() ([]byte, error) {
 	objectMap := make(map[string]any)
+	populate(objectMap, "azureResourceId", c.AzureResourceID)
 	populate(objectMap, "displayName", c.DisplayName)
 	populate(objectMap, "id", c.ID)
 	populate(objectMap, "region", c.Region)
@@ -1305,6 +1306,9 @@ func (c *Capacity) UnmarshalJSON(data []byte) error {
 	for key, val := range rawMsg {
 		var err error
 		switch key {
+		case "azureResourceId":
+			err = unpopulate(val, "AzureResourceID", &c.AzureResourceID)
+			delete(rawMsg, key)
 		case "displayName":
 			err = unpopulate(val, "DisplayName", &c.DisplayName)
 			delete(rawMsg, key)

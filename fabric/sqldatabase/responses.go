@@ -6,6 +6,17 @@
 
 package sqldatabase
 
+// ComputeSettingsClientGetComputeSettingsResponse contains the response from method ComputeSettingsClient.GetComputeSettings.
+type ComputeSettingsClientGetComputeSettingsResponse struct {
+	// The compute settings for a SQL database.
+	ComputeSettings
+}
+
+// ComputeSettingsClientResizeComputeResponse contains the response from method ComputeSettingsClient.BeginResizeCompute.
+type ComputeSettingsClientResizeComputeResponse struct {
+	// placeholder for future response values
+}
+
 // ItemsClientCreateSQLDatabaseResponse contains the response from method ItemsClient.BeginCreateSQLDatabase.
 type ItemsClientCreateSQLDatabaseResponse struct {
 	// A SQL database object.

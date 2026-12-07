@@ -41,6 +41,7 @@ func ExampleCapacitiesClient_NewListCapacitiesPager_listCapacitiesExample() {
 		// page.Capacities = core.Capacities{
 		// 	Value: []core.Capacity{
 		// 		{
+		// 			AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f4Capacity"),
 		// 			DisplayName: to.Ptr("F4 Capacity"),
 		// 			ID: to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
 		// 			Region: to.Ptr("West Central US"),
@@ -48,6 +49,7 @@ func ExampleCapacitiesClient_NewListCapacitiesPager_listCapacitiesExample() {
 		// 			State: to.Ptr(core.CapacityStateActive),
 		// 		},
 		// 		{
+		// 			AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f8Capacity"),
 		// 			DisplayName: to.Ptr("F8 Capacity"),
 		// 			ID: to.Ptr("0b9a4952-b5e7-4a55-8739-3e7251a2fd43"),
 		// 			Region: to.Ptr("West Central US"),
@@ -55,6 +57,7 @@ func ExampleCapacitiesClient_NewListCapacitiesPager_listCapacitiesExample() {
 		// 			State: to.Ptr(core.CapacityStateInactive),
 		// 		},
 		// 		{
+		// 			AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f16Capacity"),
 		// 			DisplayName: to.Ptr("F16 Capacity"),
 		// 			ID: to.Ptr("af196b7b-0bf8-4430-b383-ad48d14f4edf"),
 		// 			Region: to.Ptr("West Central US"),
@@ -92,6 +95,7 @@ func ExampleCapacitiesClient_NewListCapacitiesPager_listCapacitiesWithContinuati
 		// 	ContinuationURI: to.Ptr("https://api.fabric.microsoft.com/v1/capacities?continuationToken=LDEsMTAwMDAwLDA%3D"),
 		// 	Value: []core.Capacity{
 		// 		{
+		// 			AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f4Capacity"),
 		// 			DisplayName: to.Ptr("F4 Capacity"),
 		// 			ID: to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
 		// 			Region: to.Ptr("West Central US"),
@@ -99,6 +103,7 @@ func ExampleCapacitiesClient_NewListCapacitiesPager_listCapacitiesWithContinuati
 		// 			State: to.Ptr(core.CapacityStateActive),
 		// 		},
 		// 		{
+		// 			AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f8Capacity"),
 		// 			DisplayName: to.Ptr("F8 Capacity"),
 		// 			ID: to.Ptr("0b9a4952-b5e7-4a55-8739-3e7251a2fd43"),
 		// 			Region: to.Ptr("West Central US"),
@@ -106,6 +111,7 @@ func ExampleCapacitiesClient_NewListCapacitiesPager_listCapacitiesWithContinuati
 		// 			State: to.Ptr(core.CapacityStateInactive),
 		// 		},
 		// 		{
+		// 			AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/f16Capacity"),
 		// 			DisplayName: to.Ptr("F16 Capacity"),
 		// 			ID: to.Ptr("af196b7b-0bf8-4430-b383-ad48d14f4edf"),
 		// 			Region: to.Ptr("West Central US"),
@@ -135,6 +141,7 @@ func ExampleCapacitiesClient_GetCapacity() {
 	_ = res
 	// If the HTTP response code is 200 as defined in example definition, your response structure would look as follows. Please pay attention that all the values in the output are fake values for just demo purposes.
 	// res.Capacity = core.Capacity{
+	// 	AzureResourceID: to.Ptr("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myResourceGroup/providers/Microsoft.Fabric/capacities/myCapacity"),
 	// 	DisplayName: to.Ptr("F4 Capacity"),
 	// 	ID: to.Ptr("96f3f0ff-4fe2-4712-b61b-05a456ba9357"),
 	// 	Region: to.Ptr("West Central US"),

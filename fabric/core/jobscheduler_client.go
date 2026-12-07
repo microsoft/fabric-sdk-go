@@ -269,7 +269,8 @@ func (client *JobSchedulerClient) deleteItemScheduleCreateRequest(ctx context.Co
 	return req, nil
 }
 
-// GetItemJobInstance - REQUIRED DELEGATED SCOPES For item APIs use these scope types:
+// GetItemJobInstance - PERMISSIONS The caller must have read permissions for the item.
+// REQUIRED DELEGATED SCOPES For item APIs use these scope types:
 // * Generic scope: Item.ReadWrite.All or Item.Read.All
 //
 // * Specific scope: itemType.ReadWrite.All or itemType.Read.All (for example: Notebook.ReadWrite.All)
@@ -428,7 +429,8 @@ func (client *JobSchedulerClient) getItemScheduleHandleResponse(resp *http.Respo
 	return result, nil
 }
 
-// NewListItemJobInstancesPager - REQUIRED DELEGATED SCOPES For item APIs use these scope types:
+// NewListItemJobInstancesPager - PERMISSIONS The caller must have read permissions for the item.
+// REQUIRED DELEGATED SCOPES For item APIs use these scope types:
 // * Generic scope: Item.ReadWrite.All or Item.Read.All
 //
 // * Specific scope: itemType.ReadWrite.All or itemType.Read.All (for example: Notebook.ReadWrite.All)
@@ -506,6 +508,7 @@ func (client *JobSchedulerClient) listItemJobInstancesHandleResponse(resp *http.
 }
 
 // NewListItemSchedulesPager - This API supports pagination [/rest/api/fabric/articles/pagination].
+// PERMISSIONS The caller must have read permissions for the item.
 // REQUIRED DELEGATED SCOPES For item APIs use these scope types:
 // * Generic scope: Item.ReadWrite.All or Item.Read.All
 //
@@ -592,8 +595,7 @@ func (client *JobSchedulerClient) listItemSchedulesHandleResponse(resp *http.Res
 // RunOnDemandItemJob - > [!NOTE] The URL for this API has been updated to include the job type as part of the path, replacing
 // the previous use of a query parameter. For backward compatibility, invocations using the query
 // parameter are still supported.
-// REQUIRED DELEGATED SCOPES
-// For item APIs use these scope types:
+// REQUIRED DELEGATED SCOPES For item APIs use these scope types:
 // * Generic scope: Item.Execute.All
 //
 // * Specific scope: itemType.Execute.All (for example: Notebook.Execute.All)
@@ -749,6 +751,8 @@ func (client *JobSchedulerClient) updateItemScheduleHandleResponse(resp *http.Re
 // Custom code starts below
 
 // ListItemJobInstances - returns array of ItemJobInstance from all pages.
+// PERMISSIONS The caller must have read permissions for the item.
+//
 // REQUIRED DELEGATED SCOPES For item APIs use these scope types:
 //
 //   - Generic scope: Item.ReadWrite.All or Item.Read.All
@@ -789,6 +793,8 @@ func (client *JobSchedulerClient) ListItemJobInstances(ctx context.Context, work
 
 // ListItemSchedules - returns array of ItemSchedule from all pages.
 // This API supports pagination [/rest/api/fabric/articles/pagination].
+//
+// PERMISSIONS The caller must have read permissions for the item.
 //
 // REQUIRED DELEGATED SCOPES For item APIs use these scope types:
 //

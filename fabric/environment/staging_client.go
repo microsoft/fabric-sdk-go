@@ -9,6 +9,7 @@ package environment
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -429,7 +430,7 @@ func (client *StagingClient) getSparkComputeBetaHandleResponse(resp *http.Respon
 	return result, nil
 }
 
-// ImportExternalLibraries - This API allows file upload at a time.
+// ImportExternalLibrariesWithBinary - This API allows file upload at a time.
 // PERMISSIONS Write permission for the environment item.
 // REQUIRED DELEGATED SCOPES Item.ReadWrite.All or Environment.ReadWrite.All
 // MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
@@ -443,31 +444,32 @@ func (client *StagingClient) getSparkComputeBetaHandleResponse(resp *http.Respon
 // Generated from API version v1
 //   - workspaceID - The workspace ID.
 //   - environmentID - The environment ID.
-//   - options - StagingClientImportExternalLibrariesOptions contains the optional parameters for the StagingClient.ImportExternalLibraries
+//   - importExternalLibrariesRequest - The environment.yml file content.
+//   - options - StagingClientImportExternalLibrariesWithBinaryOptions contains the optional parameters for the StagingClient.ImportExternalLibrariesWithBinary
 //     method.
-func (client *StagingClient) ImportExternalLibraries(ctx context.Context, workspaceID string, environmentID string, options *StagingClientImportExternalLibrariesOptions) (StagingClientImportExternalLibrariesResponse, error) {
+func (client *StagingClient) ImportExternalLibrariesWithBinary(ctx context.Context, workspaceID string, environmentID string, importExternalLibrariesRequest io.ReadSeekCloser, options *StagingClientImportExternalLibrariesWithBinaryOptions) (StagingClientImportExternalLibrariesWithBinaryResponse, error) {
 	var err error
-	const operationName = "environment.StagingClient.ImportExternalLibraries"
+	const operationName = "environment.StagingClient.ImportExternalLibrariesWithBinary"
 	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
 	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
 	defer func() { endSpan(err) }()
-	req, err := client.importExternalLibrariesCreateRequest(ctx, workspaceID, environmentID, options)
+	req, err := client.importExternalLibrariesWithBinaryCreateRequest(ctx, workspaceID, environmentID, importExternalLibrariesRequest, options)
 	if err != nil {
-		return StagingClientImportExternalLibrariesResponse{}, err
+		return StagingClientImportExternalLibrariesWithBinaryResponse{}, err
 	}
 	httpResp, err := client.internal.Pipeline().Do(req)
 	if err != nil {
-		return StagingClientImportExternalLibrariesResponse{}, err
+		return StagingClientImportExternalLibrariesWithBinaryResponse{}, err
 	}
 	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
 		err = core.NewResponseError(httpResp)
-		return StagingClientImportExternalLibrariesResponse{}, err
+		return StagingClientImportExternalLibrariesWithBinaryResponse{}, err
 	}
-	return StagingClientImportExternalLibrariesResponse{}, nil
+	return StagingClientImportExternalLibrariesWithBinaryResponse{}, nil
 }
 
-// importExternalLibrariesCreateRequest creates the ImportExternalLibraries request.
-func (client *StagingClient) importExternalLibrariesCreateRequest(ctx context.Context, workspaceID string, environmentID string, _ *StagingClientImportExternalLibrariesOptions) (*policy.Request, error) {
+// importExternalLibrariesWithBinaryCreateRequest creates the ImportExternalLibrariesWithBinary request.
+func (client *StagingClient) importExternalLibrariesWithBinaryCreateRequest(ctx context.Context, workspaceID string, environmentID string, importExternalLibrariesRequest io.ReadSeekCloser, _ *StagingClientImportExternalLibrariesWithBinaryOptions) (*policy.Request, error) {
 	urlPath := "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/libraries/importExternalLibraries"
 	if workspaceID == "" {
 		return nil, errors.New("parameter workspaceID cannot be empty")
@@ -482,6 +484,9 @@ func (client *StagingClient) importExternalLibrariesCreateRequest(ctx context.Co
 		return nil, err
 	}
 	req.Raw().Header["Accept"] = []string{"application/json"}
+	if err := req.SetBody(importExternalLibrariesRequest, "application/octet-stream"); err != nil {
+		return nil, err
+	}
 	return req, nil
 }
 
@@ -880,70 +885,6 @@ func (client *StagingClient) updateSparkComputeBetaHandleResponse(resp *http.Res
 	return result, nil
 }
 
-// UploadCustomLibrary - This API allows one file upload at a time. The supported file formats are .jar, .py, .whl, and .tar.gz.
-// LIMITATIONS The maximum request size allowed is 100MB.
-// Network issues may impact the upload size and may result in timeouts.
-// CONTENT-TYPE The library file needs to be upload using Content-Type as application/octet-stream.
-// PERMISSIONS Write permission for the environment item.
-// REQUIRED DELEGATED SCOPES Item.ReadWrite.All or Environment.ReadWrite.All
-// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
-// listed in this section.
-// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
-// and Managed identities
-// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
-// INTERFACE
-// If the operation fails it returns an *core.ResponseError type.
-//
-// Generated from API version v1
-//   - workspaceID - The workspace ID.
-//   - environmentID - The environment ID.
-//   - libraryName - The library name to be uploaded. The library name needs to include its extension, for example samplefile.jar.
-//   - options - StagingClientUploadCustomLibraryOptions contains the optional parameters for the StagingClient.UploadCustomLibrary
-//     method.
-func (client *StagingClient) UploadCustomLibrary(ctx context.Context, workspaceID string, environmentID string, libraryName string, options *StagingClientUploadCustomLibraryOptions) (StagingClientUploadCustomLibraryResponse, error) {
-	var err error
-	const operationName = "environment.StagingClient.UploadCustomLibrary"
-	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
-	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
-	defer func() { endSpan(err) }()
-	req, err := client.uploadCustomLibraryCreateRequest(ctx, workspaceID, environmentID, libraryName, options)
-	if err != nil {
-		return StagingClientUploadCustomLibraryResponse{}, err
-	}
-	httpResp, err := client.internal.Pipeline().Do(req)
-	if err != nil {
-		return StagingClientUploadCustomLibraryResponse{}, err
-	}
-	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
-		err = core.NewResponseError(httpResp)
-		return StagingClientUploadCustomLibraryResponse{}, err
-	}
-	return StagingClientUploadCustomLibraryResponse{}, nil
-}
-
-// uploadCustomLibraryCreateRequest creates the UploadCustomLibrary request.
-func (client *StagingClient) uploadCustomLibraryCreateRequest(ctx context.Context, workspaceID string, environmentID string, libraryName string, _ *StagingClientUploadCustomLibraryOptions) (*policy.Request, error) {
-	urlPath := "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/libraries/{libraryName}"
-	if workspaceID == "" {
-		return nil, errors.New("parameter workspaceID cannot be empty")
-	}
-	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
-	if environmentID == "" {
-		return nil, errors.New("parameter environmentID cannot be empty")
-	}
-	urlPath = strings.ReplaceAll(urlPath, "{environmentId}", url.PathEscape(environmentID))
-	if libraryName == "" {
-		return nil, errors.New("parameter libraryName cannot be empty")
-	}
-	urlPath = strings.ReplaceAll(urlPath, "{libraryName}", url.PathEscape(libraryName))
-	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
-	if err != nil {
-		return nil, err
-	}
-	req.Raw().Header["Accept"] = []string{"application/json"}
-	return req, nil
-}
-
 // UploadCustomLibraryBeta - > [!NOTE] This API is part of a Beta release and is provided for evaluation and development purposes
 // only. It may change based on feedback and is not recommended for production use. This beta API will
 // be deprecated on March 31, 2027, and replaced by a stable version, available here [/rest/api/fabric/environment/staging/upload-custom-library].
@@ -1009,6 +950,75 @@ func (client *StagingClient) uploadCustomLibraryBetaCreateRequest(ctx context.Co
 		return nil, err
 	}
 	req.Raw().Header["Accept"] = []string{"application/json"}
+	return req, nil
+}
+
+// UploadCustomLibraryWithBinary - This API allows one file upload at a time. The supported file formats are .jar, .py, .whl,
+// and .tar.gz.
+// LIMITATIONS The maximum request size allowed is 100MB.
+// Network issues may impact the upload size and may result in timeouts.
+// CONTENT-TYPE The library file needs to be upload using Content-Type as application/octet-stream.
+// PERMISSIONS Write permission for the environment item.
+// REQUIRED DELEGATED SCOPES Item.ReadWrite.All or Environment.ReadWrite.All
+// MICROSOFT ENTRA SUPPORTED IDENTITIES This API supports the Microsoft identities [/rest/api/fabric/articles/identity-support]
+// listed in this section.
+// | Identity | Support | |-|-| | User | Yes | | Service principal [/entra/identity-platform/app-objects-and-service-principals#service-principal-object]
+// and Managed identities
+// [/entra/identity/managed-identities-azure-resources/overview] | Yes |
+// INTERFACE
+// If the operation fails it returns an *core.ResponseError type.
+//
+// Generated from API version v1
+//   - workspaceID - The workspace ID.
+//   - environmentID - The environment ID.
+//   - libraryName - The library name to be uploaded. The library name needs to include its extension, for example samplefile.jar.
+//   - uploadCustomLibraryRequest - The library file content.
+//   - options - StagingClientUploadCustomLibraryWithBinaryOptions contains the optional parameters for the StagingClient.UploadCustomLibraryWithBinary
+//     method.
+func (client *StagingClient) UploadCustomLibraryWithBinary(ctx context.Context, workspaceID string, environmentID string, libraryName string, uploadCustomLibraryRequest io.ReadSeekCloser, options *StagingClientUploadCustomLibraryWithBinaryOptions) (StagingClientUploadCustomLibraryWithBinaryResponse, error) {
+	var err error
+	const operationName = "environment.StagingClient.UploadCustomLibraryWithBinary"
+	ctx = context.WithValue(ctx, runtime.CtxAPINameKey{}, operationName)
+	ctx, endSpan := runtime.StartSpan(ctx, operationName, client.internal.Tracer(), nil)
+	defer func() { endSpan(err) }()
+	req, err := client.uploadCustomLibraryWithBinaryCreateRequest(ctx, workspaceID, environmentID, libraryName, uploadCustomLibraryRequest, options)
+	if err != nil {
+		return StagingClientUploadCustomLibraryWithBinaryResponse{}, err
+	}
+	httpResp, err := client.internal.Pipeline().Do(req)
+	if err != nil {
+		return StagingClientUploadCustomLibraryWithBinaryResponse{}, err
+	}
+	if !runtime.HasStatusCode(httpResp, http.StatusOK) {
+		err = core.NewResponseError(httpResp)
+		return StagingClientUploadCustomLibraryWithBinaryResponse{}, err
+	}
+	return StagingClientUploadCustomLibraryWithBinaryResponse{}, nil
+}
+
+// uploadCustomLibraryWithBinaryCreateRequest creates the UploadCustomLibraryWithBinary request.
+func (client *StagingClient) uploadCustomLibraryWithBinaryCreateRequest(ctx context.Context, workspaceID string, environmentID string, libraryName string, uploadCustomLibraryRequest io.ReadSeekCloser, _ *StagingClientUploadCustomLibraryWithBinaryOptions) (*policy.Request, error) {
+	urlPath := "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/libraries/{libraryName}"
+	if workspaceID == "" {
+		return nil, errors.New("parameter workspaceID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{workspaceId}", url.PathEscape(workspaceID))
+	if environmentID == "" {
+		return nil, errors.New("parameter environmentID cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{environmentId}", url.PathEscape(environmentID))
+	if libraryName == "" {
+		return nil, errors.New("parameter libraryName cannot be empty")
+	}
+	urlPath = strings.ReplaceAll(urlPath, "{libraryName}", url.PathEscape(libraryName))
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, urlPath))
+	if err != nil {
+		return nil, err
+	}
+	req.Raw().Header["Accept"] = []string{"application/json"}
+	if err := req.SetBody(uploadCustomLibraryRequest, "application/octet-stream"); err != nil {
+		return nil, err
+	}
 	return req, nil
 }
 
